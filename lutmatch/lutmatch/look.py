@@ -9,6 +9,8 @@ Spec keys (all optional except the tone ones):
   tint_offset                        [da, db] added to that cast
   chroma_ceiling                     {L_centres, table[L][hue/30deg]}: soft chroma limit; absent = no limit
   pre_wb                             [r, g, b] scene-linear gains before the tone curve (white balance shift)
+  tone_mix                           {amount, toward: {floor_L, ceiling_L, skin_anchor, white_anchor}}: ease the tone
+                                     curve toward another one (OKLab L blended per scene level; 0 = this curve, 1 = toward)
   skin_key                           {hue, half, c0, c1}: colours near this graded hue (skin, wood, lamps) keep the
                                      rendering they'd have without pre_wb, like a colourist's skin key
   skin                               how to solve the skin correction from your footage:
@@ -22,14 +24,23 @@ from .flog import to_709_linear, decode, encode, lut_input_to_signal
 
 LUMA = np.array([0.2126, 0.7152, 0.0722])
 
+def curve_params(spec):
+    """Tone curve through two anchors: (Y floor, Y ceiling, contrast, pivot)."""
+    Yf, Yc = spec['floor_L'] ** 3, spec['ceiling_L'] ** 3
+    g = lambda L: (L ** 3 - Yf) / (Yc - Yf)
+    (r1, L1), (r2, L2) = [(spec[k]['reflectance'], spec[k]['L']) for k in ('skin_anchor', 'white_anchor')]
+    k1, k2 = np.log(1 / g(L1) - 1), np.log(1 / g(L2) - 1)
+    C = (k1 - k2) / np.log(r2 / r1); return Yf, Yc, C, r1 * np.exp(k1 / C)
+
+def sigmoid(lin, Yf, Yc, C, M):
+    r = np.maximum(lin, 0); return Yf + (Yc - Yf) * r ** C / (r ** C + M ** C)
+
 class Look:
     def __init__(self, spec, curve='flog2'):
         self.spec, self.curve = spec, curve
-        self.Yf, self.Yc = spec['floor_L'] ** 3, spec['ceiling_L'] ** 3
-        g = lambda L: (L ** 3 - self.Yf) / (self.Yc - self.Yf)
-        (r1, L1), (r2, L2) = [(spec[k]['reflectance'], spec[k]['L']) for k in ('skin_anchor', 'white_anchor')]
-        k1, k2 = np.log(1 / g(L1) - 1), np.log(1 / g(L2) - 1)
-        self.C = (k1 - k2) / np.log(r2 / r1); self.M = r1 * np.exp(k1 / self.C)
+        self.Yf, self.Yc, self.C, self.M = curve_params(spec)
+        mix = spec.get('tone_mix')
+        self.mix = (mix['amount'], curve_params(mix['toward'])) if mix and mix['amount'] else None
         self.wb = np.array(spec.get('pre_wb', [1.0, 1.0, 1.0]))
         self.rot, self.gain, self.skin_h = 0.0, 1.0, 30.0
         if 'chroma_ceiling' in spec:
@@ -37,7 +48,9 @@ class Look:
 
     # --- stages -------------------------------------------------------------------------------
     def tone(self, lin):
-        r = np.maximum(lin, 0); return self.Yf + (self.Yc - self.Yf) * r ** self.C / (r ** self.C + self.M ** self.C)
+        Y = sigmoid(lin, self.Yf, self.Yc, self.C, self.M)
+        if self.mix is None: return Y
+        t, p = self.mix; return ((1 - t) * np.cbrt(Y) + t * np.cbrt(sigmoid(lin, *p))) ** 3
 
     def tint(self, L):
         t = self.spec.get('tint'); off = np.array(self.spec.get('tint_offset', [0.0, 0.0]))
