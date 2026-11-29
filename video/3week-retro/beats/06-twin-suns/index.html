@@ -1,0 +1,90 @@
+<!doctype html>
+<!-- 06-twin-suns: an agent with a job every morning = a droid on a moisture farm that starts work at sunrise.
+     Moisture.Farm above the head: an astromech on the dunes; "first AI agent" → its eye comes on, Droid 0001 ·
+     online; "job" → Job ☑ every morning; the clock steps to 06:00 on "every morning" and the twin suns rise. -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>06-twin-suns</title>
+  <link rel="stylesheet" href="retro.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <style>
+    canvas.sky { position: absolute; image-rendering: pixelated; }
+    #id { position: absolute; left: calc(var(--u) * 1.6); top: calc(var(--u) * 1.4); }
+    #job { position: absolute; right: calc(var(--u) * 1.6); top: calc(var(--u) * 1.4); font: calc(var(--u) * 3.8)/1 var(--f-pixel);
+           display: flex; align-items: center; gap: calc(var(--u) * 1); }
+    .tog { display: inline-block; width: calc(var(--u) * 3); height: calc(var(--u) * 3); border: var(--hair) solid var(--ink); text-align: center; line-height: calc(var(--u) * 2.6); }
+  </style>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = R.w("Two", 0);
+    const END = 27.27, W = p => R.w(p, R.START - 0.1);
+    const A = R.win({ title: 'Moisture.Farm', right: '05:58', variant: 'paper', x: 9, y: 20.5, w: 82, h: 32,
+      body: `<span class="chip h" id="id">Droid 0001 · online</span>
+             <span class="h" id="job">Job <span class="tog" id="tg"></span> Every morning</span>` });
+    const open = R.open(A, R.START, { from: { x: 50, y: 76 } });
+    const body = A.querySelector('.win__body'), bar = A.querySelector('.win__bar .r');
+
+    // the sky: dunes, and two suns that rise behind them (canvas, .5u pixels)
+    const BW = 80, BH = 24, CELL = .5, CW = BW / CELL, CHh = BH / CELL;
+    const sky = R.box('', { parent: body, x: 0, y: 0.6, w: BW, h: BH, html: '<canvas class="sky"></canvas>' });
+    const cv = sky.firstChild; cv.width = CW; cv.height = CHh; cv.style.width = '100%'; cv.style.height = '100%';
+    const ctx = cv.getContext('2d');
+    const INK = '#1E1E1E', PINK = '#F386A1', PAPER = '#FEFEFE';
+    const ground = x => Math.round(38 + Math.sin(x / 13) * 2.5 + Math.sin(x / 5.3) * 1);
+    const rise = W('every morning'), rised = rise + 0.6;
+    const drawSky = t => {
+      ctx.clearRect(0, 0, CW, CHh);
+      const k = R.clamp((t - rise) / (rised - rise));
+      [[112, 9, 0], [134, 6.5, 0.15]].forEach(([cx, r, lag]) => {
+        const kk = R.clamp(k * 1.15 - lag), cy = Math.round(54 - kk * 34);
+        for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) {
+          const d = Math.hypot(x, y);
+          if (d <= r) { ctx.fillStyle = d > r - 1.2 ? INK : PINK; ctx.fillRect(cx + x, cy + y, 1, 1); }
+        }
+        if (kk >= 1) for (let a = 0; a < 12; a++) {                  // rays, stepped
+          const ang = a / 12 * Math.PI * 2 + (Math.floor(t * 7.5) % 2) * .13;
+          ctx.fillStyle = INK; ctx.fillRect(Math.round(cx + Math.cos(ang) * (r + 3)), Math.round(cy + Math.sin(ang) * (r + 3)), 1, 1);
+        }
+      });
+      for (let x = 0; x < CW; x++) {                                    // the dunes hide what's below them
+        const g = ground(x);
+        ctx.fillStyle = PAPER; ctx.fillRect(x, g, 1, CHh - g);
+        ctx.fillStyle = INK; ctx.fillRect(x, g, 1, 1);
+        for (let y = g + 3; y < CHh; y += 3) if ((x + y) % 4 === 0) ctx.fillRect(x, y, 1, 1);
+      }
+    };
+    R.every(open, END, drawSky);
+
+    // the droid (11×13, cell .9u), eye off until it comes online
+    const D = ['...kkkkk...', '..kwwwwwk..', '.kwwnwwwwk.', '.kwwwwkwwk.', '.kkkkkkkkk.', 'kk.kwwwk.kk', 'kk.kwkwk.kk', 'kk.kwwwk.kk',
+      'kk.kwkwk.kk', 'kk.kwwwk.kk', 'kk.kkkkk.kk', 'kk..kkk..kk', 'kkk.....kkk'];
+    const DOFF = D.slice(); DOFF[2] = '.kwwkwwwwk.';
+    const dc = .9, dx = 12, dy = 0.6 + 37.5 * CELL - 13 * dc;
+    const on = R.box('h', { parent: body, x: dx, y: dy, w: 11 * dc, h: 13 * dc, html: R.pix(D, dc) });
+    const off = R.box('', { parent: body, x: dx, y: dy, w: 11 * dc, h: 13 * dc, html: R.pix(DOFF, dc) });
+    const ag = W('agent');
+    R.hide(off, ag); R.show(on, ag);
+    R.blink(on, ag + 0.6, END, 0.8);
+    R.tl.set(off, { autoAlpha: 1 }, R.T(ag + 0.6));
+    R.show(R.$('#id'), ag);
+    R.sfx('boot', ag, { vol: -6 });
+
+    // the job: every morning
+    R.show(R.$('#job'), W('job'));
+    R.text(R.$('#tg'), W('job') + 0.27, '✓');
+    R.sfx('confirm', W('job') + 0.27, { vol: -3 });
+    R.text(bar, W('give'), '05:59');
+    R.text(bar, rise, '06:00 ☀☀');
+    R.sfx('sunrise', rise - 0.1, { vol: -2 });
+    R.close(A, 27.02, { sfx: false });   // he leans in for the last frames
+    R.done(END);
+  </script>
+</body>
+</html>

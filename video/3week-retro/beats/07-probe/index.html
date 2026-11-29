@@ -1,0 +1,76 @@
+<!doctype html>
+<!-- 07-probe: an agent that triages your morning = an Imperial probe droid sweeping the snow for signals.
+     Probe.Droid below the chest: the droid hovers on the left, its scan line sweeps right; it lands on the Inbox
+     ("inbox"), Metrics ("metrics") and Slack ("Slack") readings in turn, each one reads out; on "attention" the
+     Slack one goes pink and ⚑ 3 need you lands. -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>07-probe</title>
+  <link rel="stylesheet" href="retro.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <style>
+    .snow { position: absolute; left: 0; right: 0; border-top: var(--hair) solid var(--ink); }
+    .snow::after { content: ''; position: absolute; left: 0; right: 0; top: calc(var(--u) * .8); height: calc(var(--u) * 2); }
+    .tg { position: absolute; background: var(--paper); border: var(--hair) solid var(--ink); padding: calc(var(--u) * .7) calc(var(--u) * 1);
+          display: flex; flex-direction: column; gap: calc(var(--u) * .6); }
+    .tg .n { font: calc(var(--u) * 3.6)/1 var(--f-pixel); }
+    .tg .v { font: calc(var(--u) * 3.2)/1 var(--f-pixel); color: var(--grey); }
+    .tg.hit { background: var(--accent); }
+    #scan { position: absolute; width: 0; border-left: var(--hair) solid var(--accent); }
+    #scan::before { content: ''; position: absolute; left: calc(var(--u) * -.9); top: 0; width: calc(var(--u) * 1.6); height: calc(var(--u) * 1.6); background: var(--accent); border: var(--hair) solid var(--ink); }
+    #found { position: absolute; right: calc(var(--u) * 1.6); top: calc(var(--u) * 1.4); }
+  </style>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = R.w("Summarize", 0);
+    const END = 33.37, W = p => R.w(p, R.START - 0.1);
+    const A = R.win({ title: 'Probe.Droid', right: 'Scanning', variant: 'paper', x: 9, y: 104, w: 82, h: 32,
+      body: `<span class="chip-inv h" id="found">⚑ 3 need you</span>` });
+    const open = R.open(A, R.START, { from: { x: 56, y: 95 } });
+    const body = A.querySelector('.win__body'), bar = A.querySelector('.win__bar .r');
+    const SNOW = 21;
+    R.box('snow', { parent: body, x: 0, y: SNOW, h: 0 });
+
+    // the probe droid (13×14, cell .75u), bobbing on twos
+    const P = ['....kkkkk....', '..kkwwwwwkk..', '.kwwnwwwnwwk.', '.kwwwwwwwwwk.', 'kkkkkkkkkkkkk', '.k.k..k..k.k.', '.k.k..k..k.k.',
+      'k..k..k..k..k', 'k..k..k..k..k', 'k...k.k.k...k', '....k.k.k....', '...k..k..k...', '...k..k..k...', '..k...k...k..'];
+    const pc = .75, pd = R.box('', { parent: body, x: 3, y: 2.5, w: 13 * pc, h: 14 * pc, html: R.pix(P, pc) });
+    R.every(open, END, t => { pd.style.top = R.u(2.5 + (Math.floor(t * 3) % 2) * .75); });
+
+    // three readings in the snow, the scan line lands on each on its word
+    const T = [['✉ Inbox', '142 → 3', 'inbox', 18], ['▲ Metrics', '12 pulled', 'metrics', 40], ['# Slack', '900 msgs', 'Slack', 62]];
+    const tgs = T.map(([n, v, w, x]) => R.box('tg h', { parent: body, x, y: 10.5, w: 17, html: `<span class="n">${n}</span><span class="v h">${v}</span>` }));
+    const scan = R.box('h', { parent: body, id: 'scan', x: 16, y: 1, h: SNOW - 1 });
+    const t0 = open + 0.1;
+    R.show(scan, t0);
+    R.stagger(tgs, t0, t0 + 0.3, { sfx: 'tick', vol: -6 });
+    const keys = [[t0, 16, 1]];
+    T.forEach(([, , w, x], i) => {
+      const t = W(w), cx = x + 8.5;
+      keys.push([t - 0.35, keys.at(-1)[1], 1], [t, cx, 1]);
+      R.show(tgs[i].querySelector('.v'), t);
+      R.tl.set(tgs[i].querySelector('.v'), { color: 'var(--ink)' }, R.T(t));
+      R.sfx('blip', t, { freq: 700 + i * 200, vol: -2 });
+    });
+    R.path(scan, keys);
+    R.blink(bar, open, W('attention'), 0.5);
+
+    // "what needs your attention"
+    const at = W('attention');
+    R.tl.set(tgs[2], { backgroundColor: 'var(--accent)' }, R.T(at));
+    R.tl.set(tgs[0], { backgroundColor: 'var(--accent)' }, R.T(at));
+    R.show(R.$('#found'), at);
+    R.text(bar, at, 'Signal ✓');
+    R.tl.set(bar, { autoAlpha: 1 }, R.T(at));
+    R.sfx('secret', at - 0.05, { vol: -3 });
+    R.done(END);
+  </script>
+</body>
+</html>

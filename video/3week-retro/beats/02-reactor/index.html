@@ -1,0 +1,60 @@
+<!doctype html>
+<!-- 02-reactor: 3.1 billion tokens burned = a battle station running its superlaser flat out. Battle.Station above
+     the head: the Death Star turns on the right, its beams converge on "who's" and it fires on "burned", the beam
+     raking across the window while the Tokens Burned meter races to 3,100,000,000 on "billion" (pink, flash).
+     "last month" → ✣ Fully operational · 31 days. -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>02-reactor</title>
+  <link rel="stylesheet" href="retro.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="ships.js"></script>
+  <style>
+    .meter { position: absolute; left: calc(var(--u) * 1.8); top: calc(var(--u) * 1.4); display: flex; flex-direction: column; gap: calc(var(--u) * .8); }
+    #n { font: calc(var(--u) * 6.4)/1 var(--f-pixel); padding: calc(var(--u) * .2) calc(var(--u) * .8) calc(var(--u) * .5); background: var(--win); align-self: flex-start; }
+    #n.hot { background: var(--accent); }
+    #ops { position: absolute; left: calc(var(--u) * 1.8); bottom: calc(var(--u) * 1.4); }
+  </style>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    // R.flash inverts colours, and inverted pink is green: this inverts lightness only, so pink stays pink.
+    R.flash = (el, t, n = 2) => { for (let i = 0; i < n; i++) { R.tl.set(el, { filter: 'invert(1) hue-rotate(180deg)' }, R.T(t) + i * 2 * R.F); R.tl.set(el, { filter: 'none' }, R.T(t) + (i * 2 + 1) * R.F); } };
+    R.START = R.w("As somebody", 0);
+    const END = 8.83, W = p => R.w(p, R.START - 0.1);
+    const X = 9, Y = 20.5, WW = 82, HH = 31;
+    const A = R.win({ title: 'Battle.Station', right: 'Reactor 12%', variant: 'paper', x: X, y: Y, w: WW, h: HH,
+      body: `<div class="meter"><span class="micro">Tokens burned</span><span id="n">0</span></div>
+             <span class="chip-inv h" id="ops">✣ Fully operational · 31 days</span>` });
+    const open = R.open(A, R.START, { from: { x: 50, y: 66 } });
+    const bar = A.querySelector('.win__bar .r');
+
+    // The station: converging beams ~.6 s before the main beam; main beam on "burned"
+    const fire = W('burned');
+    R.ship('deathstar', { x: X + 1, y: Y + 6.5, w: WW - 2, h: HH - 7.5, cell: 0.5, from: open, to: END,
+      t0: 4.6 - (fire - open), opts: { x: .82, y: .42, r: 15, every: 6 } });
+    R.sfx('charge', fire - 0.6, { vol: -3 });
+    R.text(bar, fire - 0.6, 'Reactor 100%');
+    R.sfx('explode', fire, { vol: -4 });
+
+    // the meter races while the beam fires
+    const n = R.$('#n'), bil = W('billion');
+    R.count(n, fire, bil - fire + 0.25, 0, 3.1e9, v => Math.round(v).toLocaleString('en-US'));
+    R.sfx('arpup', fire, { vol: -10 });
+    R.tl.set(n, { backgroundColor: 'var(--accent)' }, R.T(bil + 0.25));
+    R.flash(n, bil + 0.25, 2);
+    R.sfx('stab', bil + 0.25, { vol: -3 });
+
+    // "last month"
+    R.show(R.$('#ops'), W('last month'));
+    R.sfx('pop', W('last month'));
+    R.done(END);
+  </script>
+</body>
+</html>

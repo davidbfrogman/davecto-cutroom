@@ -1,6 +1,6 @@
   :root {
     --bg: #0f0f11; --panel: #17171a; --panel-2: #1e1e22; --hover: #25252a; --line: #2a2a30; --line-2: #393940;
-    --text: #ececef; --muted: #a0a0a9; --faint: #6c6c75; --accent: #f386a1; --sel: #6ea8fe; --warn: #f0b35a;
+    --text: #ececef; --muted: #a0a0a9; --faint: #6c6c75; --accent: #f386a1; --sel: #6ea8fe; --warn: #f0b35a; --cut: #ef6b5b;
     --os: #8f96a3; --nes: #5fcf8a; --syn: #b48cff;
     --r: 8px; --side: 380px; --tlh: 330px;
   }
@@ -104,6 +104,29 @@
   .blk.sel { border: 1.5px solid var(--accent); color: var(--text); }
   .blk.off { background: repeating-linear-gradient(135deg, #26262b 0 6px, #2c2c32 6px 12px); color: var(--faint); }
   .blk .tag { font-size: 10.5px; color: var(--warn); }
+  /* a beat cut from the video: its stretch is skipped while playing and left out of the render */
+  .blk.cut { background: repeating-linear-gradient(135deg, #2e2224 0 6px, #352729 6px 12px); border-color: #6a3a36; color: var(--faint); text-decoration: line-through; }
+  .blk.cut.sel { border-color: var(--cut); }
+  .blk .tag.cutt { color: var(--cut); font-weight: 700; letter-spacing: .06em; text-decoration: none; }
+  .row-film .scene { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--sel); z-index: 2; box-shadow: 0 0 0 1px rgba(0,0,0,.5); }
+  /* the cut's edges in the inspector: the frames either side of each */
+  .cutbox { margin-top: 4px; }
+  .cedge { margin-top: 10px; }
+  .ctop { display: flex; align-items: baseline; gap: 8px; font-size: 12px; margin-bottom: 6px; }
+  .ctop .clab { color: var(--text); font-weight: 600; }
+  .ctop .num { color: var(--muted); }
+  .ctop .how { margin-left: auto; color: var(--faint); }
+  .ctop .how.scene { color: var(--sel); }
+  .cframes { display: flex; align-items: center; gap: 6px; }
+  .cframes figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+  .cframes img, .cframes .none span { width: 76px; height: 135px; object-fit: cover; border-radius: 4px; border: 2px solid var(--line-2); display: block; background: var(--bg); }
+  .cframes .none span { display: flex; align-items: center; justify-content: center; font-size: 10px; color: var(--faint); text-align: center; }
+  .cframes .gone img { border-color: var(--cut); opacity: .55; }
+  .cframes figcaption { font-size: 10.5px; color: var(--faint); white-space: nowrap; }
+  .cframes .gone figcaption { color: var(--cut); }
+  .cbtns { display: flex; gap: 8px; margin-top: 12px; }
+  .cutband { position: absolute; top: 40px; bottom: 0; z-index: 3; pointer-events: none; border-left: 2px solid var(--cut); border-right: 2px solid var(--cut);
+             background: repeating-linear-gradient(135deg, rgba(239,107,91,.16) 0 8px, rgba(0,0,0,.28) 8px 16px); }
   .blk .h { position: absolute; top: 0; bottom: 0; width: 14px; cursor: ew-resize; }
   .blk .h0 { left: 0; } .blk .h1 { right: 0; }
   .blk .h::after { content: ''; position: absolute; top: 16px; bottom: 16px; width: 3px; border-radius: 2px; background: rgba(255,255,255,.18); }
@@ -161,6 +184,11 @@
   .brow.sel { background: var(--panel-2); box-shadow: inset 2px 0 0 var(--accent); }
   .brow.now .bname::after { content: ''; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); margin-left: 7px; vertical-align: 1px; }
   .brow.off .bname { color: var(--faint); }
+  .brow.cut .bname, .brow.cut .btime { color: var(--faint); text-decoration: line-through; }
+  .cutb { flex: none; width: 24px; height: 22px; border-radius: 5px; border: 1px solid transparent; background: transparent; color: var(--faint); cursor: pointer; padding: 0; font-size: 13px; line-height: 1; opacity: .55; }
+  .brow:hover .cutb { opacity: 1; }
+  .cutb:hover { background: var(--hover); color: var(--text); }
+  .cutb.on { opacity: 1; color: var(--cut); border-color: #6a3a36; background: rgba(239,107,91,.12); }
   .bname { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .btime { color: var(--faint); font-size: 12px; }
   .badge { font-size: 11px; color: var(--warn); }
@@ -181,6 +209,9 @@
   .sw { position: relative; width: 32px; height: 18px; border-radius: 999px; background: #3a3a42; border: 0; cursor: pointer; flex: none; padding: 0; transition: background .15s; }
   .sw::after { content: ''; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: #d4d4da; transition: left .15s; }
   .sw.on { background: var(--accent); } .sw.on::after { left: 16px; background: #fff; }
+  .sw.warn.on { background: var(--cut); }
+  .cutnote { color: var(--cut); }
+  #tc .runs { color: var(--cut); margin-left: 6px; font-weight: 600; }
   .btn { background: var(--hover); border: 1px solid var(--line-2); border-radius: 6px; padding: 4px 10px; cursor: pointer; white-space: nowrap; }
   .btn:hover { background: #2e2e35; }
   .btn.ghostb { background: transparent; border-color: transparent; color: var(--muted); }

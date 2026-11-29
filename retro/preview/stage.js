@@ -1,4 +1,4 @@
-import { $, DUR, FH, H, S, W, alarm, beats, cut, f2, grab, opts, r1, r2, selBox, stage, state, status, tlScroll, v, zone } from './state.js';
+import { $, DUR, FH, H, S, W, alarm, beats, cut, cutSpans, f2, grab, inCut, opts, plays, r1, r2, runs, selBox, stage, state, status, tlScroll, v, zone } from './state.js';
 import { save, whenSaved } from './api.js';
 import { pps } from './timeline.js';
 import { ac, buildSfxSoon, placePop, restartSfx } from './sounds.js';
@@ -52,7 +52,7 @@ export function mount(b) {
   };
 }
 
-export const show0 = b => b.on !== false && v.currentTime >= b.start && v.currentTime < b.end;
+export const show0 = b => plays(b) && v.currentTime >= b.start && v.currentTime < b.end;
 
 export function rebuild(b) {                                  // reload a beat after a timing or hide change (swapped in when ready)
   b.loading = true; renderInspector();
@@ -148,7 +148,17 @@ export function paintCut(list) {
   }
 }
 
-export const showing = (b, t = v.currentTime) => b.ready && b.on !== false && t >= b.start && t < b.end;
+export const showing = (b, t = v.currentTime) => b.ready && plays(b) && t >= b.start && t < b.end;
+
+/* ---------- cut beats ----------
+   Playing into a cut beat's stretch jumps to its end, the way the export joins the beat before to the beat
+   after. Paused, the playhead can still sit inside one (to see what's cut), and the picture shows it. */
+export function skipCut(t = v.currentTime) {
+  if (v.paused) return false;
+  const c = inCut(t); if (!c) return false;
+  v.currentTime = Math.min(DUR, c[1]); restartSfx();
+  return true;
+}
 
 /* ---------- the picture ----------
    The picture is always painted here, into #bg, from the decoded frame and with that frame's own zoom, in one
@@ -172,7 +182,7 @@ export function paintPicture(t) {
   paintedT = t;
 }
 let frameCb = null, frameAt = 0;
-function onFrame(now, m) { frameAt = performance.now(); paintPicture(m.mediaTime); frameCb = v.requestVideoFrameCallback(onFrame); }
+function onFrame(now, m) { frameAt = performance.now(); if (!skipCut(m.mediaTime)) paintPicture(m.mediaTime); frameCb = v.requestVideoFrameCallback(onFrame); }
 function watchFrames() {                              // (re)arm the frame callback, e.g. after a new src (the cutout copy)
   if (frameCb != null) v.cancelVideoFrameCallback(frameCb);
   frameAt = performance.now(); frameCb = v.requestVideoFrameCallback(onFrame);
@@ -241,6 +251,7 @@ export function nudge(dx, dy) {
 
 /* ---------- time ---------- */
 export function sync() {
+  skipCut();
   const t = v.currentTime;
   for (const b of beats) {
     if (!b.ready) continue;
@@ -255,7 +266,8 @@ export function sync() {
     if (!v.paused && performance.now() - frameAt > 500) watchFrames();   // playing, but no frames called back
     applyZoom(paintedT, U, deepAt(paintedT));
   }
-  $('#tc').innerHTML = `<b>${f2(t)}</b> / ${f2(DUR)}`;
+  const cs = cutSpans();
+  $('#tc').innerHTML = `<b>${f2(t)}</b> / ${f2(DUR)}${cs.length ? ` <span class="runs" title="With the cut beats taken out, the video runs ${f2(runs())} s">✂ runs ${f2(runs())}</span>` : ''}`;
   $('#play').textContent = v.paused ? '▶' : '❚❚';
   const hx = t * pps(), hd = $('#head'); if (hd) hd.style.left = `${hx}px`;
   if (!v.paused && (hx < tlScroll.scrollLeft || hx > tlScroll.scrollLeft + tlScroll.clientWidth - 20)) tlScroll.scrollLeft = hx - 40;   // follow the playhead

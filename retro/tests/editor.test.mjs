@@ -194,7 +194,8 @@ describe('editor', () => {
       const r = w.document.querySelector('.layer[data-layer="main"] .win').getBoundingClientRect();
       return { w: r.width, h: r.height, cx: r.left + r.width / 2, cy: r.top + r.height / 2, tf: w.document.querySelector('.layer[data-layer="main"]').style.transform };
     });
-    const select = async (page, L = 'main') => { await page.locator(`#insp .anim[data-l="${L}"] .aname`).click(); await page.locator('#insp .sizer').waitFor(); };
+    // the selection box is drawn on the next animation frame (stage.js sync), so wait for it rather than read it at once
+    const select = async (page, L = 'main') => { await page.locator(`#insp .anim[data-l="${L}"] .aname`).click(); await page.locator('#insp .sizer').waitFor(); await page.locator('#selBox').waitFor({ state: 'visible' }); };
 
     test('drag a corner: bigger about its centre, saved, one undo step', async () => {
       const e = await editor();
@@ -330,6 +331,66 @@ test('the Instagram UI toggle shows the Reels buttons over the video, scales wit
   assert.equal(await page.locator('#ig').isVisible(), false);
   assert.equal(JSON.stringify(readCfg(dir)).includes('ig'), false, 'a view setting: nothing written to retro.json');
   await done();
+});
+
+describe('cut a beat', () => {
+  test('✂ in the beat list cuts the beat: saved, marked on the timeline, playing jumps over it, undo puts it back', async () => {
+    const e = await editor();
+    await e.page.locator('#list .brow', { hasText: '01-hello' }).locator('.cutb').click();
+    await until(() => e.beat('01-hello').cut === true, 'cut: true in retro.json');
+    assert.equal(e.beat('02-second').cut, undefined, 'only that beat');
+    await until(async () => (await e.page.locator('#tlInner .cutband').count()) === 1, 'the cut marked across the timeline');
+    assert.ok(await e.page.locator('#tlInner .blk.cut').count() === 1, 'its block shows as cut');
+    assert.match(await e.page.locator('#tc').textContent(), /runs 3\.20/, 'the video now runs 6.0 − 2.8 s');
+    assert.equal(await e.page.locator('#insp [data-a="cut"].on').count(), 1, 'the inspector says so');
+    // play from just before it: the playhead never lands inside 0.2–3.0, and the beat's graphics never show
+    await seek(e.page, 0.05);
+    const r = await e.page.evaluate(async () => {
+      const v = document.querySelector('#v'), f = [...document.querySelectorAll('#stage iframe')].find(x => x.src.includes('/01-hello/'));
+      v.muted = true; await v.play();
+      const seen = [], t0 = performance.now();
+      let shown = false;
+      await new Promise(done => (function loop() { seen.push(v.currentTime); shown ||= f.style.visibility === 'visible'; performance.now() - t0 < 900 ? requestAnimationFrame(loop) : done(); })());
+      v.pause();
+      return { seen, shown, end: v.currentTime };
+    });
+    const inside = r.seen.filter(t => t > 0.25 && t < 2.95);
+    assert.deepEqual(inside, [], 'never inside the cut while playing');
+    assert.ok(r.end > 3.2, `played on past it (at ${r.end.toFixed(2)})`);
+    assert.equal(r.shown, false, "the cut beat's graphics never showed");
+    await e.page.keyboard.press('Meta+z');
+    await until(() => e.beat('01-hello').cut === undefined, 'undo puts it back in');
+    await until(async () => (await e.page.locator('#tlInner .cutband').count()) === 0, 'and off the timeline');
+    await e.done();
+  });
+
+  test('the cut edges: snapped to the scene cut, shown as the frames either side, nudged a frame at a time', async () => {
+    const e = await editor(c => { c.beats = { '02-second': { on: true, cut: true } }; });   // 3.0–5.8; the fixture has a scene cut at 3.0
+    await pickBeat(e.page, '02-second');
+    assert.ok(await e.page.locator('#tlInner .row-film .scene').count() >= 1, 'scene cuts marked on the filmstrip');
+    const start = e.page.locator('#insp .cedge[data-e="0"]');
+    assert.match(await start.locator('.how').textContent(), /scene cut/);
+    assert.match(await start.locator('.num').textContent(), /frame 90\b/);
+    assert.deepEqual(await start.locator('figcaption').allTextContents(), ['kept · 89', 'first cut · 90']);
+    await until(() => start.locator('img').evaluateAll(ims => ims.every(i => i.complete && i.naturalWidth > 0)), 'both frames to load');
+    await e.page.locator('#insp .cedge[data-e="0"] [data-a="cnudge"][data-d="1"]').click();
+    await until(() => Array.isArray(e.beat('02-second').cut), 'the edges saved as set by hand');
+    assert.deepEqual(e.beat('02-second').cut, [3.033, 5.8], 'one frame later');
+    assert.match(await e.page.locator('#insp .cedge[data-e="0"] .how').textContent(), /by hand/);
+    await e.page.locator('#insp [data-a="csnap"]').click();
+    await until(() => e.beat('02-second').cut === true, 'back to following the beat');
+    await e.done();
+  });
+
+  test('a beat cut by hand in retro.json opens cut, and the inspector switch puts it back', async () => {
+    const e = await editor(c => { c.beats = { '02-second': { on: true, cut: true } }; });
+    await until(async () => (await e.page.locator('#tlInner .cutband').count()) === 1, 'the cut on the timeline');
+    await pickBeat(e.page, '02-second');
+    await e.page.locator('#insp [data-a="cut"]').click();
+    await until(() => e.beat('02-second').cut === undefined, 'cut removed from retro.json');
+    assert.equal(await e.page.locator('#tlInner .cutband').count(), 0);
+    await e.done();
+  });
 });
 
 describe('zoom', () => {

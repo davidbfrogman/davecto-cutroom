@@ -1,8 +1,8 @@
-import { $, S, beats, opts, status } from './state.js';
+import { $, DUR, FPS, S, beats, opts, status, v } from './state.js';
 import { initApi, save } from './api.js';
 import { initHistory, redo, undo } from './history.js';
 import { initReset, toast } from './reset.js';
-import { applyMove, ensureCut, guides, initStage, layout, mount, nudge, pct, setSize, sizeOf, togglePlay } from './stage.js';
+import { applyMove, ensureCut, guides, initStage, layout, mount, nudge, pct, seek, setSize, sizeOf, togglePlay } from './stage.js';
 import { initTimeline, trimToPlayhead } from './timeline.js';
 import { closePicker, initSounds, restartSfx } from './sounds.js';
 import { initPanel, renderAll } from './panel.js';
@@ -51,6 +51,12 @@ function initKeys() {
     if (e.key === ' ') { e.preventDefault(); togglePlay(); }
     else if (keys[e.key] && S.sel && e.target.type !== 'range') { e.preventDefault(); nudge(...keys[e.key]); }
     else if (e.key === '[' || e.key === ']') trimToPlayhead(S.cur, e.key === ']' ? 1 : 0);
+    else if (e.key === ',' || e.key === '.' || e.key === '<' || e.key === '>') {   // a frame back / forward (⇧: 10), paused
+      if (!v.paused) v.pause();
+      // the frame showing is the one that started last (floor); land a quarter into the next so it surely shows
+      const n = Math.max(0, Math.min(Math.round(DUR * FPS) - 1, Math.floor(v.currentTime * FPS + 1e-3) + (e.key === ',' || e.key === '<' ? -1 : 1) * (e.shiftKey ? 10 : 1)));
+      seek((n + 0.25) / FPS, { reveal: false }); status(`Frame ${n} · ${(n / FPS).toFixed(3)} s`);
+    }
     else if (['-', '_', '=', '+'].includes(e.key) && S.sel && e.target.type !== 'range' && !e.metaKey && !e.ctrlKey) {   // smaller / bigger, 5% a press
       const b = S.sel.beat, L = S.sel.layer;
       setSize(b, L, Math.round(sizeOf(b, L) * 20 + (e.key === '-' || e.key === '_' ? -1 : 1)) / 20);

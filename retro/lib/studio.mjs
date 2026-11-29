@@ -13,11 +13,11 @@ import { createServer } from 'node:http';
 import { homedir } from 'node:os';
 import { basename, dirname, extname, join, normalize, resolve } from 'node:path';
 import { previewCut, startPreviewCut } from './cutout.mjs';
-import { duration, Project, RETRO, SCALE } from './project.mjs';
+import { duration, frameRate, Project, RETRO, SCALE } from './project.mjs';
 
 /** What the page and this server agree on. Bump it whenever /api/beat learns a new kind of edit: a page
     that sees a different number warns that its edits may not save. */
-export const API = 7;
+export const API = 8;
 
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
   '.woff2': 'font/woff2', '.mp4': 'video/mp4', '.wav': 'audio/wav', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml' };
@@ -150,7 +150,7 @@ function mediaOf(p) {
   if (!m || m.video !== mtime(p.video)) {
     const len = duration(p.video), prog = { frac: 0, error: null };
     const light = lightCopy(p, len, prog); light.catch(e => console.error(e.message));
-    m = { video: mtime(p.video), len, light, prog, strip: filmstrip(p, light, len) };
+    m = { video: mtime(p.video), len, fps: frameRate(p.video), light, prog, strip: filmstrip(p, light, len) };
     media.set(p.dir, m);
   }
   return m;
@@ -239,7 +239,7 @@ const EDITOR = join(RETRO, 'preview');
 async function projectRoute(req, res, name, dir, sub, url) {
   const p = new Project(dir);                            // re-read retro.json each request (hand edits win)
   if (sub === '') return sendFile(req, res, join(EDITOR, 'index.html'));
-  if (['synth.mjs', 'zoom.mjs', 'rules.mjs'].includes(sub)) return sendFile(req, res, join(RETRO, 'lib', sub));   // shared with the render, so the page plays what it makes
+  if (['synth.mjs', 'zoom.mjs', 'rules.mjs', 'cuts.mjs'].includes(sub)) return sendFile(req, res, join(RETRO, 'lib', sub));   // shared with the render, so the page plays what it makes
   if (sub === 'thumb.jpg') return sendFile(req, res, await thumb(p).catch(() => null));
   if (sub.startsWith('out/')) { const f = inside(p.out, sub.slice(4)); return sendFile(req, res, f && /\.(mp4|jpg|png)$/.test(f) ? f : null); }
   if (sub === 'api/lint') { try { return json(res, JSON.parse(readFileSync(join(p.out, '.lint.json'), 'utf8'))); } catch { return json(res, null); } }
@@ -255,10 +255,22 @@ async function projectRoute(req, res, name, dir, sub, url) {
   }
   // Not made yet: say so at once instead of holding the request open (the editor shows the "getting ready"
   // screen and reloads when it's done).
-  if (m.prog.frac < 1 && ['video.mp4', 'thumbs.jpg', 'cut.mp4'].includes(sub)) { res.writeHead(503, { 'Retry-After': '2' }); return res.end('still making the preview copy'); }
+  if (m.prog.frac < 1 && ['video.mp4', 'thumbs.jpg', 'cut.mp4', 'frame.jpg'].includes(sub)) { res.writeHead(503, { 'Retry-After': '2' }); return res.end('still making the preview copy'); }
   if (m.prog.frac < 1 && sub === 'api/cutout') return json(res, { state: 'none', progress: 0, error: null });
   if (sub === 'video.mp4') return sendFile(req, res, await m.light);
   if (sub === 'thumbs.jpg') return sendFile(req, res, await m.strip.ready.catch(() => null));
+  // One frame of the video by number (?n=723), small, from the light copy: the editor's cut edges show the frames
+  // either side of each edge. Cached in out/.frames/.
+  if (sub === 'frame.jpg') {
+    const n = Math.floor(+url.searchParams.get('n')), light = await m.light;
+    if (!(n >= 0)) { res.writeHead(400); return res.end(); }
+    const dir = join(p.out, '.frames'), f = join(dir, `${n}.jpg`);
+    if (!existsSync(f) || mtime(f) < mtime(light)) {
+      mkdirSync(dir, { recursive: true });
+      await ffmpeg(['-v', 'error', '-y', '-ss', Math.max(0, (n - 0.25) / m.fps).toFixed(4), '-i', light, '-frames:v', '1', '-vf', 'scale=-2:240', '-q:v', '4', f]).catch(() => {});
+    }
+    return sendFile(req, res, existsSync(f) ? f : null);
+  }
   // The preview copy with the speaker's matte stacked under it, for animations behind the speaker.
   // GET api/cutout says how it's going; ?make=1 starts it.
   if (sub === 'cut.mp4') { const light = await m.light, c = previewCut(p, light); return c.state === 'ready' ? sendFile(req, res, c.file) : (res.writeHead(404), res.end()); }
@@ -267,14 +279,18 @@ async function projectRoute(req, res, name, dir, sub, url) {
     return json(res, { state: c.state, progress: c.progress, error: c.error || null });
   }
   if (sub === 'api/state' && req.method === 'GET') {
-    return json(res, { api: API, name, size: p.size, duration: m.len, thumbs: { every: m.strip.every, n: m.strip.n, h: m.strip.h }, sfxGain: p.cfg.sfxGain || 0, faces: p.faces(),
+    return json(res, { api: API, name, size: p.size, duration: m.len, fps: m.fps, thumbs: { every: m.strip.every, n: m.strip.n, h: m.strip.h }, sfxGain: p.cfg.sfxGain || 0, faces: p.faces(),
       zoom: p.cfg.zoom ?? null, words: p.words(), beats: p.beatIds().map(id => ({ id, ...p.beat(id) })) });
   }
   if (sub === 'api/beat' && req.method === 'POST') {
-    const { id, on, move, scale, sfx, time, ltime, hide, behind, sounds, sfxGain, zoom } = await body(req);
+    const { id, on, cut, move, scale, sfx, time, ltime, hide, behind, sounds, sfxGain, zoom } = await body(req);
     if (!p.beatIds().includes(id)) return json(res, { error: `no beat ${id}` }, 404);
     const b = p.beat(id);
     if (on != null) b.on = on;
+    if (cut != null) {                                   // true = edges from the beat (snapped to scene cuts); [a, b] = set by hand
+      if (Array.isArray(cut) && cut.length === 2 && cut.every(Number.isFinite) && cut[1] > cut[0]) b.cut = cut.map(v => Math.round(v * 1000) / 1000);
+      else if (cut) b.cut = true; else delete b.cut;
+    }
     if (sounds !== undefined) { if (sounds && (Object.keys(sounds.edit || {}).length || (sounds.add || []).length)) b.sounds = sounds; else delete b.sounds; }
     if (sfxGain !== undefined) { if (sfxGain) b.sfxGain = sfxGain; else delete b.sfxGain; }
     if (hide !== undefined) { if (hide?.length) b.hide = hide; else delete b.hide; }

@@ -9,7 +9,8 @@ import { join, resolve } from 'node:path';
 import { detect, fmtZone, freeOver, layout, zones } from './lib/faces.mjs';
 import { describe, lintProject } from './lib/lint.mjs';
 import { probe } from './lib/probe.mjs';
-import { checkDeps, createProject, duration, findProject, Project, RETRO, SCALE, transcribe } from './lib/project.mjs';
+import { checkDeps, createProject, duration, findProject, frameRate, Project, RETRO, SCALE, transcribe } from './lib/project.mjs';
+import { cutEdges, cutTotal } from './lib/cuts.mjs';
 import { rangeMatte } from './lib/cutout.mjs';
 import { renderOverlays, renderProject, sheet, writeSfx } from './lib/render.mjs';
 import { DEFAULT as ZOOM, KINDS } from './lib/zoom.mjs';
@@ -47,6 +48,11 @@ Look
 
 Tweak (all of this is retro.json; edit it by hand if you like)
   retro off <beats>  /  retro on <beats>
+  retro cut <beats>  /  retro uncut <beats>
+                                  take a beat's whole stretch of video out (picture, voice, graphics, sounds):
+                                  the video runs shorter and jumps from the beat before to the beat after.
+                                  Each edge snaps to a scene cut within 0.3 s (no stray frames of a shot)
+  retro cut <beat> <start> <end>  cut exactly start..end instead (seconds, rounded to whole frames)
   retro move <beat> [layer] <dx> <dy>   nudge a layer (default main; * = whole beat) in u (1% of width)
   retro move <beat> [layer] --reset
   retro size <beat> [layer] <percent>   draw a layer bigger or smaller (90 = 90%, about its centre;
@@ -241,7 +247,7 @@ ${info} -->
       const b = p.beat(id), x = pr[id];
       const mv = Object.entries(b.move || {}).map(([k, [dx, dy]]) => `${k}:${dx},${dy}`).join(' ');
       const sz = Object.entries(b.scale || {}).map(([k, v]) => `${k}:${Math.round(v * 100)}%`).join(' ');
-      console.log(`${p.on(id) ? 'on ' : 'off'}  ${id.padEnd(20)} ${x.start.toFixed(2).padStart(6)}–${x.end.toFixed(2).padEnd(6)} layers: ${x.layers.join(',').padEnd(18)} sfx: ${b.sfx === false ? 'muted' : `${x.cues.length}${b.sfxGain ? ` @${b.sfxGain}dB` : ''}`}${mv ? `  move ${mv}` : ''}${sz ? `  size ${sz}` : ''}${b.time ? `  time ${JSON.stringify(b.time)}` : ''}${b.ltime ? `  ltime ${JSON.stringify(b.ltime)}` : ''}${b.hide ? `  hidden ${b.hide.join(',')}` : ''}${b.behind ? `  behind ${b.behind.join(',')}` : ''}${b.allow ? `  allow ${b.allow.join(',')}` : ''}${zs[id] ? `  zoom ${zs[id]}` : ''}`);
+      console.log(`${p.isCut(id) ? 'cut' : p.on(id) ? 'on ' : 'off'}  ${id.padEnd(20)} ${x.start.toFixed(2).padStart(6)}–${x.end.toFixed(2).padEnd(6)} layers: ${x.layers.join(',').padEnd(18)} sfx: ${b.sfx === false ? 'muted' : `${x.cues.length}${b.sfxGain ? ` @${b.sfxGain}dB` : ''}`}${mv ? `  move ${mv}` : ''}${sz ? `  size ${sz}` : ''}${b.time ? `  time ${JSON.stringify(b.time)}` : ''}${b.ltime ? `  ltime ${JSON.stringify(b.ltime)}` : ''}${b.hide ? `  hidden ${b.hide.join(',')}` : ''}${b.behind ? `  behind ${b.behind.join(',')}` : ''}${b.allow ? `  allow ${b.allow.join(',')}` : ''}${zs[id] ? `  zoom ${zs[id]}` : ''}`);
     }
   },
 
@@ -283,6 +289,21 @@ ${info} -->
   },
 
   on() { const p = P(); p.match(argv).forEach(id => { p.beat(id).on = true; }); p.save(); cmds.ls(); },
+  async cut(undo = false) {
+    if (!argv.length) throw new Error(`retro ${undo ? 'uncut' : 'cut'} <beats>  |  retro cut <beat> <start> <end>`);
+    const p = P(), set = !undo && argv.length === 3 && argv.slice(1).every(v => /^\d+(\.\d+)?$/.test(v)) ? argv.splice(1).map(Number) : null, ids = p.match(argv);
+    if (set && !(set[1] - set[0] >= 0.1)) throw new Error(`bad times ${set.join('–')}`);
+    ids.forEach(id => { if (undo) delete p.beat(id).cut; else p.beat(id).cut = set || true; });
+    p.save();
+    const pr = await probes(p), fps = frameRate(p.video), scenes = p.faces()?.cuts || [], said = { scene: 'on a scene cut', beat: "the beat's own edge", set: 'set by hand' };
+    for (const s of p.cutSpans(pr)) {
+      const e = cutEdges(s, { scenes, fps });
+      console.log(`${s.id}: ${e.start.toFixed(3)} (frame ${Math.round(e.start * fps)}, ${said[e.how[0]]}) – ${e.end.toFixed(3)} (frame ${Math.round(e.end * fps)}, ${said[e.how[1]]})`);
+    }
+    const cs = p.cuts(pr, fps);
+    console.log(cs.length ? `cut: ${cs.map(([a, b]) => `${a.toFixed(2)}–${b.toFixed(2)}`).join(', ')} · ${cutTotal(cs).toFixed(2)} s out · runs ${(p.length - cutTotal(cs)).toFixed(2)} of ${p.length.toFixed(2)} s` : 'nothing cut');
+  },
+  uncut() { return cmds.cut(true); },
   off() { const p = P(); p.match(argv).forEach(id => { p.beat(id).on = false; }); p.save(); cmds.ls(); },
 
   move() {
