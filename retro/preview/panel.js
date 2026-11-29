@@ -1,6 +1,6 @@
 import { $, S, beats, cut, dB, esc, f2, v } from './state.js';
 import { save } from './api.js';
-import { applyDepth, applyMove, cutNote, ensureCut, rebuild, seek } from './stage.js';
+import { applyDepth, applyMove, cutNote, ensureCut, pct, rebuild, seek, setSize, sizeOf } from './stage.js';
 import { renderTimeline } from './timeline.js';
 import { addSoundAt, buildSfx, buildSfxSoon, dot, openPicker, placePop, renderPop, selectSound } from './sounds.js';
 import { zoomCard, zoomEvent } from './zoom.js';
@@ -40,7 +40,9 @@ export function renderInspector() {
   const busy = !b.ready || b.loading, dis = !b.ready ? 'disabled' : '';
   const layers = b.layers || [];
   const r = b.time?.retime, speed = r ? (b.src.end - b.src.start) / (r[1] - r[0]) : 1;
-  const allMoved = (b.move['*'] || [0, 0]).some(Boolean);
+  const allMoved = (b.move['*'] || [0, 0]).some(Boolean), allSized = sizeOf(b, '*') !== 1;
+  const where = (L, dx, dy) => [dx || dy ? `moved ${dx}, ${dy}` : '', sizeOf(b, L) !== 1 ? pct(sizeOf(b, L)) : ''].filter(Boolean).join(' · ');
+  const selL = S.sel && S.sel.beat === b ? S.sel.layer : null, k = selL ? sizeOf(b, selL) : 1;
   const cues = [...(b.cuesAll || [])].sort((x, y) => x.t - y.t), gain = b.sfxGain || 0;
   el.innerHTML = `
     <div class="ihead">
@@ -59,7 +61,7 @@ export function renderInspector() {
         return `<div class="anim ${isSel ? 'sel' : ''} ${hid ? 'hid' : ''}" data-l="${L}">
           <button class="eye" data-a="eye" title="${hid ? 'Show' : 'Hide'} this animation (and its sounds)" ${dis}>${hid ? EYE_OFF : EYE}</button>
           <span class="aname">${L}</span>
-          <span class="apos num">${dx || dy ? `moved ${dx}, ${dy}` : ''}${b.ltime[L] ? ' · retimed' : ''}</span>
+          <span class="apos num">${[where(L, dx, dy), b.ltime[L] ? 'retimed' : ''].filter(Boolean).join(' · ')}</span>
           ${b.ltime[L] ? `<button class="btn ghostb sm" data-a="lreset" title="Put this animation back at its written time">Reset time</button>` : ''}
           <button class="depth ${b.behind.includes(L) ? 'on' : ''}" data-a="behind" title="${b.behind.includes(L) ? 'Behind you: you\'re cut out of the video and drawn over it. Click to bring it back in front.' : 'Put it behind you (you\'re cut out of the video and drawn over it)'}" ${dis || (hid ? 'disabled' : '')}>${b.behind.includes(L) ? 'Behind me' : 'In front'}</button>
           ${dx || dy ? `<button class="btn ghostb sm" data-a="unmove" title="Put it back where it was written">Reset</button>` : ''}
@@ -67,9 +69,13 @@ export function renderInspector() {
       }).join('')}
       ${layers.length > 1 ? `<div class="anim ${S.sel && S.sel.beat === b && S.sel.layer === '*' ? 'sel' : ''}" data-l="*">
           <span style="width:26px"></span><span class="aname">All together</span>
-          <span class="apos num">${allMoved ? `moved ${b.move['*'].join(', ')}` : ''}</span>
+          <span class="apos num">${where('*', ...(b.move['*'] || [0, 0]))}</span>
           ${allMoved ? `<button class="btn ghostb sm" data-a="unmove">Reset</button>` : ''}</div>` : ''}
-      <p class="hint" style="margin:6px 8px 4px">Click one on the video (or here) to select it, then drag it or use the arrow keys. <b>In front / Behind me</b> puts it between you and the background.</p>
+      ${selL ? `<div class="line sizer" data-l="${selL}"><span class="lab">Size</span>
+          <input type="range" data-a="size" min="25" max="200" step="1" value="${Math.round(k * 100)}" ${dis} title="Bigger or smaller, about its centre">
+          <label class="sizeN" title="Type a size and press Enter (25–300%)"><input type="number" data-a="sizeN" min="25" max="300" step="1" value="${Math.round(k * 100)}" ${dis}><span>%</span></label>
+          <button class="btn ghostb sm" data-a="unsize" ${k === 1 ? 'disabled' : ''} title="Back to the size it was written">Reset size</button></div>` : ''}
+      <p class="hint" style="margin:6px 8px 4px">Click one on the video (or here) to select it, then drag it or use the arrow keys. Drag a corner (or <b>−</b> / <b>=</b>) to make it smaller or bigger. <b>In front / Behind me</b> puts it between you and the background.</p>
       ${b.behind.length && cut.state !== 'ready' ? `<p class="busy" style="margin:2px 8px 4px">${cutNote()}</p>` : ''}
     </div>
 
@@ -134,6 +140,7 @@ export function initPanel() {
       save(b, { behind: b.behind }); applyDepth(b); ensureCut(); renderAll(); return;
     }
     if (a === 'unmove' && row) { delete b.move[row.dataset.l]; applyMove(b); save(b, { move: b.move }); renderAll(); return; }
+    if (a === 'unsize') { setSize(b, btn.closest('.sizer').dataset.l, 1, 0); renderAll(); return; }
     if (a === 'treset') { delete b.time; save(b, { time: null }); rebuild(b); return; }
     if (row && !btn) {                                 // select an animation to move it
       const L = row.dataset.l;
@@ -144,9 +151,16 @@ export function initPanel() {
   $('#insp').addEventListener('input', e => {
     if (e.target.closest('.zoomc') && zoomEvent(e, S.cur, renderAll)) return;
     if (e.target.dataset.a === 'bgain' && S.cur) { $('#bgainV').textContent = dB(+e.target.value); S.cur.sfxGain = +e.target.value; buildSfxSoon(); }
+    if (e.target.dataset.a === 'size' && S.cur) { const L = e.target.closest('.sizer').dataset.l; setSize(S.cur, L, +e.target.value / 100); $('#insp [data-a="sizeN"]').value = Math.round(sizeOf(S.cur, L) * 100); }
   });
   $('#insp').addEventListener('change', e => {
     if (e.target.closest('.zoomc') && zoomEvent(e, S.cur, renderAll)) return;
     if (e.target.dataset.a === 'bgain' && S.cur) { save(S.cur, { sfxGain: S.cur.sfxGain }); renderInspector(); }
+    if (e.target.dataset.a === 'size' && S.cur) renderInspector();
+    if (e.target.dataset.a === 'sizeN' && S.cur) {     // typed (Enter or leaving the box): an empty or junk value puts it back
+      const L = e.target.closest('.sizer').dataset.l, v = parseFloat(e.target.value);
+      if (Number.isFinite(v) && v > 0) setSize(S.cur, L, v / 100, 0);
+      renderInspector();
+    }
   });
 }

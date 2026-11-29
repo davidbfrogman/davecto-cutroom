@@ -32,8 +32,8 @@ plumbing, and don't re-derive anything this file already says.
    --events` for any beat you're unsure of (a frame just after each sound = each thing happening).
    Red box = face no-go zone.
 6. `retro render --draft` once at the end, then tell the user to open the project in Retro Studio
-   (`retro`, or `retro preview` in the project folder) for toggling and moving things themselves,
-   linting and rendering. Never undo their moves (retro.json `move`). The Studio runs the same lint and
+   (`retro`, or `retro preview` in the project folder) for toggling, moving and sizing things themselves,
+   linting and rendering. Never undo their moves or sizes (retro.json `move`, `scale`). The Studio runs the same lint and
    render code as the CLI, so `retro lint` and the Studio's Lint panel always agree.
 
 ## Timing tweaks (the user's, in retro.json)
@@ -72,7 +72,9 @@ composites video → behind layers → the speaker → everything else; `retro f
 way, and the preview cuts out a light copy once per video. A behind layer may sit over the face (lint
 skips the face check for it). The matte is Vision's guess: fast hands blur at the edge and big objects
 near the speaker can get cut out too, so check `retro frames` before suggesting one.
-Never undo the user's timing, hidden layers, behind layers, sound edits or moves; `retro ls` shows them all.
+Never undo the user's timing, hidden layers, behind layers, sound edits, moves or sizes; `retro ls` shows them all.
+A size (`scale`, `retro size`) draws a finished layer bigger or smaller about its centre, like a zoom: write
+beats at their natural size and let the user size them; don't compensate for a size in the beat's own geometry.
 
 **Zooms are the user's** (README › Zooms; `lib/zoom.mjs`): the push-ins on the video under the graphics,
 per beat in retro.json `"zoom"`, set in the editor or with `retro zoom`. Don't set or change them yourself
@@ -129,7 +131,7 @@ All times are **absolute seconds in the video**.
 | `R.seg(n)` | segmented bar (fill cells by setting their background) |
 | `R.rnd()` / `R.seed(n)` | seeded random (never `Math.random` or `Date`: renders must repeat) |
 | `R.sfx(name, t, { vol, freq, layer })` | a sound at t (vol in dB) |
-| `R.layer(name)` | a layer: things that move together in the preview and `retro move` |
+| `R.layer(name)` | a layer: things that move and size together in the preview, `retro move` and `retro size` |
 
 **Layers:** give separate pieces their own layer (`layer: 'save'`) so the user can drag one without
 the other. A cursor that clicks a button goes in the button's layer.

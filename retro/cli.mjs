@@ -9,7 +9,7 @@ import { join, resolve } from 'node:path';
 import { detect, fmtZone, freeOver, layout, zones } from './lib/faces.mjs';
 import { describe, lintProject } from './lib/lint.mjs';
 import { probe } from './lib/probe.mjs';
-import { checkDeps, createProject, duration, findProject, Project, RETRO, transcribe } from './lib/project.mjs';
+import { checkDeps, createProject, duration, findProject, Project, RETRO, SCALE, transcribe } from './lib/project.mjs';
 import { rangeMatte } from './lib/cutout.mjs';
 import { renderOverlays, renderProject, sheet, writeSfx } from './lib/render.mjs';
 import { DEFAULT as ZOOM, KINDS } from './lib/zoom.mjs';
@@ -35,7 +35,7 @@ Setup
                                   and free space for its span into the file as a comment
 
 Look
-  retro ls                        beats: on/off, times, layers, moves, sounds
+  retro ls                        beats: on/off, times, layers, moves, sizes, sounds
   retro lint [beats]              check placement (face/chin zone, Instagram UI zone), content cut off
                                   by its window, and anything timed after the beat ends
   retro frames <beat> [t ...]     contact sheet of a beat over the video (red box = face no-go zone)
@@ -43,12 +43,15 @@ Look
   retro frames all|<beats...>     one frame per beat in one sheet (--at 0.85 = how far into each beat)
   retro preview [--port 4180] [--no-open]
                                   this project's editor in the Studio (starts it if it isn't running):
-                                  play, toggle, move, retime (saves to retro.json)
+                                  play, toggle, move, size, retime (saves to retro.json)
 
 Tweak (all of this is retro.json; edit it by hand if you like)
   retro off <beats>  /  retro on <beats>
   retro move <beat> [layer] <dx> <dy>   nudge a layer (default main; * = whole beat) in u (1% of width)
   retro move <beat> [layer] --reset
+  retro size <beat> [layer] <percent>   draw a layer bigger or smaller (90 = 90%, about its centre;
+                                  * = whole beat). Sizes the finished animation, not how it's written
+  retro size <beat> [layer] --reset
   retro sfx <beat> off|on|<dB>          mute a beat's sounds or set their level (e.g. -3)
   retro sfx all <dB>                    level of the whole sound stem
   retro time <beat> stretch|cut <start> <end>
@@ -237,7 +240,8 @@ ${info} -->
     for (const id of p.beatIds()) {
       const b = p.beat(id), x = pr[id];
       const mv = Object.entries(b.move || {}).map(([k, [dx, dy]]) => `${k}:${dx},${dy}`).join(' ');
-      console.log(`${p.on(id) ? 'on ' : 'off'}  ${id.padEnd(20)} ${x.start.toFixed(2).padStart(6)}–${x.end.toFixed(2).padEnd(6)} layers: ${x.layers.join(',').padEnd(18)} sfx: ${b.sfx === false ? 'muted' : `${x.cues.length}${b.sfxGain ? ` @${b.sfxGain}dB` : ''}`}${mv ? `  move ${mv}` : ''}${b.time ? `  time ${JSON.stringify(b.time)}` : ''}${b.ltime ? `  ltime ${JSON.stringify(b.ltime)}` : ''}${b.hide ? `  hidden ${b.hide.join(',')}` : ''}${b.behind ? `  behind ${b.behind.join(',')}` : ''}${b.allow ? `  allow ${b.allow.join(',')}` : ''}${zs[id] ? `  zoom ${zs[id]}` : ''}`);
+      const sz = Object.entries(b.scale || {}).map(([k, v]) => `${k}:${Math.round(v * 100)}%`).join(' ');
+      console.log(`${p.on(id) ? 'on ' : 'off'}  ${id.padEnd(20)} ${x.start.toFixed(2).padStart(6)}–${x.end.toFixed(2).padEnd(6)} layers: ${x.layers.join(',').padEnd(18)} sfx: ${b.sfx === false ? 'muted' : `${x.cues.length}${b.sfxGain ? ` @${b.sfxGain}dB` : ''}`}${mv ? `  move ${mv}` : ''}${sz ? `  size ${sz}` : ''}${b.time ? `  time ${JSON.stringify(b.time)}` : ''}${b.ltime ? `  ltime ${JSON.stringify(b.ltime)}` : ''}${b.hide ? `  hidden ${b.hide.join(',')}` : ''}${b.behind ? `  behind ${b.behind.join(',')}` : ''}${b.allow ? `  allow ${b.allow.join(',')}` : ''}${zs[id] ? `  zoom ${zs[id]}` : ''}`);
     }
   },
 
@@ -296,6 +300,23 @@ ${info} -->
     if (!Object.keys(b.move).length) delete b.move;
     p.save();
     console.log(`${id} move: ${JSON.stringify(b.move || {})}`);
+  },
+
+  size() {
+    const p = P(), [id] = p.match([argv.shift()]), b = p.beat(id);
+    const reset = flag('--reset');
+    const layer = argv.length === 2 || (reset && argv.length === 1) ? argv.shift() : 'main';
+    b.scale ||= {};
+    if (reset) delete b.scale[layer];
+    else {
+      const pc = Number(String(argv[0] ?? '').replace(/%$/, ''));
+      if (!Number.isFinite(pc) || pc <= 0) throw new Error('retro size <beat> [layer] <percent>   (e.g. 90 for 90%)');
+      const k = Math.round(Math.min(SCALE[1], Math.max(SCALE[0], pc / 100)) * 100) / 100;
+      if (k === 1) delete b.scale[layer]; else b.scale[layer] = k;
+    }
+    if (!Object.keys(b.scale).length) delete b.scale;
+    p.save();
+    console.log(`${id} size: ${Object.entries(b.scale || {}).map(([k, v]) => `${k} ${Math.round(v * 100)}%`).join(', ') || 'as written'}`);
   },
 
   async time() {

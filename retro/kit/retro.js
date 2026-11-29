@@ -11,9 +11,9 @@
    Sound names and what each is for: `retro sounds` (the catalogue, searchable; INFO in lib/synth.mjs).
 
    Layers: R.win/R.box take { layer: 'name' } (default 'main'). retro.json can move a layer
-   ("move": { "save": [0, -4] }, in u) and the lint reports per layer.
+   ("move": { "save": [0, -4] }, in u) or size it ("scale": { "save": 0.9 }) and the lint reports per layer.
 
-   window.RETRO is injected by the build: { words: [{t,e,w}], move: {layer: [dx,dy]}, time: {retime, crop}, hide: [layer], sounds: {edit, add}, beat,
+   window.RETRO is injected by the build: { words: [{t,e,w}], move: {layer: [dx,dy]}, scale: {layer: k}, time: {retime, crop}, hide: [layer], sounds: {edit, add}, beat,
   pass: 'front'|'back' (render only), behind: [layer] }.
    Timing tweaks (retro.json "time", set in the preview or with `retro time`) are applied in R.done:
    write beats in their natural times; R.OUT says where the beat ends up. */
@@ -84,19 +84,61 @@
     for (const r of recs) { const L = layerOfEl(r.target); if (L) return L; }
     return null;
   };
-  /** The layer element for `name` (created on first use, moved by retro.json). */
+  /** The layer element for `name` (created on first use, moved and sized by retro.json once R.done runs). */
   R.layer = (name = 'main') => {
     if (layers[name]) return layers[name];
     const el = document.createElement('div');
     el.className = 'layer';
     el.dataset.layer = name;
-    const [dx, dy] = (CFG.move || {})[name] || [0, 0];
-    const [ax, ay] = (CFG.move || {})['*'] || [0, 0];
-    if (dx || dy || ax || ay) el.style.transform = `translate(${R.u(dx + ax)}, ${R.u(dy + ay)})`;
     R.$('#stage').append(el);
-    return (layers[name] = el);
+    layers[name] = el;
+    if (placed) placeLayer(name, el);
+    return el;
   };
   R.layers = () => Object.keys(layers);
+
+  /* ---------- placement: the user's moves and sizes ----------
+     retro.json "move": { layer: [dx, dy] } (u) and "scale": { layer: k } (1 = as written); '*' = the whole beat.
+     A size is a zoom after the fact: the beat is written at its own size and only drawn bigger or smaller.
+     A layer scales about the centre of what it draws (its boxes as written, so animation doesn't shift it),
+     the whole beat about the centre of every layer; then the moves. Applied in R.done, again once fonts are
+     in (auto-height windows grow), and by the preview (R.place(move, scale)) as you drag. */
+  let placed = false, centres = {};
+  const want = { move: CFG.move || {}, scale: CFG.scale || {} };
+  const unit = () => (R.$('#stage')?.offsetWidth || innerWidth) / 100;
+  R.centre = name => centres[name] ||= (() => {
+    const U = unit(), box = [Infinity, Infinity, -Infinity, -Infinity];
+    for (const L of name === '*' ? Object.values(layers) : [layers[name]].filter(Boolean)) {
+      const d = L.style.display; if (d === 'none') L.style.display = '';   // hidden in this pass: still measured, so every pass agrees
+      for (const c of L.children) {
+        if (c.classList.contains('zoom')) continue;
+        const g = c._g, r = g && g.x != null && g.y != null && g.w != null && g.h != null ? [g.x, g.y, g.x + g.w, g.y + g.h]
+          : c.offsetWidth && c.offsetHeight ? [c.offsetLeft / U, c.offsetTop / U, (c.offsetLeft + c.offsetWidth) / U, (c.offsetTop + c.offsetHeight) / U] : null;
+        if (r) { box[0] = Math.min(box[0], r[0]); box[1] = Math.min(box[1], r[1]); box[2] = Math.max(box[2], r[2]); box[3] = Math.max(box[3], r[3]); }
+      }
+      if (d === 'none') L.style.display = d;
+    }
+    return box[0] < Infinity ? [(box[0] + box[2]) / 2, (box[1] + box[3]) / 2] : [50, (R.$('#stage')?.offsetHeight || innerHeight) / U / 2];
+  })();
+  const n3 = n => +(+n).toFixed(3), tu = (x, y) => `translate(calc(var(--u) * ${n3(x)}), calc(var(--u) * ${n3(y)}))`;
+  function placeLayer(name, el) {
+    const [mx, my] = want.move[name] || [0, 0], [ax, ay] = want.move['*'] || [0, 0];
+    const s = +want.scale[name] || 1, sa = +want.scale['*'] || 1;
+    let t = '';
+    if (s !== 1 || sa !== 1) {
+      const c = R.centre(name), ca = sa !== 1 ? R.centre('*') : [0, 0];
+      t = `${tu(ax + ca[0], ay + ca[1])} scale(${n3(sa)}) ${tu(mx - ca[0] + c[0], my - ca[1] + c[1])} scale(${n3(s)}) ${tu(-c[0], -c[1])}`;
+    } else if (mx || my || ax || ay) t = tu(mx + ax, my + ay);
+    el.style.transformOrigin = t ? '0 0' : '';
+    el.style.transform = t;
+  }
+  /** Draw every layer where and how big retro.json (or the preview, live) says. */
+  R.place = (move, scale) => {
+    if (move) want.move = move;
+    if (scale) want.scale = scale;
+    placed = true;
+    for (const [name, el] of Object.entries(layers)) placeLayer(name, el);
+  };
 
   /** Absolutely positioned element, geometry in u. */
   R.box = (cls, { x, y, w, h, html = '', parent, id, layer, style = {} } = {}) => {
@@ -131,12 +173,15 @@
 
   /** An element's box in u, measured now (works while it's hidden). */
   R.measure = el => {
-    const U = R.$('#root').getBoundingClientRect().width / 100 || 1, r = el.getBoundingClientRect(), L = el.closest('.layer')?.getBoundingClientRect() || { left: 0, top: 0 };
+    const layer = el.closest('.layer'), tf = layer?.style.transform;
+    if (tf) layer.style.transform = '';                    // as written: not moved or sized
+    const U = R.$('#root').getBoundingClientRect().width / 100 || 1, r = el.getBoundingClientRect(), L = layer?.getBoundingClientRect() || { left: 0, top: 0 };
+    if (tf) layer.style.transform = tf;
     return { x: (r.left - L.left) / U, y: (r.top - L.top) / U, w: r.width / U, h: r.height / U };
   };
-  // auto-height windows are re-measured once fonts are in, and their zoom trails follow
+  // auto-height windows are re-measured once fonts are in, and their zoom trails follow (then the sizes' centres)
   const remeasure = [];
-  if (document.fonts) document.fonts.ready.then(() => remeasure.forEach(f => f()));
+  if (document.fonts) document.fonts.ready.then(() => { remeasure.forEach(f => f()); centres = {}; if (placed) R.place(); });
 
   /** Open a window with the System-1 zoom-rect trail so it lands exactly at `at`. Sound: 'open'. */
   /** Open a window with the System-1 zoom-rect trail so it lands exactly at `at`. Sound: 'open'.
@@ -411,6 +456,7 @@
       root.set({}, {}, d - c);
     }
     R.$$('.clip').forEach(el => el.setAttribute('data-duration', String(Math.round((d - c) * 30) / 30)));
+    R.place();                                                // moves and sizes (retro.json)
     window.__timelines = window.__timelines || {};
     window.__timelines.root = root;
   };

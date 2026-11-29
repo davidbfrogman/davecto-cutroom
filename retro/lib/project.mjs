@@ -1,5 +1,5 @@
 /* A retro project: one folder per video.
-     retro.json    which video, render size, and per-beat switches (on/off, moves, sound)
+     retro.json    which video, render size, and per-beat switches (on/off, moves, sizes, sound)
      words.json    transcript word timings (retro new / retro words --redo)
      faces.json    face boxes and scene cuts (retro faces), where they are in the video; screenFaces() moves
                    them by the zoom to where they show
@@ -20,6 +20,7 @@ const DATA = join(homedir(), 'Library', 'Application Support', 'Cutroom');
 export const HF = join(DATA, 'node_modules', 'hyperframes', 'bin', 'hyperframes.mjs');
 export const GSAP = join(DATA, 'node_modules', 'gsap', 'dist', 'gsap.min.js');
 export const PYTHON = join(DATA, 'venv', 'bin', 'python');
+export const SCALE = [0.25, 3];   // how small and how big an animation can be sized (retro.json "scale"; 1 = as written)
 export const playwright = () => createRequire(join(DATA, 'node_modules', 'x.js'))('playwright');
 export const checkDeps = () => {
   const miss = [[HF, 'HyperFrames'], [GSAP, 'GSAP'], [PYTHON, 'the whisper venv']].filter(([p]) => !existsSync(p)).map(([, n]) => n);
@@ -94,14 +95,14 @@ export class Project {
 
   /** Write a beat's render folder (index.html with size + RETRO injected, kit, brand scripts, fonts).
       Returns { work, key }: key changes whenever anything that affects its pixels changes.
-      live: for the preview, which applies moves itself (own folder, no moves baked in).
+      live: for the preview, which applies moves and sizes itself (own folder, none baked in).
       pass: 'front' | 'back' for a beat with layers behind the speaker: the render draws those layers
       (back) and the rest (front) as two overlays, with the speaker cut out between them. */
   stage(id, [W, H] = this.size, { live = false, pass = null } = {}) {
     const bdir = join(this.dir, 'beats', id), src = readFileSync(join(bdir, 'index.html'), 'utf8');
     const files = beatFiles(bdir);   // the beat's own assets (screenshots, logos): copied next to its index.html
-    const move = live ? {} : this.beat(id).move || {};
-    const inject = { beat: id, words: this.words(), move, time: this.beat(id).time || null, ltime: this.beat(id).ltime || null, hide: this.beat(id).hide || [], sounds: this.beat(id).sounds || null, videoEnd: this.length };   // timing applies live too
+    const move = live ? {} : this.beat(id).move || {}, scale = live ? {} : this.beat(id).scale || {};
+    const inject = { beat: id, words: this.words(), move, ...(Object.keys(scale).length ? { scale } : {}), time: this.beat(id).time || null, ltime: this.beat(id).ltime || null, hide: this.beat(id).hide || [], sounds: this.beat(id).sounds || null, videoEnd: this.length };   // timing applies live too
     if (pass) Object.assign(inject, { pass, behind: this.beat(id).behind || [] });
     const kit = ['retro.css', 'retro.js', 'ships.js'].map(f => readFileSync(join(KIT, f), 'utf8'));
     const brandJs = ['retro-os.js', 'retro-os-critters.js', 'retro-os-starships.js'].map(f => readFileSync(join(BRAND, 'assets', 'js', f), 'utf8'));

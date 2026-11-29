@@ -187,9 +187,91 @@ describe('editor', () => {
     await e.done();
   });
 
+  describe('sizes', () => {
+    /** 01-hello's main window on the page (CSS px), and the transform its layer is drawn with */
+    const drawn = page => page.evaluate(() => {
+      const w = [...document.querySelectorAll('#stage iframe')].find(f => f.src.includes('/01-hello/')).contentWindow;
+      const r = w.document.querySelector('.layer[data-layer="main"] .win').getBoundingClientRect();
+      return { w: r.width, h: r.height, cx: r.left + r.width / 2, cy: r.top + r.height / 2, tf: w.document.querySelector('.layer[data-layer="main"]').style.transform };
+    });
+    const select = async (page, L = 'main') => { await page.locator(`#insp .anim[data-l="${L}"] .aname`).click(); await page.locator('#insp .sizer').waitFor(); };
+
+    test('drag a corner: bigger about its centre, saved, one undo step', async () => {
+      const e = await editor();
+      await seek(e.page, 1.5);                                 // the window is open
+      await select(e.page);
+      const before = await drawn(e.page), sb = await e.page.locator('#selBox').boundingBox();
+      const [x, y] = [sb.x + sb.width - 3, sb.y + sb.height - 3];   // the bottom-right handle
+      await e.page.mouse.move(x, y);
+      assert.equal(await e.page.locator('#grab').evaluate(el => el.style.cursor), 'nwse-resize', 'resize arrows over the corner');
+      await e.page.mouse.down();
+      const cx = sb.x + sb.width / 2, cy = sb.y + sb.height / 2;
+      await e.page.mouse.move(cx + (x - cx) * 1.1, cy + (y - cy) * 1.1, { steps: 4 });
+      await e.page.mouse.move(cx + (x - cx) * 1.2, cy + (y - cy) * 1.2, { steps: 4 });
+      await e.page.mouse.up();
+      const k = await until(() => e.beat('01-hello').scale?.main, 'scale.main in retro.json');
+      assert.ok(Math.abs(k - 1.2) < 0.06, `about 120% (${k})`);
+      const after = await drawn(e.page);
+      assert.ok(Math.abs(after.w / before.w - k) < 0.01, `drawn ${(after.w / before.w).toFixed(3)}× as wide, saved ${k}`);
+      assert.ok(Math.abs(after.cx - before.cx) < 1 && Math.abs(after.cy - before.cy) < 1, 'its centre stayed put');
+      assert.match(await e.page.locator('#selBox span').textContent(), new RegExp(`main · ${Math.round(k * 100)}%`));
+      await e.page.keyboard.press('Meta+z');
+      await until(() => !e.beat('01-hello').scale, 'one undo puts it back');
+      assert.equal((await drawn(e.page)).tf, '', 'drawn as written again');
+      await e.done();
+    });
+
+    test('− / = keys, the Size slider, typing a size, and Reset size', async () => {
+      const e = await editor();
+      await seek(e.page, 1.5);
+      await select(e.page);
+      await e.page.keyboard.press('=');
+      await e.page.keyboard.press('=');
+      await until(() => e.beat('01-hello').scale?.main === 1.1, '= twice: 110%');
+      await e.page.keyboard.press('-');
+      await until(() => e.beat('01-hello').scale?.main === 1.05, '-: 105%');
+      assert.equal(await e.page.locator('#insp .anim[data-l="main"] .apos').textContent(), '105%');
+      await e.page.locator('#insp input[data-a="size"]').evaluate(el => {
+        for (const v of [95, 90, 85, 80]) { el.value = v; el.dispatchEvent(new Event('input', { bubbles: true })); }
+        el.dispatchEvent(new Event('change', { bubbles: true }));
+      });
+      await until(() => e.beat('01-hello').scale?.main === 0.8, 'the slider: 80%');
+      assert.match((await drawn(e.page)).tf, /scale\(0\.8\)/);
+      assert.equal(await e.page.locator('#insp [data-a="sizeN"]').inputValue(), '80', 'the box shows the slider\'s value');
+      await e.page.locator('#insp [data-a="sizeN"]').fill('72');
+      await e.page.keyboard.press('Enter');
+      await until(() => e.beat('01-hello').scale?.main === 0.72, 'typed 72 + Enter: 72%');
+      assert.equal(await e.page.locator('#insp input[data-a="size"]').inputValue(), '72', 'the slider follows');
+      await e.page.locator('#insp [data-a="sizeN"]').fill('');
+      await e.page.keyboard.press('Enter');
+      await sleep(300);
+      assert.equal(e.beat('01-hello').scale?.main, 0.72, 'an empty box changes nothing');
+      assert.equal(await e.page.locator('#insp [data-a="sizeN"]').inputValue(), '72');
+      await e.page.locator('#insp [data-a="unsize"]').click();
+      await until(() => !e.beat('01-hello').scale, 'Reset size: as written');
+      assert.equal(await e.page.locator('#insp [data-a="unsize"]').isDisabled(), true);
+      await e.done();
+    });
+
+    test('a layer dragged inside a sized beat follows the pointer', async () => {
+      const e = await editor(cfg => { cfg.beats = { '01-hello': { scale: { '*': 0.5 } } }; });
+      await seek(e.page, 1.5);
+      await select(e.page);
+      const sb = await e.page.locator('#selBox').boundingBox();   // page px (the beat's own iframe is drawn at the render size, then shrunk)
+      const [x, y] = [sb.x + sb.width / 2, sb.y + sb.height / 2];
+      await e.page.mouse.move(x, y); await e.page.mouse.down();
+      await e.page.mouse.move(x + 40, y, { steps: 6 }); await e.page.mouse.up();
+      await until(() => e.beat('01-hello').move?.main, 'move.main in retro.json');
+      await sleep(100);
+      const moved = (await e.page.locator('#selBox').boundingBox()).x - sb.x;
+      assert.ok(Math.abs(moved - 40) < 3, `moved ${moved.toFixed(1)} px with a 40 px drag (not 80: the beat is at 50%)`);
+      await e.done();
+    });
+  });
+
   test('reset everything asks first, puts retro.json back as written, and can be undone', async () => {
     const edits = {
-      '01-hello': { on: true, move: { main: [3, -2] }, hide: ['tag'], sfxGain: -4, time: { crop: [0.5, 2.8] } },
+      '01-hello': { on: true, move: { main: [3, -2] }, scale: { main: 0.8 }, hide: ['tag'], sfxGain: -4, time: { crop: [0.5, 2.8] } },
       '02-second': { on: false, sounds: { edit: {}, add: [{ t: 4, s: 'pop', vol: 0, layer: 'main' }] } },
     };
     const e = await editor(cfg => { cfg.beats = structuredClone(edits); });
@@ -207,7 +289,7 @@ describe('editor', () => {
     await e.page.click('#resetMenu [data-r="yes"]');
     await until(() => {
       const b = beats(), h = b['01-hello'] || {}, s2 = b['02-second'] || {};
-      return !h.move && !h.hide && !h.sfxGain && !h.time && h.on !== false && s2.on !== false && !s2.sounds;
+      return !h.move && !h.scale && !h.hide && !h.sfxGain && !h.time && h.on !== false && s2.on !== false && !s2.sounds;
     }, 'retro.json back to the beats as written');
     await loaded(e.page);
 
@@ -215,7 +297,7 @@ describe('editor', () => {
     await e.page.click('#toast #undoBtn');
     await until(() => {
       const b = beats(), h = b['01-hello'] || {};
-      return h.move?.main?.join() === '3,-2' && h.hide?.join() === 'tag' && h.sfxGain === -4 && h.time?.crop?.join() === '0.5,2.8'
+      return h.move?.main?.join() === '3,-2' && h.scale?.main === 0.8 && h.hide?.join() === 'tag' && h.sfxGain === -4 && h.time?.crop?.join() === '0.5,2.8'
         && b['02-second']?.on === false && b['02-second']?.sounds?.add?.length === 1;
     }, 'undo to restore every edit');
     await loaded(e.page);
