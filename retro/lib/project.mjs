@@ -1,5 +1,5 @@
 /* A retro project: one folder per video.
-     retro.json    which video, render size, and per-beat switches (on/off, moves, sizes, sound)
+     retro.json    which video, render size, and per-beat switches (on/off, cut, moves, sizes, sound)
      words.json    transcript word timings (retro new / retro words --redo)
      faces.json    face boxes and scene cuts (retro faces), where they are in the video; screenFaces() moves
                    them by the zoom to where they show
@@ -12,6 +12,7 @@ import { createRequire } from 'node:module';
 import { homedir } from 'node:os';
 import { basename, dirname, extname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { cutRanges } from './cuts.mjs';
 import { plan as zoomPlan, zoomFaces } from './zoom.mjs';
 
 export const RETRO = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -79,7 +80,15 @@ export class Project {
     return hit;
   }
   beat(id) { return (this.cfg.beats[id] ||= { on: true }); }
-  on(id) { return this.beat(id).on !== false; }
+  /** Shows: switched on and not cut. A beat that's off keeps its video; a cut beat takes its video out too. */
+  on(id) { const b = this.beat(id); return b.on !== false && !b.cut; }
+  isCut(id) { return !!this.beat(id).cut; }
+  /** The stretches of video the cut beats take out (lib/cuts.mjs), from their probes (start/end as shown), snapped
+      to the scene cuts in faces.json unless the user set the edges ("cut": [a, b]). */
+  cuts(probes, fps = 30) {
+    return cutRanges(this.cutSpans(probes), { len: this.length, fps, scenes: this.faces()?.cuts || [] });
+  }
+  cutSpans(probes) { return this.beatIds().filter(id => this.isCut(id) && probes[id]).map(id => ({ id, start: probes[id].start, end: probes[id].end, cut: this.beat(id).cut })); }
   words() { const f = join(this.dir, 'words.json'); return existsSync(f) ? JSON.parse(readFileSync(f, 'utf8')) : []; }
   faces() { const f = join(this.dir, 'faces.json'); return existsSync(f) ? JSON.parse(readFileSync(f, 'utf8')) : null; }
   /** Where each beat shows ({ id: { start, end } }) as the probe last saw it (out/.probe), for when there's no

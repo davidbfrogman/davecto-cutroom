@@ -16,6 +16,7 @@ export const RESETS = [
   ['hide',    'Hidden animations', 'show them all again', b => b.hide.length, b => { b.hide = []; }],
   ['behind',  'Animations behind you', 'bring them back in front', b => b.behind.length, b => { b.behind = []; }],
   ['on',      'Beats switched off', 'switch them all back on', b => (b.on === false ? 1 : 0), b => { b.on = true; }],
+  ['cut',     'Beats cut', 'put their stretch of video back in', b => (b.cut ? 1 : 0), b => { delete b.cut; }],
   ['sedit',   'Sound edits', 'swapped sounds, volume, mute, length', b => Object.values(b.sounds.edit || {}).filter(e => e.s || e.gain || e.off || e.dur).length,
               b => { for (const e of Object.values(b.sounds.edit || {})) { delete e.s; delete e.gain; delete e.off; delete e.dur; } }],
   ['spos',    'Sound positions', 'sounds you slid along the timeline', b => Object.values(b.sounds.edit || {}).filter(e => e.shift).length,
@@ -28,7 +29,7 @@ let resetScope = 'all', resetAsk = null, undoT = null;
 export const scopeBeats = () => (resetScope === 'beat' && S.cur ? [S.cur] : beats);
 export function persist(b) {                                  // write a beat's whole editable state, then rebuild it
   for (const [k, e] of Object.entries(b.sounds.edit || {})) if (!Object.keys(e).length) delete b.sounds.edit[k];
-  save(b, { on: b.on !== false, move: b.move, scale: b.scale, time: b.time || null, ltime: b.ltime, hide: b.hide, behind: b.behind, sounds: b.sounds, sfxGain: b.sfxGain || 0, sfx: b.sfx !== false, zoom: b.zoom || null });
+  save(b, { on: b.on !== false, cut: !!b.cut, move: b.move, scale: b.scale, time: b.time || null, ltime: b.ltime, hide: b.hide, behind: b.behind, sounds: b.sounds, sfxGain: b.sfxGain || 0, sfx: b.sfx !== false, zoom: b.zoom || null });
   for (const k of [...laneOf.keys()]) if (k.startsWith(b.id + '|')) laneOf.delete(k);
   if (b.ready) rebuild(b);
 }

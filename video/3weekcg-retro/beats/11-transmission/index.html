@@ -1,0 +1,119 @@
+<!doctype html>
+<!-- 11-transmission: the CTA as a droid carrying the plans, and Chewie wanting a co-pilot. Holo.Transmission above the
+     head: an astromech projects PLANS.zip (a translucent pink cone of light onto a scanlined panel, switching on in
+     three steps; the scanlines roll, a bright band sweeps down, the light breathes in opacity); ▸ Starter prompts on "starter prompts", ▸ Walkthrough × 3 on
+     "walkthrough"; "comment weekend" → Comment: WEEKEND (pink); "send it" → Rx 0→100%, Sent · $0.00 on "free".
+     Co-pilot.Seat below the chest on "follow": Chewie waves, roars, ▶ Follow along gets pressed; "tips" → Next jump ▶▶▶. -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>11-transmission</title>
+  <link rel="stylesheet" href="retro.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <style>
+    #holo { position: absolute; border: var(--hair) dashed var(--ink); padding: calc(var(--u) * 1.2) calc(var(--u) * 1.6);
+            display: flex; flex-direction: column; gap: calc(var(--u) * 1.1); font: calc(var(--u) * 3.8)/1 var(--f-pixel); }
+    #holo { background: rgba(243, 134, 161, .16); border-color: rgba(30, 30, 30, .55); }
+    #holo > span { position: relative; z-index: 1; }
+    #holo .hd { color: var(--ink-55); }
+    #holo svg.scan { position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: 0; }
+    svg.beam { position: absolute; overflow: visible; }
+    .floor { position: absolute; left: 0; right: 0; border-top: var(--hair) solid var(--ink); }
+    #roar { position: absolute; background: var(--paper); border: var(--hair) solid var(--ink); font: calc(var(--u) * 4)/1 var(--f-pixel);
+            padding: calc(var(--u) * .5) calc(var(--u) * 1) calc(var(--u) * .8); }
+    #roar::after { content: ''; position: absolute; left: calc(var(--u) * -1.6); top: calc(var(--u) * 1.4); width: calc(var(--u) * 1.4); height: calc(var(--u) * 1.4); background: var(--ink); }
+    #want { position: absolute; font-size: calc(var(--u) * 5.6); }
+    #btn { position: absolute; background: var(--accent); border: var(--hair) solid var(--ink); box-shadow: calc(var(--u) * .55) calc(var(--u) * .55) 0 var(--ink);
+           font: calc(var(--u) * 4.4)/1 var(--f-pixel); padding: calc(var(--u) * .8) calc(var(--u) * 1.6) calc(var(--u) * 1.1); }
+    #next { position: absolute; }
+  </style>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = R.w("If you want my", 0);
+    const END = 52.13, W = p => R.w(p, R.START - 0.1);
+
+    // ---- Holo.Transmission (above the head) ----
+    const A = R.win({ title: 'Holo.Transmission', right: 'Rx —', variant: 'paper', x: 9, y: 20.5, w: 82, h: 25, layer: 'holo',
+      body: `<div id="holo" class="h"><svg class="scan" preserveAspectRatio="none" viewBox="0 0 58 15.4"><defs><pattern id="sl" width="58" height=".9" patternUnits="userSpaceOnUse"><rect width="58" height=".3" fill="#F386A1"/></pattern><linearGradient id="bandg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F386A1" stop-opacity="0"/><stop offset=".5" stop-color="#F386A1" stop-opacity=".55"/><stop offset="1" stop-color="#F386A1" stop-opacity="0"/></linearGradient></defs><rect id="slr" width="58" height="15.4" fill="url(#sl)" fill-opacity=".45"/><rect id="band" x="0" y="-4" width="58" height="3.6" fill="url(#bandg)"/></svg><span class="hd">PLANS.zip</span><span class="h" id="l1">▸ Starter prompts</span><span class="h" id="l2">▸ Walkthrough × 3</span>
+             <span class="chip-inv h" id="cw" style="position:absolute;right:calc(var(--u) * 1.4);top:calc(var(--u) * 1.1)">Comment: WEEKEND</span></div>` });
+    const open = R.open(A, R.START, { from: { x: 45, y: 62 } });
+    const body = A.querySelector('.win__body'), bar = A.querySelector('.win__bar .r');
+    const D = ['...kkkkk...', '..kwwwwwk..', '.kwwnwwwwk.', '.kwwwwkwwk.', '.kkkkkkkkk.', 'kk.kwwwk.kk', 'kk.kwkwk.kk', 'kk.kwwwk.kk',
+      'kk.kwkwk.kk', 'kk.kwwwk.kk', 'kk.kkkkk.kk', 'kk..kkk..kk', 'kkk.....kkk'];
+    const dc = .8;
+    R.box('', { parent: body, x: 3, y: 6.4, w: 11 * dc, h: 13 * dc, html: R.pix(D, dc) });
+    const holo = R.$('#holo');
+    Object.assign(holo.style, { left: R.u(20), top: R.u(1.2), width: R.u(58), height: R.u(15.4) });
+    const ex = 3 + 4.5 * dc, ey = 6.4 + 2.5 * dc;
+    const pj = W('want my');
+    // the projector: a translucent pink cone from the droid's eye, faint rays inside, pink edges
+    const rays = [3.5, 6.5, 9.9, 13.2].map(y => `<line x1="${ex}" y1="${ey}" x2="20" y2="${y}" stroke="#F386A1" stroke-opacity=".5" stroke-width=".2"/>`).join('');
+    const beam = R.box('h', { parent: body, x: 0, y: 0, w: 80, h: 18, html:
+      `<svg class="beam" width="100%" height="100%" viewBox="0 0 80 18" preserveAspectRatio="none">
+         <polygon points="${ex},${ey} 20,1.2 20,16.6" fill="#F386A1" fill-opacity=".24"/>${rays}
+         <path d="M${ex} ${ey} L20 1.2 M${ex} ${ey} L20 16.6" stroke="#F386A1" stroke-width=".3" fill="none"/>
+         <path d="M${ex} ${ey} L20 1.2 M${ex} ${ey} L20 16.6" stroke="#1E1E1E" stroke-opacity=".6" stroke-width=".15" stroke-dasharray=".8 .8" fill="none"/>
+         <rect x="${ex - .7}" y="${ey - .7}" width="1.4" height="1.4" fill="#F386A1"/></svg>` });
+    R.show(beam, pj); R.show(holo, pj);
+    R.tl.fromTo([beam, holo], { opacity: 0 }, { opacity: 1, duration: 0.2, ease: 'steps(3)' }, R.T(pj));
+    // the projection is alive: scanlines roll down, a brighter band sweeps through every 1.6 s, and the lines and
+    // the cone breathe in opacity. Nothing moves position, so the panel itself stays still.
+    const sl = R.$('#sl'), slr = R.$('#slr'), band = R.$('#band'), cone = beam.querySelector('polygon');
+    R.every(pj, END, t => {
+      const k = t - pj;
+      sl.setAttribute('patternTransform', `translate(0 ${((k * 1.8) % .9).toFixed(3)})`);
+      band.setAttribute('y', (-4 + ((k % 1.6) / 1.6) * 23.4).toFixed(2));
+      const br = .45 + .12 * Math.sin(k * 5.1) + .06 * Math.sin(k * 13.7);
+      slr.setAttribute('fill-opacity', br.toFixed(3));
+      cone.setAttribute('fill-opacity', (.22 + .06 * Math.sin(k * 5.1 + 1)).toFixed(3));
+    });
+    R.sfx('fairy', pj, { vol: -6 });
+    R.show(R.$('#l1'), W('starter prompts')); R.sfx('tick', W('starter prompts'), { vol: -3 });
+    R.show(R.$('#l2'), W('walkthrough')); R.sfx('tick', W('walkthrough'), { vol: -3 });
+    const cm = W('comment weekend');
+    R.show(R.$('#cw'), W('weekend', cm));
+    R.sfx('stab', W('weekend', cm), { vol: -3 });
+    const snd = W('send it');
+    R.count(bar, snd, W('free') - snd, 0, 100, v => `Rx ${Math.round(v)}%`);
+    R.sfx('arpup', snd, { vol: -10 });
+    R.text(bar, W('free') + 0.07, 'Sent · $0.00');
+    R.sfx('coin', W('free'), { vol: -2 });
+
+    // ---- Co-pilot.Seat (below the chest) ----
+    const B = R.win({ title: 'Co-pilot.Seat', right: 'Seat 2 empty', variant: 'paper', x: 9, y: 90, w: 82, h: 44, layer: 'copilot', body: '' });
+    const fo = W('follow along');
+    const ob = R.open(B, fo, { from: { x: 50, y: 70 } });
+    const bb = B.querySelector('.win__body');
+    R.box('floor', { parent: bb, x: 0, y: 36, h: 0 });
+    // Chewie, stretched tall (14×40 pixels): long legs, long arms, pink bandolier and pouch. UP = arm raised.
+    const IDLE = ['.....kkkk.....', '....kkkkkk....', '....kkkkkk....', '....kpkkpk....', '....kkwwkk....', '....kwppwk....', '....kkwwkk....', '...kkkkkkkk...', '..kkkkkkkknk..', '.kkkkkkkknpkk.', '.kkkkkkknpkkk.', '.kk.kknpkk.kk.', '.kk.knpkkk.kk.', '.kk.npkkkk.kk.', '.kknnkkkkk.kk.', '.kknnkkkkk.kk.', '.kk.kkkkkk.kk.', '.kk.kkkkkk.kk.', '.kk.kkkkkk.kk.', '.kk.kkkkkk.kk.', '.kk.kk..kk.kk.', '.kk.kk..kk.kk.', '..k.kk..kk.k..', '....kk..kk....', '....kk..kk....', '....kk..kk....', '....kk..kk....', '....kk..kk....', '....kk..kk....', '....kk..kk....', '....kk..kk....', '....kk..kk....', '....kk..kk....', '....kk..kk....', '....kk..kk....', '....kk..kk....', '....kk..kk....', '...kkk..kkk...', '...kkk..kkk...', '..kkkk..kkkk..'];
+    const UP = ['.....kkkk..kk.', '....kkkkkk.kk.', '....kkkkkk.kk.', '....kpkkpk.kk.', '....kkwwkk.kk.', '....kwppwk.kk.', '....kkwwkk.kk.', '...kkkkkkkkkk.', '..kkkkkkkknkk.', '.kkkkkkkknpkk.', '.kkkkkkknpkkk.', '.kk.kknpkk....', '.kk.knpkkk....', '.kk.npkkkk....', '.kknnkkkkk....', '.kknnkkkkk....', '.kk.kkkkkk....', '.kk.kkkkkk....', '.kk.kkkkkk....', '.kk.kkkkkk....', '.kk.kk..kk....', '.kk.kk..kk....', '..k.kk..kk....', '....kk..kk....', '....kk..kk....', '....kk..kk....', '....kk..kk....', '....kk..kk....', '....kk..kk....', '....kk..kk....', '....kk..kk....', '....kk..kk....', '....kk..kk....', '....kk..kk....', '....kk..kk....', '....kk..kk....', '....kk..kk....', '...kkk..kkk...', '...kkk..kkk...', '..kkkk..kkkk..'];
+    const CC = .85;
+    const chew = R.box('', { parent: bb, x: 7, y: 36 - 40 * CC, w: 14 * CC, h: 40 * CC, html: R.pixAnim([IDLE, UP], CC) });
+    R.flip(chew.firstChild, ob, END, { fps: 3.75 });
+
+    const roar = R.box('h', { parent: bb, id: 'roar', x: 26, y: 3, html: '<span class="type">RWAARGH!</span>' });
+    const al = W('along', fo);
+    R.show(roar, al);
+    R.type(roar.firstChild, al, 20, { sfx: false });
+    R.sfx('talk', al, { layer: 'copilot' });
+    const want = R.box('disp h', { parent: bb, id: 'want', x: 26, y: 12.5, html: 'Co-pilot wanted.' });
+    R.show(want, ob);
+    const btn = R.box('h', { parent: bb, id: 'btn', x: 26, y: 20, html: '▶ Follow along' });
+    R.show(btn, ob);
+    R.press(btn, W('for', al), { vol: -2 });
+    R.text(B.querySelector('.win__bar .r'), W('for', al) + 0.13, 'Seat 2: you ✓');
+    const nx = R.box('chip-inv h', { parent: bb, id: 'next', x: 26, y: 29.4, html: 'Next jump <span id="chev">▶▶▶</span>' });
+    R.show(nx, W('tips', al));
+    R.sfx('pop', W('tips', al), { vol: -3, layer: 'copilot' });
+    R.blink(R.$('#chev'), W('tips', al) + 0.27, END, 0.4);
+    R.done(END);
+  </script>
+</body>
+</html>

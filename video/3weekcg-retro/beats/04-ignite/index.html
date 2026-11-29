@@ -1,0 +1,84 @@
+<!doctype html>
+<!-- 04-ignite: real data from an API = the kyber crystal that powers the blade; a tool you'll actually use = it lights.
+     Same Hilt.Workbench as 03, already open. "pulls" → "Every saber needs a crystal."; the pink crystal appears on
+     "real data" and drops into the grip on "API" (callout: Crystal · API, real data); "actually" → the blade ignites
+     out of the emitter and hums to the end; "Now it's yours." -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>04-ignite</title>
+  <link rel="stylesheet" href="retro.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <style>
+    #hd { position: absolute; left: calc(var(--u) * 2); top: calc(var(--u) * 2); font-size: calc(var(--u) * 5.4); }
+    #fig { position: absolute; right: calc(var(--u) * 2); top: calc(var(--u) * 2.2); font: calc(var(--u) * 3.4)/1 var(--f-pixel); }
+    .lead { position: absolute; border-left: var(--hair) solid var(--ink); }
+    .lead::after { content: ''; position: absolute; left: calc(var(--u) * -.6); bottom: calc(var(--u) * -.6); width: calc(var(--u) * 1); height: calc(var(--u) * 1); background: var(--ink); }
+    .lbl { position: absolute; font: calc(var(--u) * 3.6)/1 var(--f-pixel); white-space: nowrap; }
+    .lbl b { font-weight: 400; color: var(--grey); margin-right: calc(var(--u) * .8); }
+    #blade { position: absolute; background: var(--accent); border: var(--hair) solid var(--ink); border-left: 0; width: 0; }
+    #beam { position: absolute; border-left: var(--hair) dashed var(--ink-55); }
+  </style>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = R.w("something that pulls", 0);
+    const END = 19.83, W = p => R.w(p, R.START - 0.1);
+    const A = R.win({ title: 'Hilt.Workbench', right: 'Parts 3/3', variant: 'paper', x: 9, y: 22, w: 82, h: 44,
+      body: `<span class="disp" id="hd">Every Jedi builds their own.</span><span id="fig">FIG. 1 <span id="cur">█</span></span>` });
+    R.show(A, R.START);   // carried over from 03: no zoom trail
+    const body = A.querySelector('.win__body'), bar = A.querySelector('.win__bar .r'), hd = R.$('#hd');
+    R.blink(R.$('#cur'), R.START, END, 0.5);
+
+    // the finished hilt from 03, same place
+    const C = .8, CY = 18;
+    const POMMEL = ['..kkkkkkkk', '.kwwwwwwkk', 'kkwkkkkwkk', 'kwwwwwwwkk', 'kwwwwwwwkk', 'kkwkkkkwkk', '.kwwwwwwkk', '..kkkkkkkk'];
+    const GRIP = ['kkkkkkkkkkkkkkkkkkkkkk', ...Array(4).fill('kwkkwkkwkkwkkwkkwkkwkk'), 'kkkkkkkkkkkkkkkkkkkkkk'];
+    const EMIT = ['..........kkkk', 'kkkkkkkkkkkwwk', 'kwwwwwwwwwkwwk', 'kwwnnwwwwwkwwk', 'kwwnnwwwwwkwwk', 'kwwwwwwwwwkwwk', 'kwwwwwwwwwkwwk', 'kkkkkkkkkkkwwk', '..........kkkk'];
+    [[POMMEL, 4, 'Budget planner', 32], [GRIP, 12, 'Goal tracker', 28], [EMIT, 29.6, 'Family calendar', 24]].forEach(([rows, x, name, ly], i) => {
+      const w = rows[0].length * C, h = rows.length * C, y = CY - h / 2, cx = x + w / 2;
+      R.box('', { parent: body, x, y, w, h, html: R.pix(rows, C) });
+      R.box('lead', { parent: body, x: cx, y: y + h + .6, w: 0, h: ly - (y + h + .6) });
+      R.box('lbl', { parent: body, x: cx + 1.4, y: ly - 1.4, html: `<b>${i + 1}</b>${name}` });
+    });
+    const hiltEnd = 29.6 + 14 * C;
+
+    // the crystal: appears over the grip on "real data", drops in on "API"
+    R.text(hd, W('pulls'), 'Every saber needs a crystal.');
+    const KY = ['..k..', '.knk.', 'knnnk', 'knpnk', 'knnnk', '.knk.', '..k..'];
+    const kx = 20.8 - 2.5 * C, ky0 = 8.4, ky1 = CY - 3.5 * C;
+    const beam = R.box('h', { parent: body, id: 'beam', x: 20.8, y: ky0 - 1, w: 0, h: ky1 - ky0 + 2 });
+    const ky = R.box('h', { parent: body, x: kx, y: ky0, w: 5 * C, h: 7 * C, html: R.pix(KY, C) });
+    const real = W('real data'), api = W('API');
+    R.show(beam, real); R.show(ky, real);
+    R.sfx('charge', real, { vol: -4 });
+    R.path(ky, [[api - 0.4, kx, ky0], [api, kx, ky1]]);
+    R.hide(beam, api);
+    R.sfx('keyget', api, { vol: -2 });
+    const lb = R.box('lbl h', { parent: body, x: 25, y: 9.6, html: '<b>4</b>Crystal: API · real data' });
+    R.show(lb, real);
+    R.text(bar, api, 'Crystal ✓');
+
+    // ignition on "actually": the blade steps out of the emitter, then hums
+    const BL = 78 - hiltEnd, bh = 3.2;
+    const blade = R.box('', { parent: body, id: 'blade', x: hiltEnd, y: CY - bh / 2, w: 0, h: bh });
+    const ig = W('actually');
+    R.sfx('syntom', ig - 0.05);
+    R.sfx('fmbass', ig, { vol: -4 });
+    R.every(ig, END, t => {
+      const k = Math.min(1, (t - ig) / 0.27), hum = Math.floor((t - ig) * 15) % 3 === 0 ? .4 : 0;
+      blade.style.width = R.u((BL * k).toFixed(2));
+      blade.style.height = R.u(bh + hum); blade.style.top = R.u(CY - (bh + hum) / 2);
+    });
+    R.tl.set(blade, { width: 0 }, 0);
+    R.text(hd, ig, "Now it's yours.");
+    R.text(bar, ig, 'Lit ✓');
+    R.done(END);
+  </script>
+</body>
+</html>

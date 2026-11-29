@@ -1,0 +1,105 @@
+<!doctype html>
+<!-- 10-trench: leaving 2026 accomplished = the trench run; 2027's goals less scary = the Star Destroyer that shrinks.
+     Mission.2026 above the head: an X-wing streaks in, fires on "leave", the "2026" Death Star blows on "2026";
+     ✣ Mission accomplished on "accomplished". Incoming.2027 below the chest: a Star Destroyer drops out of lightspeed
+     on "2027's", Threat ▮▮▮▮▮; on "less scary" it shrinks in steps to a toy and the threat bar drains to one. -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>10-trench</title>
+  <link rel="stylesheet" href="retro.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="ships.js"></script>
+  <style>
+    canvas.boom { position: absolute; image-rendering: pixelated; }
+    #yr { position: absolute; }
+    #acc { position: absolute; left: calc(var(--u) * 1.6); bottom: calc(var(--u) * 1.4); }
+    #thr { position: absolute; left: calc(var(--u) * 1.6); top: calc(var(--u) * 1.4); display: flex; align-items: center; gap: calc(var(--u) * 1.2);
+           font: calc(var(--u) * 3.8)/1 var(--f-pixel); }
+    #thr .seg { width: calc(var(--u) * 24); }
+    #thr .seg i.on { background: var(--accent); }
+    #g27 { position: absolute; right: calc(var(--u) * 1.6); top: calc(var(--u) * 1.4); }
+  </style>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = R.w("Then you can leave", 0);
+    const END = 44.07, W = p => R.w(p, R.START - 0.1);
+
+    // ---- Mission.2026 (above the head) ----
+    const X = 9, Y = 20.5, A = R.win({ title: 'Mission.2026', right: 'Target locked', variant: 'paper', x: X, y: Y, w: 82, h: 23.5,
+      body: `<span class="chip-inv h" id="acc">✣ Mission accomplished</span>` });
+    const open = R.open(A, R.START, { from: { x: 45, y: 62 } });
+    const body = A.querySelector('.win__body'), bar = A.querySelector('.win__bar .r');
+    const bx = X + 0.85, by = Y + 6.25;                         // body origin on the stage
+    const boomT = W('2026');
+    const ds = R.ship('deathstar', { x: bx + 46, y: by + 0.4, w: 32, h: 16, cell: 0.4, from: open, to: boomT, t0: 0, opts: { x: .6, y: .5, r: 17, every: 99 } });
+    const yr = R.box('chip', { parent: body, id: 'yr', x: 44, y: 11.4, html: '2026' });
+    R.hide(yr, boomT);
+
+    // the X-wing (side on, nose right), streaking in
+    const XW = ['kkkkkkkkkkkkkkkkkk..........', '.kk.........................', '..kk........................', '...kk.......................',
+      'kkkkkk......kkkk............', 'kkkkkkkkkkkkkkkkkkkkkkkk....', 'kkkpkkkkkkkkkkkkkkkkkkkkkkkk', 'kkkkkkkkkkkkkkkkkkkkkkkk....',
+      'kkkkkk......................', '...kk.......................', '..kk........................', '.kk.........................', 'kkkkkkkkkkkkkkkkkk..........'];
+    const xc = .4, xw = R.box('', { parent: body, x: -12, y: 5, w: 28 * xc, h: 13 * xc, html: R.pix(XW, xc) });
+    xw.dataset.bleed = '';   // flies in from off the window and out the other side
+    const lv = W('leave');
+    R.path(xw, [[open, -12, 5], [lv, 12, 5], [boomT, 20, 4], [boomT + 0.4, 90, 0]]);
+    R.sfx('rev', open, { vol: -8 });
+    const torp = R.box('h', { parent: body, x: 23, y: 7.3, w: 1.2, h: 1.2, style: { background: 'var(--accent)', border: 'var(--hair) solid var(--ink)' } });
+    R.show(torp, lv);
+    R.path(torp, [[lv, 23, 7.3], [boomT - 0.07, 62, 7.6]]);
+    R.hide(torp, boomT);
+    R.sfx('zap', lv, { vol: -2 });
+
+    // the boom: rings of pixels on a canvas where the station was
+    const BW = 40, BH = 16.6, cell = .4, cw = Math.round(BW / cell), ch = Math.round(BH / cell);
+    const bm = R.box('h', { parent: body, x: 40, y: 0, w: BW, h: BH, html: '<canvas class="boom"></canvas>' });
+    const cv = bm.firstChild; cv.width = cw; cv.height = ch; cv.style.width = '100%'; cv.style.height = '100%';
+    const ctx = cv.getContext('2d'), cx0 = 54, cy0 = 20;
+    R.every(boomT, boomT + 1.2, t => {
+      ctx.clearRect(0, 0, cw, ch);
+      const k = (t - boomT) / 1.2;
+      [[1, '#F386A1'], [.6, '#1E1E1E']].forEach(([s, col], j) => {
+        const r = 3 + k * 50 * s;
+        ctx.fillStyle = col;
+        for (let a = 0; a < 64; a++) { if ((a + j) % 2) continue; const ang = a / 64 * Math.PI * 2; ctx.fillRect(Math.round(cx0 + Math.cos(ang) * r), Math.round(cy0 + Math.sin(ang) * r * .7), 2, 2); }
+      });
+      if (k < .25) { ctx.fillStyle = '#F386A1'; ctx.fillRect(cx0 - 5, cy0 - 4, 10, 8); }
+    });
+    R.show(bm, boomT); R.hide(bm, boomT + 1.2);
+    R.sfx('explode', boomT);
+    R.sfx('gatetom', boomT + 0.05, { vol: -6 });
+    R.text(bar, boomT, 'Target down');
+    R.show(R.$('#acc'), W('accomplished'));
+    R.sfx('fanfare', W('accomplished'), { vol: -3 });
+
+    // ---- Incoming.2027 (below the chest) ----
+    const BX = 9, BY = 97, B = R.win({ title: 'Incoming.2027', right: 'Alert', variant: 'paper', x: BX, y: BY, w: 82, h: 38, layer: 'goals',
+      body: `<span id="thr">Threat <span class="seg-wrap">${R.seg(5)}</span></span><span class="chip-inv" id="g27">2027 goals</span>` });
+    const ob = R.open(B, W('and', W('accomplished')), { from: { x: 50, y: 60 } });
+    const segs = [...B.querySelectorAll('.seg i')];
+    segs.forEach(s => s.classList.add('on'));
+    const arrive = W("2027's");
+    const sd = R.ship('arrival', { x: BX + 2, y: BY + 13, w: 78, h: 21, cell: 0.7, layer: 'goals', from: ob, to: END, t0: 1 - (arrive + 0.15 - ob), opts: { x: .5, y: .5, every: 99, at: 1 } });
+    R.sfx('bossdoor', arrive + 0.15, { vol: -4, layer: 'goals' });
+    R.blink(B.querySelector('.win__bar .r'), ob, W('less scary'), 0.4);
+    const ls = W('less scary');
+    [[0, .7], [0.13, .45], [0.27, .28]].forEach(([dt, s], i) => {
+      R.tl.set(sd, { scale: s, transformOrigin: '50% 50%' }, R.T(ls + dt));
+      R.tl.set(segs[4 - i], { backgroundColor: 'transparent' }, R.T(ls + dt));
+    });
+    R.tl.set(segs[1], { backgroundColor: 'transparent' }, R.T(ls + 0.4));
+    R.sfx('shrink', ls, { layer: 'goals' });
+    R.text(B.querySelector('.win__bar .r'), ls + 0.4, 'Threat: low');
+    R.tl.set(B.querySelector('.win__bar .r'), { autoAlpha: 1 }, R.T(ls + 0.4));
+    R.sfx('heart', ls + 0.45, { vol: -4, layer: 'goals' });
+    R.done(END);
+  </script>
+</body>
+</html>

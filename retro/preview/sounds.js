@@ -1,5 +1,5 @@
 import { mix, RATE, SOUNDS, PACKS, INFO, CATEGORIES } from './synth.mjs';
-import { $, DUR, S, beats, dB, esc, f2, opts, pop, r3, state, status, v } from './state.js';
+import { $, DUR, S, beats, dB, esc, f2, opts, plays, pop, r3, state, status, v } from './state.js';
 import { save } from './api.js';
 import { refreshCues, seek } from './stage.js';
 import { renderTimeline } from './timeline.js';
@@ -152,7 +152,7 @@ export function moveSound(b, q, outT) {                       // any sound slide
 export function unshift(b, q) { const e = b.sounds.edit[q.key]; if (e) delete e.shift; soundsChanged(b); }
 export function beatAt(t) {                                   // which beat a new sound at t belongs to
   const has = b => b.ready && t >= b.start && t < b.end;
-  return (S.cur && has(S.cur) && S.cur) || beats.find(b => has(b) && b.on !== false) || beats.find(has) || null;
+  return (S.cur && has(S.cur) && S.cur) || beats.find(b => has(b) && plays(b)) || beats.find(has) || null;
 }
 export function addSoundAt(t, name) {
   const b = beatAt(t);
@@ -257,7 +257,7 @@ export function soundAction(a, btn) {
 let sfxBuf = null, src = null, sfxT = null;
 export function buildSfx() {
   if (!beats.every(b => b.ready)) return;
-  const cues = beats.filter(b => b.on !== false && b.sfx !== false).flatMap(b => b.cues.map(c => ({ ...c, vol: (c.vol || 0) + (b.sfxGain || 0) })));
+  const cues = beats.filter(b => plays(b) && b.sfx !== false).flatMap(b => b.cues.map(c => ({ ...c, vol: (c.vol || 0) + (b.sfxGain || 0) })));
   const m = mix(cues, DUR, state.sfxGain);
   sfxBuf = ac.createBuffer(1, m.length, RATE); sfxBuf.copyToChannel(m, 0);
   restartSfx();

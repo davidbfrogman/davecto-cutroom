@@ -1,0 +1,85 @@
+<!doctype html>
+<!-- 05-wookiee-stack: "I'll even give you my exact tech stack" = Chewie hauling the cargo for you. Cargo.Hold above
+     the head: Chewie tosses four crates (UI, Server, Database, Hosting) onto a stack, one per word ("you", "exact",
+     "tech", "stack"). "so you" → "Haggling with Jawas…" appears and is struck out on "picking"; "technologies" →
+     Time picking: 0.0 h (pink); Chewie roars. -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>05-wookiee-stack</title>
+  <link rel="stylesheet" href="retro.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <style>
+    .floor { position: absolute; left: 0; right: 0; border-top: var(--hair) solid var(--ink); }
+    .crate { position: absolute; background: var(--win-2); border: var(--hair) solid var(--ink); display: flex; align-items: center;
+             justify-content: space-between; padding: 0 calc(var(--u) * 1.4); font: calc(var(--u) * 3.8)/1 var(--f-pixel); }
+    .crate i { font-style: normal; color: var(--grey); }
+    #jawa { position: absolute; font: calc(var(--u) * 3.8)/1 var(--f-pixel); white-space: nowrap; }
+    #jawa s { position: absolute; left: 0; top: 50%; height: var(--hair); background: var(--ink); width: 0; }
+    #zero { position: absolute; }
+    #roar { position: absolute; background: var(--paper); border: var(--hair) solid var(--ink); font: calc(var(--u) * 4)/1 var(--f-pixel);
+            padding: calc(var(--u) * .5) calc(var(--u) * 1) calc(var(--u) * .8); }
+    #roar::after { content: ''; position: absolute; left: calc(var(--u) * -1.6); top: calc(var(--u) * 1.4); width: calc(var(--u) * 1.4);
+                   height: calc(var(--u) * 1.4); background: var(--ink); }
+  </style>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = R.w("I'll even give", 0);
+    const END = 24.10, W = p => R.w(p, R.START - 0.1);
+    const A = R.win({ title: 'Cargo.Hold', right: 'Stack 0/4', variant: 'paper', x: 9, y: 22, w: 82, h: 48, body: '' });
+    const open = R.open(A, R.START, { from: { x: 48, y: 82 } });
+    const body = A.querySelector('.win__body'), bar = A.querySelector('.win__bar .r');
+    const FLOOR = 40;
+    R.box('floor', { parent: body, x: 0, y: FLOOR, w: null, h: 0 });
+
+    // Chewie, stretched tall (14×40 pixels): long legs, long arms, pink bandolier and pouch. UP = arm raised.
+    const IDLE = ['.....kkkk.....', '....kkkkkk....', '....kkkkkk....', '....kpkkpk....', '....kkwwkk....', '....kwppwk....', '....kkwwkk....', '...kkkkkkkk...', '..kkkkkkkknk..', '.kkkkkkkknpkk.', '.kkkkkkknpkkk.', '.kk.kknpkk.kk.', '.kk.knpkkk.kk.', '.kk.npkkkk.kk.', '.kknnkkkkk.kk.', '.kknnkkkkk.kk.', '.kk.kkkkkk.kk.', '.kk.kkkkkk.kk.', '.kk.kkkkkk.kk.', '.kk.kkkkkk.kk.', '.kk.kk..kk.kk.', '.kk.kk..kk.kk.', '..k.kk..kk.k..', '....kk..kk....', '....kk..kk....', '....kk..kk....', '....kk..kk....', '....kk..kk....', '....kk..kk....', '....kk..kk....', '....kk..kk....', '....kk..kk....', '....kk..kk....', '....kk..kk....', '....kk..kk....', '....kk..kk....', '....kk..kk....', '...kkk..kkk...', '...kkk..kkk...', '..kkkk..kkkk..'];
+    const UP = ['.....kkkk..kk.', '....kkkkkk.kk.', '....kkkkkk.kk.', '....kpkkpk.kk.', '....kkwwkk.kk.', '....kwppwk.kk.', '....kkwwkk.kk.', '...kkkkkkkkkk.', '..kkkkkkkknkk.', '.kkkkkkkknpkk.', '.kkkkkkknpkkk.', '.kk.kknpkk....', '.kk.knpkkk....', '.kk.npkkkk....', '.kknnkkkkk....', '.kknnkkkkk....', '.kk.kkkkkk....', '.kk.kkkkkk....', '.kk.kkkkkk....', '.kk.kkkkkk....', '.kk.kk..kk....', '.kk.kk..kk....', '..k.kk..kk....', '....kk..kk....', '....kk..kk....', '....kk..kk....', '....kk..kk....', '....kk..kk....', '....kk..kk....', '....kk..kk....', '....kk..kk....', '....kk..kk....', '....kk..kk....', '....kk..kk....', '....kk..kk....', '....kk..kk....', '....kk..kk....', '...kkk..kkk...', '...kkk..kkk...', '..kkkk..kkkk..'];
+    const CC = .95, cy = FLOOR - 40 * CC;
+    const idle = R.box('', { parent: body, x: 4, y: cy, w: 14 * CC, h: 40 * CC, html: R.pix(IDLE, CC) });
+    const up = R.box('', { parent: body, x: 4, y: cy, w: 14 * CC, h: 40 * CC, html: R.pix(UP, CC), style: { display: 'none' } });
+    const pose = (t, armUp) => { R.tl.set(up, { display: armUp ? 'block' : 'none' }, R.T(t)); R.tl.set(idle, { display: armUp ? 'none' : 'block' }, R.T(t)); };
+
+    // four crates, tossed onto the stack, one per word
+    const CW = 26, CH = 6.4, SX = 50;
+    const crates = [['UI', 'you'], ['Server', 'exact'], ['Database', 'tech'], ['Hosting', 'stack']];
+    crates.forEach(([name, word], i) => {
+      const land = W(word), l = Math.max(open, land - 0.27), top = FLOOR - CH * (i + 1);
+      const c = R.box('crate h', { parent: body, x: 10, y: 1, w: CW, h: CH, html: `<span>${name}</span><i>✣ ${String(i + 1).padStart(2, '0')}</i>` });
+      R.show(c, l);
+      R.path(c, [[l, 10, 1], [l + (land - l) / 2, 30, 0.5], [land, SX, top]]);
+      pose(l, true); pose(land + 0.07, false);
+      R.sfx('sword', l, { vol: -8 });
+      R.sfx(i === 3 ? 'pushblock' : 'thunk', land, { vol: i === 3 ? -4 : -3 });
+      R.text(bar, land, `Stack ${i + 1}/4`);
+    });
+
+    // "so you don't waste time picking technologies"
+    const jw = R.box('h', { parent: body, id: 'jawa', x: 37, y: 2, html: 'Haggling with Jawas…<s></s>' });
+    R.show(jw, W('so you'));
+    R.sfx('tick', W('so you'), { vol: -4 });
+    const pk = W('picking'), s = jw.querySelector('s');
+    R.tl.fromTo(s, { width: '0%' }, { width: '100%', duration: 0.27, ease: 'steps(4)' }, R.T(pk));
+    R.sfx('strike', pk);
+    const zero = R.box('chip-inv h', { parent: body, id: 'zero', x: 37, y: 7.4, html: 'Time picking: 0.0 h' });
+    R.show(zero, W('technologies'));
+    R.sfx('coin', W('technologies'), { vol: -4 });
+
+    // the roar
+    const roar = R.box('h', { parent: body, id: 'roar', x: 18, y: 2.4, html: '<span class="type">RRWWWGGH!</span>' });
+    const rt = W('technologies') + 0.3;
+    pose(rt, true);
+    R.show(roar, rt);
+    R.type(roar.firstChild, rt, 22, { sfx: false });
+    R.sfx('talk', rt);
+    R.sfx('fmbass', rt, { vol: -6 });
+    R.done(END);
+  </script>
+</body>
+</html>

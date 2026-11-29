@@ -3,6 +3,7 @@
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, extname, join } from 'node:path';
+import { cutTotal, keeps, outTime } from './cuts.mjs';
 import { behindOf, rangeMatte } from './cutout.mjs';
 import { faceAt, noGo } from './faces.mjs';
 import { describe, lint, saveLint } from './lint.mjs';
@@ -64,11 +65,13 @@ export function writeSfx(project, probes, len) {
 /** Composite the beats that are on over the video and mix the SFX under the voice. Bottom to top: the video
     (zoomed: segs from project.zoom()), the layers that go behind the speaker, the speaker cut out of the video
     (only where something is behind them; the matte gets the same zoom), then everything else. The zoom and
-    the scale to the render size are one resample, straight from the video's own size. ffmpeg reports how far through the video it is (-progress),
-    shown as a bar with time left. */
-export async function exportVideo(project, probes, movs, { video = project.video, size = project.size, sfx = true, draft = false, zoom = [] } = {}) {
+    the scale to the render size are one resample, straight from the video's own size. Then the cut beats' stretches
+    (cuts: [[a, b], ...] from project.cuts()) come out of the picture and the sound together, everything composited
+    first, so the beats either side of a cut keep their timing to the frame. ffmpeg reports how far through the
+    video it is (-progress), shown as a bar with time left. */
+export async function exportVideo(project, probes, movs, { video = project.video, size = project.size, sfx = true, draft = false, zoom = [], cuts = [] } = {}) {
   const [W, H] = size, ids = Object.keys(movs).filter(id => project.on(id));
-  const len = duration(video);
+  const len = duration(video), outLen = len - cutTotal(cuts);
   const s = sfx ? writeSfx(project, probes, len) : null;
   const backs = ids.filter(id => movs[id].back);
   const mattes = [];
@@ -92,34 +95,49 @@ export async function exportVideo(project, probes, movs, { video = project.video
     over('me');
   }
   for (const id of ids) over(add(movs[id].front, probes[id].start));
-  chain.push(`[${cur}]format=yuv420p[vout]`);
   const nIn = inputs.filter(x => x === '-i').length;
-  let amap = ['-map', '0:a'];
+  let vl = 'vout', al = null;                          // the last video / audio labels (null = the video's own audio)
   if (s) {
     inputs.push('-i', s.file);
     chain.push(`[0:a]aresample=48000[voice]`, `[voice][${nIn}:a]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.95[aout]`);
-    amap = ['-map', '[aout]'];
+    al = 'aout';
   }
+  if (cuts.length) {                                   // keep the stretches between the cuts and join them, picture and sound
+    const ks = keeps(cuts, len), fps = frameRate(video), half = 0.5 / fps, n = ks.length, F = 0.008;
+    // cuts are on whole frames: the picture is trimmed half a frame early (between two frames, so rounding never
+    // drops or doubles one), the sound exactly there, so each piece's picture and sound are the same length
+    const at = t => (t <= 0 ? 0 : t >= len ? len + 1 : t - half).toFixed(4), as = t => (t >= len ? len + 1 : t).toFixed(4);
+    chain.push(`[${cur}]format=yuv420p,split=${n}${ks.map((_, i) => `[vk${i}]`).join('')}`);
+    chain.push(`${al ? `[${al}]` : '[0:a]aresample=48000,'}asplit=${n}${ks.map((_, i) => `[ak${i}]`).join('')}`);
+    ks.forEach(([a, b], i) => {
+      chain.push(`[vk${i}]trim=start=${at(a)}:end=${at(b)},setpts=PTS-STARTPTS[vc${i}]`);
+      const d = b - a, fades = [i > 0 && `afade=t=in:d=${F}`, i < n - 1 && `afade=t=out:st=${Math.max(0, d - F).toFixed(4)}:d=${F}`].filter(Boolean);   // no click at a join
+      chain.push(`[ak${i}]atrim=start=${as(a)}:end=${as(b)},asetpts=PTS-STARTPTS${fades.map(f => `,${f}`).join('')}[ac${i}]`);
+    });
+    chain.push(`${ks.map((_, i) => `[vc${i}][ac${i}]`).join('')}concat=n=${n}:v=1:a=1[vcut][acut]`);
+    vl = 'vcut'; al = 'acut';
+  } else chain.push(`[${cur}]format=yuv420p[vout]`);
+  const amap = ['-map', al ? `[${al}]` : '0:a'];
   const name = basename(video, extname(video));
   const out = join(project.out, `${name}-retro${draft ? '-draft' : ''}.mp4`);
   const enc = draft ? ['-crf', '24', '-preset', 'veryfast'] : ['-crf', '18', '-preset', 'medium'];
-  console.log(`… export ${W}x${H}${draft ? ' draft' : ''}, ${ids.length} overlays${backs.length ? ` (${backs.length} behind you)` : ''}${s ? `, ${s.count} sound cues` : ''}${zoom.length ? ', zoomed' : ''} → ${basename(out)}`);
+  console.log(`… export ${W}x${H}${draft ? ' draft' : ''}, ${ids.length} overlays${backs.length ? ` (${backs.length} behind you)` : ''}${s ? `, ${s.count} sound cues` : ''}${zoom.length ? ', zoomed' : ''}${cuts.length ? `, ${cutTotal(cuts).toFixed(2)} s cut (runs ${outLen.toFixed(2)} s)` : ''} → ${basename(out)}`);
   const b = bar('export', { pipeEvery: 10 });
   let speed = '';
   b.update(0, 'starting');
-  await run('ffmpeg', ['-v', 'error', '-nostats', '-progress', 'pipe:1', '-y', ...inputs, '-filter_complex', chain.join(';'), '-map', '[vout]', ...amap,
+  await run('ffmpeg', ['-v', 'error', '-nostats', '-progress', 'pipe:1', '-y', ...inputs, '-filter_complex', chain.join(';'), '-map', `[${vl}]`, ...amap,
     '-c:v', 'libx264', ...enc, '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', '-shortest', out], line => {
     const sp = /^speed=\s*([\d.]+x)/.exec(line);
     if (sp) speed = sp[1];
     const m = /^out_time_us=(\d+)/.exec(line);
     if (!m) return;
-    const done = Math.min(len, +m[1] / 1e6), frac = done / len, el = b.elapsed();
+    const done = Math.min(outLen, +m[1] / 1e6), frac = done / outLen, el = b.elapsed();
     const left = frac > 0.03 ? ` · ~${secs(el / frac - el)} left` : '';
-    b.update(frac, `${done.toFixed(1)} / ${len.toFixed(1)}s of video${speed ? ` · ${speed}` : ''}${left}`);
+    b.update(frac, `${done.toFixed(1)} / ${outLen.toFixed(1)}s of video${speed ? ` · ${speed}` : ''}${left}`);
   });
   b.done(`  ✓ export ${secs(b.elapsed())}`);
-  writeFileSync(join(project.out, 'placements.csv'), 'beat,start_s,end_s,start_tc,file\n' + ids.map(id => {
-    const p = probes[id], f = Math.round(p.start * 30), tc = `00:00:${String(Math.floor(f / 30)).padStart(2, '0')}:${String(f % 30).padStart(2, '0')}`;
+  writeFileSync(join(project.out, 'placements.csv'), 'beat,start_s,end_s,start_tc,file\n' + ids.map(id => {   // where each beat lands in the export (after any cuts)
+    const p = { start: outTime(probes[id].start, cuts), end: outTime(probes[id].end, cuts) }, f = Math.round(p.start * 30), tc = `00:00:${String(Math.floor(f / 30)).padStart(2, '0')}:${String(f % 30).padStart(2, '0')}`;
     return `${id},${p.start.toFixed(3)},${p.end.toFixed(3)},${tc},${basename(project.overlayDir(size))}/${basename(movs[id].front)}`;
   }).join('\n') + '\n');
   return out;
@@ -156,8 +174,9 @@ export function sheet(project, items, name, { zones = true, faces, cols = 5, zoo
 export async function renderProject(project, { ids, draft = false, sfx = true, video = project.video, size = project.size } = {}) {
   checkDeps();
   ids = (ids || project.beatIds()).filter(id => project.on(id));
-  const off = project.beatIds().filter(id => !project.on(id));
+  const off = project.beatIds().filter(id => !project.on(id) && !project.isCut(id)), cut = project.beatIds().filter(id => project.isCut(id));
   if (off.length) console.log(`off: ${off.join(', ')}`);
+  if (cut.length) console.log(`cut from the video: ${cut.join(', ')}`);
   const t0 = Date.now();
   process.stdout.write(`… checking ${ids.length} beats (timing, placement, sounds) `);
   const pr = await probe(project, ids, size);
@@ -167,7 +186,7 @@ export async function renderProject(project, { ids, draft = false, sfx = true, v
   console.log(issues.length ? `${issues.length} placement note(s):` : 'ok');
   issues.forEach(i => console.log(`! ${describe(i)}`));
   const movs = await renderOverlays(project, ids, size);
-  const out = await exportVideo(project, pr, movs, { video, size, sfx, draft, zoom: zp.segs });
+  const out = await exportVideo(project, pr, movs, { video, size, sfx, draft, zoom: zp.segs, cuts: project.cuts(all, frameRate(video)) });
   console.log(`→ ${out}`);
   console.log(`  done in ${secs((Date.now() - t0) / 1000)}`);
   return out;

@@ -75,6 +75,18 @@ the **Size** slider under the animations, or press **−** / **=**. It's a zoom 
 centre: the beat isn't rewritten, just drawn smaller or bigger (and crisp: it's redrawn at that size, not
 stretched). "All together" sizes the whole beat. The lint checks it where and how big it's drawn.
 
+**Cut a beat.** To make the video shorter, click **✂** next to a beat in the editor's list (or **Cut from the
+video** in its panel): its whole stretch of video goes, picture, voice, graphics and sounds, and the video
+plays straight from the beat before to the beat after. The timeline shows the cut as a red hatched band and the
+timecode says how long the video runs now. Playing jumps over it; the render leaves it out. Click ✂ again (or
+undo) to put it back.
+Each edge of a cut snaps to a scene cut (the blue lines on the filmstrip) within 0.3 s, so no frames of the next
+or last shot are left flashing before or after the jump. The beat's panel shows the two frames either side of
+each edge (what's kept, what's cut) with **‹ 1f** / **1f ›** to move that edge a frame at a time, for a cut in the
+middle of a shot; **▶ Play across the cut** plays through the join. In the editor, **,** and **.** step a frame
+back and on. Switching a beat
+*off* is different: that only hides its graphics and sounds, the video stays.
+
 In the editor, every edit can be undone: ⌘Z undoes, ⇧⌘Z (or ⌘Y) redoes, or use the ↶ ↷ buttons. A drag
 or a slider counts as one step; the history lasts until you reload the page.
 
@@ -84,6 +96,9 @@ Commands:
 retro ls                              # beats, times, layers, moves, sound counts
 retro off 04 07                       # turn beats off (their sound effects go too)
 retro on 04
+retro cut 05                          # take beat 05 out of the video entirely (picture, voice, graphics, sounds)
+retro cut 05 19.833 24.1             # or cut exactly those seconds (whole frames)
+retro uncut 05                        # put it back
 retro move 06 save 0 -5               # move beat 06's "save" layer up 5u (u = 1% of the width)
 retro move 07 3 0                     # move the whole main layer right 3u
 retro move 06 save --reset
@@ -118,6 +133,7 @@ retro render --size 1080x1920
   "sfxGain": 0,
   "beats": {
     "04-rule-book": { "on": false },
+    "05-tangent": { "on": true, "cut": true },
     "06-framework": { "on": true, "move": { "save": [0, -5] }, "scale": { "save": 0.9 }, "sfxGain": -3 },
     "09-hard-rules": { "on": true, "sfx": false }
   }
@@ -128,7 +144,7 @@ retro render --size 1080x1920
 
 - `<video>-retro.mp4`: the export.
 - `overlays/<beat>.mov`: each beat as ProRes 4444 with transparency, plus `placements.csv`
-  (where each goes on the timeline), if you'd rather finish in an editor.
+  (where each goes on the timeline, after any cut beats), if you'd rather finish in an editor.
   A beat with an animation behind you renders as `<beat>~back.mov` and `<beat>~front.mov`;
   `mattes/` holds your cutout (gray, white = you) for those stretches of the video.
 - `sfx.wav`: the sound effects stem on its own, plus `sfx-cues.csv`.

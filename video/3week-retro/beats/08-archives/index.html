@@ -1,0 +1,61 @@
+<!doctype html>
+<!-- 08-archives: a RAG pipeline = giving the AI its own archive and a librarian who knows it. Archives.Holo above the
+     head: the shelves fill row by row on "build a RAG pipeline" (record count racing), the AI waits at its desk on
+     "giving AI", and on "librarian" Obi-Wan (stretched pixel style) appears between them
+     as the librarian, a pink holobook under his arm. -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>08-archives</title>
+  <link rel="stylesheet" href="retro.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <style>
+    .shelf { position: absolute; display: flex; align-items: flex-end; gap: calc(var(--u) * .5); border-bottom: var(--hair) solid var(--ink); padding: 0 calc(var(--u) * .5); }
+    .shelf i { display: block; width: calc(var(--u) * 2); background: var(--ink); }
+    .shelf i.g { background: var(--win-2); border: var(--hair) solid var(--ink); }
+    #ai { position: absolute; }
+    #lib { position: absolute; font-size: calc(var(--u) * 3.4); }
+  </style>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = R.w("Three, build", 0);
+    const END = 37.23, W = p => R.w(p, R.START - 0.1);
+    const A = R.win({ title: 'Archives.Holo', right: 'Records 0', variant: 'paper', x: 9, y: 20.5, w: 82, h: 32, body: '' });
+    const open = R.open(A, R.START, { from: { x: 50, y: 74 } });
+    const body = A.querySelector('.win__body'), bar = A.querySelector('.win__bar .r');
+
+    // three shelves of holobooks (seeded heights), filling row by row
+    R.seed(7);
+    const shelves = [0, 1, 2].map(r => {
+      const books = Array.from({ length: 16 }, (_, i) => `<i class="${R.rnd() < .3 ? 'g' : ''}" style="height:${R.u((3.2 + R.rnd() * 2.6).toFixed(1))}"></i>`).join('');
+      return R.box('shelf h', { parent: body, x: 2, y: 1.6 + r * 7.6, w: 44, h: 6.6, html: books });
+    });
+    R.stagger(shelves, W('build'), W('pipeline'), { sfx: 'pushblock', vol: -10 });
+    R.count(bar, W('build'), W('pipeline') - W('build') + 0.4, 0, 1204381, v => 'Records ' + Math.round(v).toLocaleString('en-US'));
+
+    // the AI at its desk
+    const ai = R.box('chip h', { parent: body, id: 'ai', x: 66, y: 18.6, html: 'AI ▮' });
+    R.show(ai, W('giving AI'));
+    R.blink(ai.firstChild ? ai : ai, W('giving AI') + 0.3, END, 0.6);
+    R.tl.set(ai, { autoAlpha: 1 }, R.T(END - 0.01));
+    R.sfx('pop', W('giving AI'), { vol: -3 });
+
+    // the librarian: Obi-Wan, stretched tall (10×35 pixels): robe, beard, tunic, a pink holobook under his arm
+    const L = ['...kkkk...', '..kkkkkk..', '..kppppk..', '..pkppkp..', '..pppppp..', '..wwppww..', '..wwwwww..', '...wwww...', '.kkwwwwkk.', 'kkkwwwwkkk', 'kkkwwwwkkk', 'kkkwwwwkkk', 'kkkwwwwkkk', 'kkkkkkkkkk', 'kkkwwwwkkk', 'kkkwwwnnnk', 'kkkwwpnnnk', 'kkkwwwnnnk', 'kkkwwwwkkk', 'kkkwwwwkkk', 'kkkwwwwkkk', 'kkkwwwwkkk', 'kkkwwwwkkk', 'kkkwwwwkkk', 'kkkwwwwkkk', 'kkkwwwwkkk', 'kkkwwwwkkk', 'kkkwwwwkkk', 'kk.w..w.kk', 'kk.w..w.kk', 'k..w..w..k', '...w..w...', '...w..w...', '...k..k...', '..kk..kk..'];
+    const lc = .68;
+    const lib = R.box('h', { parent: body, x: 50, y: 24.4 - 35 * lc, w: 10 * lc, h: 35 * lc, html: R.pix(L, lc) });
+    const tag = R.box('chip-inv h', { parent: body, id: 'lib', x: 58.4, y: 0.8, html: 'Librarian ✓' });
+    const lt = W('librarian');
+    R.show(lib, lt); R.flash(lib, lt, 1);
+    R.show(tag, lt + 0.13);
+    R.sfx('magic', lt - 0.1, { vol: -3 });
+    R.done(END);
+  </script>
+</body>
+</html>

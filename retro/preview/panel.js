@@ -1,6 +1,6 @@
-import { $, S, beats, cut, dB, esc, f2, v } from './state.js';
+import { $, DUR, FPS, S, beats, cut, cutOf, dB, esc, f2, runs, status, v } from './state.js';
 import { save } from './api.js';
-import { applyDepth, applyMove, cutNote, ensureCut, pct, rebuild, seek, setSize, sizeOf } from './stage.js';
+import { applyDepth, applyMove, cutNote, ensureCut, pct, rebuild, seek, setSize, sizeOf, togglePlay } from './stage.js';
 import { renderTimeline } from './timeline.js';
 import { addSoundAt, buildSfx, buildSfxSoon, dot, openPicker, placePop, renderPop, selectSound } from './sounds.js';
 import { zoomCard, zoomEvent } from './zoom.js';
@@ -10,9 +10,10 @@ import { zoomCard, zoomEvent } from './zoom.js';
 export function renderList() {
   const t = v.currentTime;
   $('#list').innerHTML = `<p class="sec-title">Beats</p>` + beats.map((b, i) => `
-    <div class="brow ${b === S.cur ? 'sel' : ''} ${b.on === false ? 'off' : ''} ${b.ready && t >= b.start && t < b.end ? 'now' : ''}" data-i="${i}">
+    <div class="brow ${b === S.cur ? 'sel' : ''} ${b.on === false ? 'off' : ''} ${b.cut ? 'cut' : ''} ${b.ready && t >= b.start && t < b.end ? 'now' : ''}" data-i="${i}">
       <button class="sw ${b.on === false ? '' : 'on'}" data-a="on" title="Show this beat"></button>
       <span class="bname">${b.id}</span>
+      <button class="cutb ${b.cut ? 'on' : ''}" data-a="cut" title="${b.cut ? 'Cut: the video skips this beat. Click to put it back in.' : 'Cut this beat out of the video (its picture, voice, graphics and sounds)'}">✂</button>
       ${b.time ? '<span class="badge" title="Timing changed">⏱</span>' : ''}
       ${b.hide.length ? `<span class="badge" title="${b.hide.length} animation(s) hidden">◐</span>` : ''}
       ${b.behind.length ? `<span class="badge" title="${b.behind.length} animation(s) behind you">⧉</span>` : ''}
@@ -21,6 +22,51 @@ export function renderList() {
       ${b.zoom ? '<span class="badge" title="Zoom set for this beat">⤢</span>' : ''}
       <span class="btime num">${b.start != null ? `${f2(b.start)}–${f2(b.end)}` : '…'}</span>
     </div>`).join('');
+}
+
+/** Cut a beat out of the video, or put it back: its whole stretch (as it shows) is skipped while playing and left
+    out of the render (lib/cuts.mjs). */
+export function toggleCut(b) {
+  if (b.cut) delete b.cut; else b.cut = true;
+  if (b.cut && S.sel?.beat === b) S.sel = null;
+  save(b, { cut: !!b.cut }); buildSfx(); renderAll();
+  const e = b.cut && cutOf(b);
+  status(b.cut ? `Cut ${b.id}: the video skips ${e.start.toFixed(2)}–${e.end.toFixed(2)} and runs ${f2(runs())} s` : `${b.id} is back in: the video runs ${f2(runs())} s`);
+}
+
+/* The cut's two edges, each as the pair of frames either side of it (what's kept | what's cut), with a frame nudge
+   each way: so the user can see there's no stray frame of the cut left at either end, and fix it if there is. */
+const HOW = { scene: 'on a scene cut', beat: "at the beat's edge", set: 'set by hand' };
+const fimg = (n, cls, cap) => n < 0 || n >= Math.round(DUR * FPS) ? `<figure class="${cls} none"><span>${cap === 'kept' ? 'video start/end' : ''}</span><figcaption>${cap}</figcaption></figure>`
+  : `<figure class="${cls}"><img src="frame.jpg?n=${n}" alt="frame ${n}"><figcaption>${cap} · ${n}</figcaption></figure>`;
+function cutCard(b) {
+  const e = cutOf(b), na = Math.round(e.start * FPS), nb = Math.round(e.end * FPS);
+  const edge = (i, label, t, pair, how) => `
+    <div class="cedge" data-e="${i}">
+      <div class="ctop"><span class="clab">${label}</span><span class="num">${t.toFixed(3)} s · frame ${i ? nb : na}</span><span class="how ${how}">${HOW[how]}</span></div>
+      <div class="cframes">
+        <button class="btn sm" data-a="cnudge" data-e="${i}" data-d="-1" title="Move this edge one frame earlier">‹ 1f</button>
+        ${pair}
+        <button class="btn sm" data-a="cnudge" data-e="${i}" data-d="1" title="Move this edge one frame later">1f ›</button>
+      </div>
+    </div>`;
+  return `<div class="cutbox">
+      <p class="hint cutnote">✂ ${f2(e.end - e.start)} s (${nb - na} frames) come out: playing jumps over it and the render leaves it out. The video runs ${f2(runs())} s.</p>
+      ${edge(0, 'Cut starts', e.start, fimg(na - 1, 'kept', 'kept') + fimg(na, 'gone', 'first cut'), e.how[0])}
+      ${edge(1, 'Cut ends', e.end, fimg(nb - 1, 'gone', 'last cut') + fimg(nb, 'kept', 'kept'), e.how[1])}
+      <div class="cbtns"><button class="btn sm" data-a="cplay" title="Play from 1.5 s before the cut, through the join">▶ Play across the cut</button>
+        ${e.how.includes('set') ? `<button class="btn ghostb sm" data-a="csnap" title="Let the edges follow the beat again, snapped to scene cuts">Snap edges again</button>` : ''}</div>
+      <p class="hint">Edges snap to a scene cut within 0.3 s, so no frames of the next or last shot are left behind. Off a scene cut, nudge an edge a frame at a time until the frames either side look right.</p>
+    </div>`;
+}
+/** Move one edge of a beat's cut by d frames (stores the edges as set by hand: "cut": [a, b]). */
+export function nudgeCut(b, edge, d) {
+  const e = cutOf(b), r = [e.start, e.end];
+  r[edge] = Math.round((r[edge] + d / FPS) * FPS) / FPS;
+  if (r[1] - r[0] < 2 / FPS) return;
+  b.cut = r.map(x => Math.round(x * 1000) / 1000);
+  save(b, { cut: b.cut }); renderAll();
+  status(`Cut ${edge ? 'end' : 'start'} → frame ${Math.round(r[edge] * FPS)} (${r[edge].toFixed(3)} s)`);
 }
 
 export function pick(b, jump) {
@@ -52,6 +98,8 @@ export function renderInspector() {
     <div class="card">
       <div class="line"><span class="lab grow">Show this beat</span><button class="sw ${b.on === false ? '' : 'on'}" data-a="on"></button></div>
       <div class="line"><span class="lab grow">Sound effects</span><button class="sw ${b.sfx === false ? '' : 'on'}" data-a="sfx"></button></div>
+      <div class="line"><span class="lab grow" title="Take this beat's whole stretch of video out: its picture, voice, graphics and sounds">Cut from the video</span><button class="sw warn ${b.cut ? 'on' : ''}" data-a="cut"></button></div>
+      ${b.cut ? cutCard(b) : ''}
     </div>
 
     <p class="sec-title">Animations</p>
@@ -115,6 +163,7 @@ export function initPanel() {
     const row = e.target.closest('.brow'); if (!row) return;
     const b = beats[+row.dataset.i];
     if (e.target.dataset.a === 'on') { b.on = b.on === false; save(b, { on: b.on }); buildSfx(); renderAll(); return; }
+    if (e.target.dataset.a === 'cut') { toggleCut(b); return; }
     pick(b);
   });
   $('#insp').addEventListener('scroll', placePop);
@@ -126,6 +175,10 @@ export function initPanel() {
     if (a === 'sadd') { openPicker(btn, { title: `at ${f2(v.currentTime)} s`, onPick: n => addSoundAt(v.currentTime, n) }); return; }
     if (a === 'jump') { if (b.ready) seek(b.start); return; }
     if (a === 'on') { b.on = b.on === false; save(b, { on: b.on }); buildSfx(); renderAll(); return; }
+    if (a === 'cut') { toggleCut(b); return; }
+    if (a === 'cnudge') { nudgeCut(b, +btn.dataset.e, +btn.dataset.d); return; }
+    if (a === 'csnap') { b.cut = true; save(b, { cut: true }); renderAll(); status('Cut edges follow the beat again'); return; }
+    if (a === 'cplay') { const e = cutOf(b); seek(Math.max(0, e.start - 1.5)); if (v.paused) togglePlay(); return; }
     if (a === 'sfx') { b.sfx = b.sfx === false ? undefined : false; save(b, { sfx: b.sfx !== false }); buildSfx(); renderAll(); return; }
     if (a === 'eye' && row) {
       const L = row.dataset.l;

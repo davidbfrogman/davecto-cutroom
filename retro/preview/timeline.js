@@ -1,4 +1,4 @@
-import { $, DUR, H, S, W, beats, dB, esc, f2, r3, state, status, tlInner, tlScroll, v } from './state.js';
+import { $, DUR, FPS, H, S, SCENES, W, beats, cutSpans, dB, esc, f2, plays, r3, state, status, tlInner, tlScroll, v } from './state.js';
 import { save } from './api.js';
 import { rebuild, seek } from './stage.js';
 import { col, findCue, ink, moveSound, renderPop, selectMany, selectSound, setDur, soundLen } from './sounds.js';
@@ -90,15 +90,15 @@ export function renderTimeline() {
     if (b.src && (Math.abs(b.src.start - b.start) > 0.01 || Math.abs(b.src.end - b.end) > 0.01))
       blocks += `<div class="ghost" style="left:${X(b.src.start)}px;width:${X(b.src.end - b.src.start)}px" title="where ${b.id} was written"></div>`;
     const r = b.time?.retime, speed = r ? (b.src.end - b.src.start) / (r[1] - r[0]) : 1;
-    const tags = `${Math.abs(speed - 1) > 0.005 ? `<span class="tag">${speed.toFixed(2)}×</span>` : ''}${b.time?.crop ? '<span class="tag">✂</span>' : ''}`;
-    blocks += `<div class="blk ${b === S.cur ? 'sel' : ''} ${b.on === false ? 'off' : ''}" data-i="${i}" style="left:${X(b.start)}px;width:${Math.max(18, X(b.end - b.start) - 2)}px" title="${b.id} · ${f2(b.start)}–${f2(b.end)}">
+    const tags = `${Math.abs(speed - 1) > 0.005 ? `<span class="tag">${speed.toFixed(2)}×</span>` : ''}${b.time?.crop ? '<span class="tag">✂</span>' : ''}${b.cut ? '<span class="tag cutt">CUT</span>' : ''}`;
+    blocks += `<div class="blk ${b === S.cur ? 'sel' : ''} ${b.on === false ? 'off' : ''} ${b.cut ? 'cut' : ''}" data-i="${i}" style="left:${X(b.start)}px;width:${Math.max(18, X(b.end - b.start) - 2)}px" title="${b.id} · ${f2(b.start)}–${f2(b.end)}${b.cut ? ' · cut from the video' : ''}">
       <span class="h h0" data-edge="0"></span>${b.id.slice(0, 2)}<span style="opacity:.7">${b.id.slice(3)}</span>${tags}<span class="h h1" data-edge="1"></span></div>`;
   }
   // animations: one block per layer of each beat, a lane per layer (in the beat's own order)
-  const nA = Math.max(1, ...beats.map(b => (b.ready && b.on !== false ? Object.keys(b.L || {}).length : 0)));
+  const nA = Math.max(1, ...beats.map(b => (b.ready && plays(b) ? Object.keys(b.L || {}).length : 0)));
   const arows = Array.from({ length: nA }, () => []);
   for (const [i, b] of beats.entries()) {
-    if (!b.ready || b.on === false) continue;
+    if (!b.ready || !plays(b)) continue;
     (b.layers || []).filter(L => b.L?.[L]).forEach((L, j) => {
       const x = b.L[L], w = Math.max(18, X(x.end - x.start) - 2), isSel = S.sel && S.sel.beat === b && S.sel.layer === L;
       const tag = `${b.ltime[L] ? '<span class="tag">⏱</span>' : ''}${b.behind.includes(L) ? '<span class="tag" title="behind you">⧉</span>' : ''}`;
@@ -112,7 +112,7 @@ export function renderTimeline() {
   // without a lane (new ones, or the one just dropped) look for one: their old lane if it's clear, else
   // the first clear lane, in seconds so zooming doesn't move anything.
   const lanes = Array.from({ length: lanesN }, () => []), busy = Array.from({ length: lanesN }, () => []);
-  const all = beats.flatMap((b, i) => (b.ready && b.on !== false ? (b.cuesAll || []).map(q => ({ q, b, i, id: `${b.id}|${q.key}` })) : [])).sort((x, y) => x.q.t - y.q.t);
+  const all = beats.flatMap((b, i) => (b.ready && plays(b) ? (b.cuesAll || []).map(q => ({ q, b, i, id: `${b.id}|${q.key}` })) : [])).sort((x, y) => x.q.t - y.q.t);
   const span = q => [q.t, q.t + Math.max(q.dur || soundLen(q.s), 0.05)];   // real length, not on-screen width, so zoom never matters
   const free = (L, [a, z]) => busy[L].every(([c, d]) => z <= c + 0.005 || a >= d - 0.005);
   for (const o of all) { const L = laneOf.get(o.id); if (L != null && L < lanesN) busy[L].push(span(o.q)); else o.need = true; }
@@ -140,10 +140,12 @@ export function renderTimeline() {
     const j = Math.min(TB.n - 1, Math.round(x / P / TB.every)), cw = Math.min(fw, DUR * P - x);
     film += `<i style="left:${x}px;width:${cw}px;background-size:${TB.n * fw}px ${fh}px;background-position:${-j * fw}px 0"></i>`;
   }
+  for (const c of SCENES) film += `<b class="scene" style="left:${X(Math.round(c * FPS) / FPS)}px" title="Scene cut at ${f2(c)} s (frame ${Math.round(c * FPS)}): beat edges and cuts snap here"></b>`;
   const shown = Math.max(fit, lanes.reduce((m, l, j) => (l.length ? j + 1 : m), 0) + 1);
   tlInner.innerHTML = `<div class="row-ruler">${ruler}</div><div class="row-film" style="height:${FILM}px">${film}</div><div class="row-beats">${blocks}</div>` +
     arows.map(r => `<div class="row-anim" style="height:${ANIM}px">${r.join('')}</div>`).join('') +
     `<div class="after" style="left:${X(DUR)}px" title="The video ends here: nothing plays after it"></div>` +
+    cutSpans().map(([a, z]) => `<div class="cutband" style="left:${X(a)}px;width:${X(z - a)}px" title="Cut: playing skips ${f2(a)}–${f2(z)} (${f2(z - a)} s) and the render leaves it out"></div>`).join('') +
     lanes.slice(0, shown).map(l => `<div class="row-snd">${l.join('')}</div>`).join('') + '<div id="head"></div><div id="marquee"></div>';
   $('#tlLabels').innerHTML = `<div class="lr" style="height:${RULER}px;border-bottom:1px solid var(--line)"></div><div style="height:${FILM}px;border-bottom:1px solid var(--line)">Video</div><div style="height:${BEATS}px;border-bottom:1px solid var(--line)">Beats</div>` +
     `<div style="height:${nA * ANIM}px;border-bottom:1px solid var(--line)">Animations</div>` +
@@ -160,6 +162,11 @@ let tdrag = null;                                      // what a pointer drag on
 // pointer x → seconds. The timeline's own left edge is time 0 (getBoundingClientRect already includes the scroll offset).
 export const tlTime = e => { const r = tlInner.getBoundingClientRect(); return Math.max(0, Math.min(DUR, (e.clientX - r.left) / pps())); };
 export const snapHead = t => (Math.abs(t - v.currentTime) * pps() < 8 ? v.currentTime : t);   // edges stick to the playhead
+/** A beat edge being dragged: sticks to a scene cut (on its frame) or the playhead within 8 px. */
+export function snapEdge(t) {
+  const c = SCENES.map(x => Math.round(x * FPS) / FPS).find(x => Math.abs(x - t) * pps() < 8);
+  return c ?? snapHead(t);
+}
 
 export function hitBox(el, r, [x, y, w, h]) {                    // does a sound block touch the box (both in timeline coords)?
   const s = el.getBoundingClientRect(), sx = s.left - r.left, sy = s.top - r.top;
@@ -259,7 +266,7 @@ export function initTimeline() {
     if (tdrag.kind === 'beat' && Math.abs(e.clientX - tdrag.x) > 3) tdrag = { kind: 'scrub' };   // dragging on a beat scrubs
     if (tdrag.kind === 'scrub') seek(t, { reveal: false });
     else if (tdrag.kind === 'edge') {
-      const { b, edge, el } = tdrag, s = edge ? b.start : snapHead(t), en = edge ? Math.min(DUR, snapHead(t)) : b.end;
+      const { b, edge, el } = tdrag, s = edge ? b.start : snapEdge(t), en = edge ? Math.min(DUR, snapEdge(t)) : b.end;
       if (en - s < 0.2) return;
       el.style.left = s * P + 'px'; el.style.width = (en - s) * P - 2 + 'px'; tdrag.t = edge ? en : s;
       status(`${tdrag.mode === 'trim' ? '✂ Trim' : '↔ Stretch'} ${b.id} ${edge ? 'end' : 'start'} → ${f2(tdrag.t)} s`);

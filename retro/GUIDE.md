@@ -72,7 +72,12 @@ composites video → behind layers → the speaker → everything else; `retro f
 way, and the preview cuts out a light copy once per video. A behind layer may sit over the face (lint
 skips the face check for it). The matte is Vision's guess: fast hands blur at the edge and big objects
 near the speaker can get cut out too, so check `retro frames` before suggesting one.
-Never undo the user's timing, hidden layers, behind layers, sound edits, moves or sizes; `retro ls` shows them all.
+**Cut beats** (`"cut": true`, the editor's ✂, `retro cut <beats>`): the user takes a beat's whole stretch of video out
+to shorten the video (where the beat shows, each edge snapped to a scene cut within 0.3 s, else to a whole frame;
+`"cut": [a, b]` = edges the user set frame by frame; `lib/cuts.mjs`). Its graphics and sounds go with it,
+the preview jumps over it and the render joins the pieces after compositing, so the beats either side keep their
+timing. Not the same as `time.crop` (trimming a beat's graphics) or `on: false` (hiding them; the video stays).
+Never undo the user's timing, cuts, hidden layers, behind layers, sound edits, moves or sizes; `retro ls` shows them all.
 A size (`scale`, `retro size`) draws a finished layer bigger or smaller about its centre, like a zoom: write
 beats at their natural size and let the user size them; don't compensate for a size in the beat's own geometry.
 
