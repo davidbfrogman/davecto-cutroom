@@ -63,13 +63,8 @@ export function refreshCues(b) {                              // the beat's own 
   b.cuesAll = R.sfxApply ? R.sfxApply(b.sounds) : R.cues;
   b.cues = b.cuesAll.filter(q => !q.off);
 }
-export function applyMove(b) {
-  if (!b.win) return;
-  const all = b.move['*'] || [0, 0];
-  for (const el of b.win.document.querySelectorAll('.layer')) {
-    const [dx, dy] = b.move[el.dataset.layer] || [0, 0];
-    el.style.transform = `translate(calc(var(--u) * ${dx + all[0]}), calc(var(--u) * ${dy + all[1]}))`;
-  }
+export function applyMove(b) {                               // moves and sizes: the beat's own kit draws them, as the render does
+  if (b.win?.R?.place) b.win.R.place(b.move, b.scale);
 }
 /* ---------- behind me ----------
    A layer marked "behind" sits between the speaker and the background. The server makes a copy of the
@@ -184,7 +179,7 @@ function watchFrames() {                              // (re)arm the frame callb
 }
 
 
-/* ---------- moving: click an animation on the video, drag it ---------- */
+/* ---------- moving: click an animation on the video, drag it (or a corner of it, to size it) ---------- */
 export const SNAP = 1.5;                                  // pull distance in u
 export function guides(hitV = false, hitH = false) {
   $('#ig').style.display = opts.ig ? 'block' : 'none';
@@ -218,6 +213,24 @@ export function hitTest(ux, uy) {                         // the topmost animati
 }
 export const stageU = e => { const r = stage.getBoundingClientRect(); return [(e.clientX - r.left) / U, (e.clientY - r.top) / U]; };
 let drag = null;
+
+export const SIZE = [0.25, 3];                            // as lib/project.mjs SCALE
+export const sizeOf = (b, L) => b.scale[L] || 1;
+export function setSize(b, L, k, delay = 250) {          // 1 = as written
+  k = Math.round(Math.min(SIZE[1], Math.max(SIZE[0], k)) * 100) / 100;
+  if (k === 1) delete b.scale[L]; else b.scale[L] = k;
+  applyMove(b); save(b, { scale: b.scale }, delay);
+}
+export const pct = k => `${Math.round(k * 100)}%`;
+const CORNER = 12;                                       // px: how close to a corner of the selection counts as grabbing it
+function cornerAt(e) {                                   // the selected animation's box, if the pointer's on one of its corners
+  if (!S.sel || !showing(S.sel.beat)) return null;
+  const box = layerBox(S.sel.beat, S.sel.layer); if (!box) return null;
+  const r = stage.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top;
+  for (const [cx, cy, cur] of [[box[0], box[1], 'nwse'], [box[2], box[1], 'nesw'], [box[0], box[3], 'nesw'], [box[2], box[3], 'nwse']])
+    if (Math.abs(px - cx * U) < CORNER && Math.abs(py - cy * U) < CORNER) return { box, cur };
+  return null;
+}
 
 export function nudge(dx, dy) {
   if (!S.sel) return;
@@ -253,7 +266,8 @@ export function sync() {
   selBox.style.display = box ? 'block' : 'none';
   if (box) {
     Object.assign(selBox.style, { left: box[0] * U - 3 + 'px', top: box[1] * U - 3 + 'px', width: (box[2] - box[0]) * U + 6 + 'px', height: (box[3] - box[1]) * U + 6 + 'px' });
-    selBox.firstChild.textContent = `${S.sel.beat.id} · ${S.sel.layer === '*' ? 'all' : S.sel.layer}`;
+    const k = sizeOf(S.sel.beat, S.sel.layer);
+    selBox.firstChild.textContent = `${S.sel.beat.id} · ${S.sel.layer === '*' ? 'all' : S.sel.layer}${k !== 1 ? ` · ${pct(k)}` : ''}`;
   }
   const now = beats.filter(b => b.ready && t >= b.start && t < b.end).map(b => b.id).join();
   if (now !== S.lastNow) {                           // "playing now" markers, without re-rendering the panel
@@ -276,21 +290,39 @@ export function initStage() {
   new ResizeObserver(layout).observe($('#stageWrap'));
   guides();
   grab.addEventListener('pointerdown', e => {
+    const corner = cornerAt(e);
+    if (corner) {                                        // size it: about its centre, by how far the pointer is from there
+      const r = stage.getBoundingClientRect(), [x0, y0, x1, y1] = corner.box, c = [r.left + (x0 + x1) / 2 * U, r.top + (y0 + y1) / 2 * U];
+      drag = { size: true, c, d0: Math.max(8, Math.hypot(e.clientX - c[0], e.clientY - c[1])), k0: sizeOf(S.sel.beat, S.sel.layer), moved: false, cur: corner.cur };
+      grab.setPointerCapture(e.pointerId); grab.classList.add('sizing'); grab.style.cursor = `${corner.cur}-resize`;
+      return;
+    }
     const [ux, uy] = stageU(e);
     const keep = S.sel && showing(S.sel.beat) && inBox(layerBox(S.sel.beat, S.sel.layer, true), ux, uy);   // "all together" stays selected
     const hit = keep ? S.sel : hitTest(ux, uy);
     if (!hit) { if (S.sel) { S.sel = null; renderAll(); } return; }
     if (!S.sel || S.sel.beat !== hit.beat || S.sel.layer !== hit.layer) { S.sel = hit; if (S.cur !== hit.beat) S.snd = null; S.cur = hit.beat; renderAll(); }
-    const m = [...(S.sel.beat.move[S.sel.layer] || [0, 0])], box = layerBox(S.sel.beat, S.sel.layer);
-    drag = { x: e.clientX, y: e.clientY, m, moved: false, c0: box && [(box[0] + box[2]) / 2 - m[0], (box[1] + box[3]) / 2 - m[1]] };
+    // A layer's move is drawn inside the whole beat's size (f): a 1u move shows as f u, so the pointer is divided by it
+    const m = [...(S.sel.beat.move[S.sel.layer] || [0, 0])], box = layerBox(S.sel.beat, S.sel.layer), f = S.sel.layer === '*' ? 1 : sizeOf(S.sel.beat, '*');
+    drag = { x: e.clientX, y: e.clientY, m, f, moved: false, c0: box && [(box[0] + box[2]) / 2 - f * m[0], (box[1] + box[3]) / 2 - f * m[1]] };
     grab.setPointerCapture(e.pointerId); grab.classList.add('dragging');
   });
   grab.addEventListener('pointermove', e => {
-    if (!drag) { grab.classList.toggle('can', !!hitTest(...stageU(e))); return; }   // hover: grab hand over anything movable
-    const b = S.sel.beat, rx = drag.m[0] + (e.clientX - drag.x) / U, ry = drag.m[1] + (e.clientY - drag.y) / U;
+    if (!drag) {                                         // hover: resize arrows on a corner of the selection, grab hand over anything movable
+      const c = cornerAt(e);
+      grab.style.cursor = c ? `${c.cur}-resize` : '';
+      grab.classList.toggle('can', !c && !!hitTest(...stageU(e))); return;
+    }
+    if (drag.size) {
+      const k = drag.k0 * Math.hypot(e.clientX - drag.c[0], e.clientY - drag.c[1]) / drag.d0;
+      drag.moved = true;
+      setSize(S.sel.beat, S.sel.layer, e.altKey ? k : Math.round(k * 20) / 20, 150);   // 5% steps; ⌥ for any size
+      return;
+    }
+    const b = S.sel.beat, rx = drag.m[0] + (e.clientX - drag.x) / U / drag.f, ry = drag.m[1] + (e.clientY - drag.y) / U / drag.f;
     let x = Math.round(rx * 2) / 2, y = Math.round(ry * 2) / 2, hitV = false, hitH = false;
     if (drag.c0 && !e.altKey) {
-      const tx = 50 - drag.c0[0], ty = FH / 2 - drag.c0[1];
+      const tx = (50 - drag.c0[0]) / drag.f, ty = (FH / 2 - drag.c0[1]) / drag.f;
       if (opts.snapV && Math.abs(rx - tx) < SNAP) { x = r2(tx); hitV = true; }
       if (opts.snapH && Math.abs(ry - ty) < SNAP) { y = r2(ty); hitH = true; }
     }
@@ -300,8 +332,9 @@ export function initStage() {
   });
   grab.addEventListener('pointerup', () => {
     if (!drag) return;
-    const moved = drag.moved; drag = null; grab.classList.remove('dragging'); guides();
-    if (moved) { save(S.sel.beat, { move: S.sel.beat.move }, 150); renderInspector(); }
+    const { moved, size } = drag; drag = null; grab.classList.remove('dragging', 'sizing'); grab.style.cursor = ''; guides();
+    if (moved && size) renderInspector();
+    else if (moved) { save(S.sel.beat, { move: S.sel.beat.move }, 150); renderInspector(); }
   });
   v.style.opacity = 0; $('#bg').style.display = 'block';   // the picture is painted (paintPicture), not the <video>
   if (rvfc) watchFrames();

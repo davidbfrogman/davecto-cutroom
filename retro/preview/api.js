@@ -4,7 +4,7 @@ import { record } from './history.js';
 /* Saving. Every edit goes to retro.json through the server, and every save is checked: the server sends
    back what it stored, and if something we sent isn't there (an out-of-date server), or the server
    can't be reached for a while, a red banner says so instead of the edit quietly vanishing. */
-export const API = 6;                                         // must match lib/studio.mjs API
+export const API = 7;                                         // must match lib/studio.mjs API
 export const pending = new Map();                             // beat id → patch waiting to be saved
 let saveT = null;
 export function save(b, patch, delay = 0) {
@@ -35,7 +35,7 @@ export async function flushNow() {
 }
 export function stored(k, v, got) {                           // did the server keep what we sent? (empty values = "remove it")
   const empty = v == null || v === false && k !== 'on' || v === 0 || (Array.isArray(v) && !v.length) || (typeof v === 'object' && v && !Array.isArray(v) && !Object.keys(v).length)
-    || (k === 'sounds' && !Object.keys(v.edit || {}).length && !(v.add || []).length) || (k === 'move' && !Object.values(v).some(x => (x || []).some(Boolean)));
+    || (k === 'sounds' && !Object.keys(v.edit || {}).length && !(v.add || []).length) || (k === 'move' && !Object.values(v).some(x => (x || []).some(Boolean))) || (k === 'scale' && !Object.values(v).some(x => x && x !== 1));
   if (k === 'sfx') return v ? got.sfx === undefined : got.sfx === false;
   if (k === 'on') return (got.on !== false) === (v !== false);
   if (empty) return got[k] === undefined || got[k] === null;

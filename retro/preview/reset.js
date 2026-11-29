@@ -10,6 +10,7 @@ import { renderAll } from './panel.js';
 export const RESETS = [
   ['move',    'Animation positions', 'where you dragged them on the video', b => Object.keys(b.move).filter(k => (b.move[k] || []).some(Boolean)).length,
               b => { b.move = {}; }],
+  ['scale',   'Animation sizes', 'made bigger or smaller on the video', b => Object.values(b.scale).filter(k => k && k !== 1).length, b => { b.scale = {}; }],
   ['time',    'Beat timing', 'beat trims and stretches', b => (b.time ? 1 : 0), b => { delete b.time; }],
   ['ltime',   'Animation timing', 'animations moved, trimmed or stretched inside a beat', b => Object.keys(b.ltime).length, b => { b.ltime = {}; }],
   ['hide',    'Hidden animations', 'show them all again', b => b.hide.length, b => { b.hide = []; }],
@@ -27,7 +28,7 @@ let resetScope = 'all', resetAsk = null, undoT = null;
 export const scopeBeats = () => (resetScope === 'beat' && S.cur ? [S.cur] : beats);
 export function persist(b) {                                  // write a beat's whole editable state, then rebuild it
   for (const [k, e] of Object.entries(b.sounds.edit || {})) if (!Object.keys(e).length) delete b.sounds.edit[k];
-  save(b, { on: b.on !== false, move: b.move, time: b.time || null, ltime: b.ltime, hide: b.hide, behind: b.behind, sounds: b.sounds, sfxGain: b.sfxGain || 0, sfx: b.sfx !== false, zoom: b.zoom || null });
+  save(b, { on: b.on !== false, move: b.move, scale: b.scale, time: b.time || null, ltime: b.ltime, hide: b.hide, behind: b.behind, sounds: b.sounds, sfxGain: b.sfxGain || 0, sfx: b.sfx !== false, zoom: b.zoom || null });
   for (const k of [...laneOf.keys()]) if (k.startsWith(b.id + '|')) laneOf.delete(k);
   if (b.ready) rebuild(b);
 }

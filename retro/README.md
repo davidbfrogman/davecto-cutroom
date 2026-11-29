@@ -27,7 +27,7 @@ One page for the whole workflow, no terminal needed:
   reveal in Finder, delete (the project folder goes to the Trash; the video is never touched).
 - **Jobs** (new, transcribe, lint, contact sheet, render) run in the Studio's server with live progress
   and a Cancel button. One render at a time; the rest wait their turn.
-- **Editor** (open a card): play, toggle, drag, retime, sounds, undo. Plus **Render** (draft or final,
+- **Editor** (open a card): play, toggle, drag, size, retime, sounds, undo. Plus **Render** (draft or final,
   with progress), a **Lint** panel (click an issue to go to that beat and moment), and ← Projects.
   The **Instagram UI** toggle draws the Reels app over the video as it looks on an iPhone (buttons, username,
   caption, tab bar) and shades the strips the phone crops off each side (about 5u: x 0–5 and 95–100). A guide only: never rendered.
@@ -70,6 +70,11 @@ retro render                          # → out/MyReel-retro.mp4 (1440x2560, sou
 ## Tweaking
 
 Everything lives in `retro.json`, so you can edit it by hand, use the Studio's editor, or run commands.
+**Sizes.** Select an animation on the video and drag a corner of its box (5% steps; hold ⌥ for any size), use
+the **Size** slider under the animations, or press **−** / **=**. It's a zoom on the finished animation, about its
+centre: the beat isn't rewritten, just drawn smaller or bigger (and crisp: it's redrawn at that size, not
+stretched). "All together" sizes the whole beat. The lint checks it where and how big it's drawn.
+
 In the editor, every edit can be undone: ⌘Z undoes, ⇧⌘Z (or ⌘Y) redoes, or use the ↶ ↷ buttons. A drag
 or a slider counts as one step; the history lasts until you reload the page.
 
@@ -82,6 +87,8 @@ retro on 04
 retro move 06 save 0 -5               # move beat 06's "save" layer up 5u (u = 1% of the width)
 retro move 07 3 0                     # move the whole main layer right 3u
 retro move 06 save --reset
+retro size 06 save 90                 # draw beat 06's "save" layer at 90% (about its centre); * = whole beat
+retro size 06 save --reset
 retro sfx 04 off                      # mute one beat's sounds, keep its graphics
 retro sfx 04 -4                       # or turn them down 4 dB
 retro sfx all -3                      # the whole sound-effects stem
@@ -111,7 +118,7 @@ retro render --size 1080x1920
   "sfxGain": 0,
   "beats": {
     "04-rule-book": { "on": false },
-    "06-framework": { "on": true, "move": { "save": [0, -5] }, "sfxGain": -3 },
+    "06-framework": { "on": true, "move": { "save": [0, -5] }, "scale": { "save": 0.9 }, "sfxGain": -3 },
     "09-hard-rules": { "on": true, "sfx": false }
   }
 }

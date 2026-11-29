@@ -1,8 +1,8 @@
-import { $, S, beats, opts } from './state.js';
+import { $, S, beats, opts, status } from './state.js';
 import { initApi, save } from './api.js';
 import { initHistory, redo, undo } from './history.js';
 import { initReset, toast } from './reset.js';
-import { applyMove, ensureCut, guides, initStage, layout, mount, nudge, togglePlay } from './stage.js';
+import { applyMove, ensureCut, guides, initStage, layout, mount, nudge, pct, setSize, sizeOf, togglePlay } from './stage.js';
 import { initTimeline, trimToPlayhead } from './timeline.js';
 import { closePicker, initSounds, restartSfx } from './sounds.js';
 import { initPanel, renderAll } from './panel.js';
@@ -51,6 +51,11 @@ function initKeys() {
     if (e.key === ' ') { e.preventDefault(); togglePlay(); }
     else if (keys[e.key] && S.sel && e.target.type !== 'range') { e.preventDefault(); nudge(...keys[e.key]); }
     else if (e.key === '[' || e.key === ']') trimToPlayhead(S.cur, e.key === ']' ? 1 : 0);
+    else if (['-', '_', '=', '+'].includes(e.key) && S.sel && e.target.type !== 'range' && !e.metaKey && !e.ctrlKey) {   // smaller / bigger, 5% a press
+      const b = S.sel.beat, L = S.sel.layer;
+      setSize(b, L, Math.round(sizeOf(b, L) * 20 + (e.key === '-' || e.key === '_' ? -1 : 1)) / 20);
+      renderAll(); status(`${L === '*' ? 'All together' : L}: ${pct(sizeOf(b, L))}`);
+    }
     else if ((e.key === 'r' || e.key === 'R') && S.sel) { delete S.sel.beat.move[S.sel.layer]; applyMove(S.sel.beat); save(S.sel.beat, { move: S.sel.beat.move }); renderAll(); }
     else if (e.key === 'Escape' && (S.sel || S.snd || S.msel.size)) { S.sel = null; S.snd = null; S.msel = new Map(); S.bulk = null; renderAll(); }
   });

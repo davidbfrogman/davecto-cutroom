@@ -29,6 +29,8 @@
   #stage iframe { border: 0; transform-origin: 0 0; pointer-events: none; visibility: hidden; background: transparent; }
   #grab { inset: 0; width: 100%; height: 100%; cursor: default; }
   #grab.can { cursor: grab; } #grab.dragging { cursor: grabbing; }
+  #selBox i { position: absolute; width: 8px; height: 8px; background: var(--sel); border: 1px solid rgba(0,0,0,.45); border-radius: 1px; }
+  #selBox .nw { left: -5px; top: -5px; } #selBox .ne { right: -5px; top: -5px; } #selBox .sw { left: -5px; bottom: -5px; } #selBox .se { right: -5px; bottom: -5px; }
   /* Instagram Reels UI on an iPhone (header toggle, preview/ig.js): a guide only. The phone crops ~5u off the
      frame's sides (shaded); inside it, sizes are in --p = 1% of the phone screen's width. */
   #ig { position: absolute; inset: 0; pointer-events: none; display: none; color: #fff;
@@ -275,7 +277,7 @@
   .pill:disabled { opacity: .35; cursor: default; }
   /* reset menu + undo toast */
   #resetMenu { position: fixed; z-index: 40; top: 58px; width: 440px; background: var(--panel); border: 1px solid var(--line-2); border-radius: 10px;
-               box-shadow: 0 22px 60px rgba(0,0,0,.6); padding: 12px; display: none; }
+               box-shadow: 0 22px 60px rgba(0,0,0,.6); padding: 12px; display: none; max-height: calc(100vh - 70px); overflow-y: auto; }
   #resetMenu h3 { margin: 0 0 4px; font-size: 14px; } #resetMenu .sub { color: var(--faint); font-size: 12px; margin-bottom: 10px; }
   .rs-row { display: grid; grid-template-columns: 1fr auto auto; gap: 10px; align-items: center; padding: 8px; border-radius: 7px; }
   .rs-row:hover { background: var(--hover); }
@@ -333,6 +335,11 @@ a.pill { text-decoration: none; }
 .zoomc .zseg { display: flex; width: 100%; }
 .zoomc .zseg button { flex: 1; padding: 3px 4px; }
 .zoomc .line { margin-top: 6px; }
+.sizer { margin: 4px 8px 0; border-top: 1px solid var(--line); }
+.sizeN { display: flex; align-items: center; gap: 2px; color: var(--muted); font-size: 12px; flex: none; }
+.sizeN input { width: 52px; padding: 3px 5px; text-align: right; font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--line-2); border-radius: 5px; }
+.sizeN input:focus { outline: none; border-color: var(--sel); }
+.sizeN input::-webkit-inner-spin-button { opacity: .6; }
 .zoomc .line input[type=range] { flex: 1; min-width: 0; }
 .zoomc .plist { margin-top: 6px; }
 .zoomc .prow { display: flex; align-items: center; gap: 8px; padding: 4px 0; border-top: 1px solid var(--line); font-size: 12px; }

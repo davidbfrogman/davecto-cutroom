@@ -13,11 +13,11 @@ import { createServer } from 'node:http';
 import { homedir } from 'node:os';
 import { basename, dirname, extname, join, normalize, resolve } from 'node:path';
 import { previewCut, startPreviewCut } from './cutout.mjs';
-import { duration, Project, RETRO } from './project.mjs';
+import { duration, Project, RETRO, SCALE } from './project.mjs';
 
 /** What the page and this server agree on. Bump it whenever /api/beat learns a new kind of edit: a page
     that sees a different number warns that its edits may not save. */
-export const API = 6;
+export const API = 7;
 
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
   '.woff2': 'font/woff2', '.mp4': 'video/mp4', '.wav': 'audio/wav', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml' };
@@ -271,7 +271,7 @@ async function projectRoute(req, res, name, dir, sub, url) {
       zoom: p.cfg.zoom ?? null, words: p.words(), beats: p.beatIds().map(id => ({ id, ...p.beat(id) })) });
   }
   if (sub === 'api/beat' && req.method === 'POST') {
-    const { id, on, move, sfx, time, ltime, hide, behind, sounds, sfxGain, zoom } = await body(req);
+    const { id, on, move, scale, sfx, time, ltime, hide, behind, sounds, sfxGain, zoom } = await body(req);
     if (!p.beatIds().includes(id)) return json(res, { error: `no beat ${id}` }, 404);
     const b = p.beat(id);
     if (on != null) b.on = on;
@@ -287,13 +287,17 @@ async function projectRoute(req, res, name, dir, sub, url) {
       b.move = Object.fromEntries(Object.entries(move).filter(([, v]) => v[0] || v[1]).map(([k, [x, y]]) => [k, [Math.round(x * 100) / 100, Math.round(y * 100) / 100]]));
       if (!Object.keys(b.move).length) delete b.move;
     }
+    if (scale) {   // 1 = as written; kept to 1%
+      b.scale = Object.fromEntries(Object.entries(scale).map(([k, v]) => [k, Math.round(Math.min(SCALE[1], Math.max(SCALE[0], +v || 1)) * 100) / 100]).filter(([, v]) => v !== 1));
+      if (!Object.keys(b.scale).length) delete b.scale;
+    }
     p.save();
     return json(res, { id, api: API, ...b });
   }
   const w = /^work\/([^/]+)\/(.+)$/.exec(sub);
   if (w) {
     if (!p.beatIds().includes(w[1])) { res.writeHead(404); return res.end(); }
-    const { work } = p.stage(w[1], p.size, { live: true });   // the page applies moves itself
+    const { work } = p.stage(w[1], p.size, { live: true });   // the page applies moves and sizes itself
     const f = normalize(join(work, w[2]));
     if (!f.startsWith(work)) { res.writeHead(403); return res.end(); }
     return sendFile(req, res, f);

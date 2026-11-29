@@ -7,10 +7,10 @@ export const state = await (await fetch('api/state')).json();
 export const [W, H] = state.size, DUR = state.duration, FH = 100 * H / W;      // frame height in u
 export const cut = { state: 'none', progress: 0, on: false, gl: null, canvas: null };   // the speaker cutout (see "behind me")
 
-export const beats = state.beats.map(b => ({ ...b, move: b.move || {}, ltime: b.ltime || {}, hide: b.hide || [], behind: b.behind || [], sounds: b.sounds || { edit: {}, add: [] }, zoom: b.zoom || null, ready: false }));
+export const beats = state.beats.map(b => ({ ...b, move: b.move || {}, scale: b.scale || {}, ltime: b.ltime || {}, hide: b.hide || [], behind: b.behind || [], sounds: b.sounds || { edit: {}, add: [] }, zoom: b.zoom || null, ready: false }));
 export const S = {
   cur: null,                     // the beat in the inspector
-  sel: null,                     // { beat, layer } being moved
+  sel: null,                     // { beat, layer } being moved or sized
   snd: null,                     // { beat, key } the selected sound
   msel: new Map(),               // several sounds selected (box or shift-click): 'beatIndex|key' → { beat, key }
   bulk: null,                    // the bulk volume move in progress: { delta, base: Map(id → level) }
