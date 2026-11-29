@@ -109,3 +109,22 @@ test('render and contact sheet agree on the frame (the per-frame zoom is on the 
   assert.ok(same === 'inf' || +same > 60, `the same picture (PSNR ${same} dB; a frame off is ~40)`);
   assert.ok(+psnr('st.png', 'plain.png') < 30, 'and it is zoomed');
 });
+
+test('the render zoom is smooth: a slow push moves the picture the same amount every frame (no whole-pixel steps)', { timeout: 60000 }, () => {
+  // Two dots on black, a push to 130% about the centre over 2.7 s (sizes that don't land on whole pixels each
+  // frame). The left dot should drift out a steady 0.3 px a frame and the centre one stay put. Scaling to
+  // whole-pixel sizes and cropping at whole-pixel offsets put both up to half a pixel off, in an uneven pattern
+  // from frame to frame: a visible stutter.
+  const W = 360, H = 640, src = `color=black:s=${W}x${H}:r=30:d=3,format=yuv420p,drawbox=x=96:y=316:w=8:h=8:c=white:t=fill,drawbox=x=176:y=316:w=8:h=8:c=white:t=fill`;
+  const { segs } = plan([{ id: 'a', start: 0, end: 2.7, zoom: { kind: 'push', to: 1.3 } }], null, { fh: 100 * H / W });
+  const r = spawnSync('ffmpeg', ['-v', 'error', '-f', 'lavfi', '-i', src, '-vf', `${ffZoom(segs, { w: W, h: H })},format=gray`, '-f', 'rawvideo', '-'], { maxBuffer: 1 << 28 });
+  assert.equal(r.status, 0, String(r.stderr));
+  const raw = r.stdout, fsz = W * H, frames = raw.length / fsz;
+  assert.equal(frames, 90);
+  const cx = (f, x0, x1) => { let s = 0, m = 0; for (let y = 300; y < 340; y++) for (let x = x0; x < x1; x++) { const v = raw[f * fsz + y * W + x]; s += v * x; m += v; } return s / m; };
+  for (let f = 0; f < frames; f++) {
+    const S = at(segs, f / 30).S, want = 180 + S * (100 - 180) - 0.5;   // where the plan puts the dot (pixel centres: pixel i spans i..i+1)
+    near(cx(f, 0, 140), want, `left dot, frame ${f}`, 0.15);
+    near(cx(f, 150, 210), 179.5, `centre dot, frame ${f}`, 0.1);
+  }
+});

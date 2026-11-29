@@ -8,7 +8,7 @@ import { faceAt, noGo } from './faces.mjs';
 import { describe, lint, saveLint } from './lint.mjs';
 import { probe } from './probe.mjs';
 import { bar, run, secs } from './progress.mjs';
-import { checkDeps, duration, HF, sh } from './project.mjs';
+import { checkDeps, duration, frameRate, HF, sh } from './project.mjs';
 import { mix, wav } from './synth.mjs';
 import { at, ffZoom, ffZoomAt } from './zoom.mjs';
 
@@ -80,7 +80,7 @@ export async function exportVideo(project, probes, movs, { video = project.video
     if (typeof top === 'number') { chain.push(`[${top}:v]format=yuva444p[t${n}]`); top = `t${n}`; }
     chain.push(`[${cur}][${top}]overlay=eof_action=pass:format=auto[v${n}]`); cur = `v${n}`;
   };
-  chain.push(`[0:v]${ffZoom(zoom, { w: W, h: H })},setsar=1,format=yuv420p${backs.length ? ',split=2[base][pic]' : '[base]'}`);
+  chain.push(`[0:v]${ffZoom(zoom, { w: W, h: H, fps: zoom.length ? frameRate(video) : 30 })},setsar=1,format=yuv420p${backs.length ? ',split=2[base][pic]' : '[base]'}`);
   for (const id of backs) over(add(movs[id].back, probes[id].start));
   if (backs.length) {                                  // the speaker, cut out, over the layers behind them
     chain.push(`color=c=black:s=${W}x${H}:r=30:d=${len.toFixed(3)},format=yuv444p[m0]`);
@@ -88,7 +88,7 @@ export async function exportVideo(project, probes, movs, { video = project.video
       const k = add(m.file, m.start);
       chain.push(`[${k}:v]format=yuv444p[mi${i}]`, `[m${i}][mi${i}]overlay=eof_action=pass:format=yuv444[m${i + 1}]`);
     });
-    chain.push(`[m${mattes.length}]${zoom.length ? `${ffZoom(zoom, { w: W, h: H })},` : ''}format=gray[mat]`, `[pic][mat]alphamerge[me]`);
+    chain.push(`[m${mattes.length}]${zoom.length ? `${ffZoom(zoom, { w: W, h: H, fps: 30 })},` : ''}format=gray[mat]`, `[pic][mat]alphamerge[me]`);
     over('me');
   }
   for (const id of ids) over(add(movs[id].front, probes[id].start));

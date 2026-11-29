@@ -131,10 +131,14 @@ export function zoomFaces(faces, segs) {
 }
 
 /* ---------- ffmpeg ----------
-   The zoom is a per-frame scale (to w·S × h·S, straight from the video's own size, so there's one resample)
-   and a w×h crop at the zoom's offset. It runs at the speed of a plain scale; the perspective filter, which
-   does it to the sub-pixel, rebuilt a whole-frame lookup table every frame and doubled the export time.
-   Rounding to whole pixels moves things by under a pixel. Time is the frame's own timestamp (+ t0). */
+   The zoom is a plain scale to w×h, then a perspective pass that samples the visible rectangle (pure scale +
+   offset, bicubic) to the sub-pixel, worked out per frame. An earlier version scaled to whole-pixel sizes and
+   cropped at whole-pixel offsets: fast, but the picture stepped by 0.4–1.6 px a frame on a push that should move
+   0.7, and the middle of the frame shook by a pixel (a visible stutter on slow pushes). Two resamples instead of
+   one cost under 0.5 dB against the one-resample picture.
+   perspective has no time variable, only its frame count `in` (which starts at 1), so the video goes through
+   fps=<its rate>, starting at 0, first: frame `in` is at (in-1)/fps (+ t0), the same moment the editor and the
+   contact sheet use. */
 const n = v => (Math.round(v * 1e5) / 1e5).toString();
 /** One value (k: 2 = S, 4 = X, 6 = Y) as an ffmpeg expression of time ld(0), piecewise over the segments. */
 function piece(segs, k, dflt) {
@@ -146,18 +150,24 @@ function piece(segs, k, dflt) {
   }
   return e;
 }
-/** Filters that turn a picture of any size into w×h with the plan's zoom (a plain scale when there's none). */
-export function ffZoom(segs, { w, h, t0 = 0, flags = 'lanczos' }) {
+/** perspective's corners (sense=source: the points of the w×h picture that land on the output's corners):
+    the screen point s shows the picture's point (s - X·w/100) / S. perspective samples output pixel i at the
+    picture's index corner + i/S (pixels as points), so the corners move by 0.5/S - 0.5 to keep pixel centres on
+    pixel centres; without it the picture slid by up to half a pixel as the zoom grew. */
+const corners = (w, h, L, T, R, B) => `x0=${L}:y0=${T}:x1=${R}:y1=${T}:x2=${L}:y2=${B}:x3=${R}:y3=${B}`;
+/** Filters that turn a picture of any size into w×h with the plan's zoom (a plain scale when there's none).
+    fps: the video's frame rate (the frame count is the clock). */
+export function ffZoom(segs, { w, h, t0 = 0, fps = 30, flags = 'lanczos' }) {
   if (!segs.length) return `scale=${w}:${h}:flags=${flags}`;
-  const T = `st(0,t+${n(t0)})`, S = piece(segs, 2, 1), X = piece(segs, 4, 0), Y = piece(segs, 6, 0), px = n(w / 100);
-  return `scale=w='${T};trunc(${w}*${S}+0.5)':h='${T};trunc(${h}*${S}+0.5)':eval=frame:flags=${flags},` +
-    // the crop's iw/ih stay the first frame's size, so it's clamped against the scaled size worked out here
-    `crop=${w}:${h}:x='${T};clip(trunc(-${px}*${X}+0.5),0,trunc(${w}*${S}+0.5)-${w})':y='${T};clip(trunc(-${px}*${Y}+0.5),0,trunc(${h}*${S}+0.5)-${h})'`;
+  const T = `st(0,(in-1)/${n(fps)}+${n(t0)});st(1,${piece(segs, 2, 1)})`, px = n(w / 100);
+  const L = `((0.5-${px}*${piece(segs, 4, 0)})/ld(1)-0.5)`, Tp = `((0.5-${px}*${piece(segs, 6, 0)})/ld(1)-0.5)`;
+  const e = v => `'${T};${v}'`;
+  return `fps=${n(fps)}:start_time=0,scale=${w}:${h}:flags=${flags},` +
+    `perspective=${corners(w, h, e(L), e(Tp), e(`${L}+${w}/ld(1)`), e(`${Tp}+${h}/ld(1)`))}:interpolation=cubic:eval=frame`;
 }
 /** The same for one moment (contact sheets): the zoom { S, X, Y } as constants. */
 export function ffZoomAt(z, { w, h, flags = 'lanczos' }) {
   if (z.S === 1 && !z.X && !z.Y) return `scale=${w}:${h}:flags=${flags}`;
-  const sw = Math.trunc(w * z.S + 0.5), sh = Math.trunc(h * z.S + 0.5), r = v => Math.trunc(v + 0.5);
-  const x = Math.min(sw - w, Math.max(0, r(-w / 100 * z.X))), y = Math.min(sh - h, Math.max(0, r(-w / 100 * z.Y)));
-  return `scale=${sw}:${sh}:flags=${flags},crop=${w}:${h}:${x}:${y}`;
+  const px = w / 100, L = (0.5 - px * z.X) / z.S - 0.5, T = (0.5 - px * z.Y) / z.S - 0.5;
+  return `scale=${w}:${h}:flags=${flags},perspective=${corners(w, h, n(L), n(T), n(L + w / z.S), n(T + h / z.S))}:interpolation=cubic`;
 }

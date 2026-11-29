@@ -33,6 +33,11 @@ export const sh = (cmd, args, opts = {}) => {
   return r.stdout;
 };
 export const duration = f => Number(sh('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f]).trim());
+/** The video's frame rate (frames a second; 30 if ffprobe can't tell). */
+export function frameRate(f) {
+  const [a, b = 1] = sh('ffprobe', ['-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=avg_frame_rate', '-of', 'csv=p=0', f]).trim().split('/').map(Number);
+  return a > 0 && b > 0 ? a / b : 30;
+}
 
 /** Find the project folder: -p <dir>, else the nearest folder up from cwd with a retro.json. */
 export function findProject(arg) {
