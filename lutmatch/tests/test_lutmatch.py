@@ -7,7 +7,7 @@ sys.path.insert(0, ROOT)
 from lutmatch.flog import encode, decode, ire, lut_input_to_signal
 from lutmatch.colorlib import rgb_to_oklab, scope_angle
 from lutmatch.look import Look
-from lutmatch.fit import build
+from lutmatch.fit import build, clean_tone, eased
 
 FAM = os.path.join(ROOT, 'families', 'olive-teal')
 load = lambda *p: json.load(open(os.path.join(*p)))
@@ -76,6 +76,17 @@ class OliveTeal(unittest.TestCase):
         rgb = lk.grade_scene(to_709_linear(b, 'flog2'))
         ang, sat = scope_angle(rgb.mean(0))
         self.assertGreater(ang, 115); self.assertLess(ang, 145)   # not pushed teal like the walls
+
+    def test_soft_contrast_eases_tone_only(self):
+        warm = self.looks['warm']; clean = clean_tone(next(l for l in self.spec['looks'] if l['kind'] == 'clean'))
+        x = np.random.default_rng(1).random((2000, 3))
+        np.testing.assert_array_equal(eased(warm, clean, 10).grade(x, 0.6), warm.grade(x, 0.6))   # 10 = warm soft itself
+        r = np.array([0.05, 0.18, 0.36, 0.9])
+        np.testing.assert_allclose(np.cbrt(eased(warm, clean, 0).tone(r)), np.cbrt(self.looks['clean'].tone(r)), atol=1e-9)
+        greys = [rgb_to_oklab(eased(warm, clean, v).grade_scene(np.stack([r] * 3, -1)))[:, 0] for v in (10, 8, 6, 4, 2, 0)]
+        self.assertTrue(np.all(np.diff(greys, axis=0) > 0))                       # each step lifts mids and shadows
+        soft0 = rgb_to_oklab(eased(warm, clean, 0).grade_scene(np.array([[0.18] * 3]), 0.6))[0]
+        self.assertGreater(soft0[2], 0.01)                                         # the warm cast survives at 0
 
 if __name__ == '__main__':
     unittest.main()

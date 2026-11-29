@@ -352,6 +352,8 @@
    "name": "warm",
    "kind": "wb",
    "soft": 0.6,
+   "soft_contrast": [8, 6, 4, 2, 0],
+   "soft_contrast_note": "warm soft at gentler contrast for everyday footage: 10 = the reference curve (warm soft itself), 0 = the clean look's broadcast curve",
    "title": "Warm",
    "why": "The reference's sunlit shots use the same grade; they look warm because of sun on orange parquet. So: move the light. Neutrals land where the grade renders sunlit concrete.",
    "targets": [

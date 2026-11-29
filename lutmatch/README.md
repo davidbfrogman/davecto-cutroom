@@ -65,5 +65,7 @@ CLAUDE.md        the method, for Claude
 - **blue-hour**: the night shot; daylight surfaces go teal while skin, wood and lamps stay warm.
 - **clean**: true neutrals and broadcast exposure.
 
-Plus soft (60%) versions and a tone-only cube. Exposure for the reference looks, on an F-Log2
+Plus soft (60%) versions and a tone-only cube. "Soft" lowers the colour, not the contrast. For that,
+**warm_soft_contrast8 / 6 / 4 / 2 / 0** keep warm soft's colour and ease its tone curve toward the clean
+look's (10 = warm soft, 0 = broadcast exposure). 18% grey lands at about 16, 21, 26, 31, 37 and 42 IRE. Exposure for the reference looks, on an F-Log2
 waveform: 18% grey ≈ 38 IRE, key-lit skin ≈ 47, white ≈ 58.

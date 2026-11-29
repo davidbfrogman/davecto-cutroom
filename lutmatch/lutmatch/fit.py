@@ -11,6 +11,8 @@ Look kinds (the "looks" list in look.json):
               {"grey_ire": 42, "white_ire": 90, "skin_scope": 123}
   tone-only   the reference tone curve with no colour change
 Every look takes "soft": 0.6 to also write a 60% version.
+A look with "soft" can also take "soft_contrast": [8, 6, 4, 2, 0] to write the soft version at gentler contrast:
+the tone curve eased from its own (10) toward the family's clean curve (0, broadcast exposure), colour unchanged.
 """
 import json, os
 import numpy as np
@@ -34,6 +36,17 @@ def fit_wb(spec, base, targets, inherit, samples):
     fit = [dict(label=p['label'], L=round(p['L'], 3), measured=[round(p['a'], 4), round(p['b'], 4)],
                 fitted=[round(float(o[1]), 4), round(float(o[2]), 4)]) for p in targets for o in [graded(lk, p)]]
     return lk, fit
+
+def clean_tone(l):
+    """Tone anchors of a clean look: 18% grey and 90% white at standard IRE, true black, full white."""
+    Lof = lambda ire: float(np.cbrt(to_lin(np.array(ire / 100))))
+    return dict(floor_L=0.0, ceiling_L=1.0, skin_anchor=dict(reflectance=0.18, L=Lof(l.get('grey_ire', 42))),
+                white_anchor=dict(reflectance=0.90, L=Lof(l.get('white_ire', 90))))
+
+def eased(lk, toward, level):
+    """lk with its tone curve eased toward another: level 10 = its own curve, 0 = the other."""
+    e = Look(dict(lk.spec, tone_mix=dict(amount=1 - level / 10, toward=toward)), lk.curve)
+    e.rot, e.gain, e.skin_h = lk.rot, lk.gain, lk.skin_h; return e
 
 def build(spec, measured, camera, out_dir, sizes=(33, 65)):
     """Fit every look in spec['looks'] from measured.json and the camera profile (no media needed); write cubes."""
@@ -60,9 +73,7 @@ def build(spec, measured, camera, out_dir, sizes=(33, 65)):
                 r['skin_key'] = lk.spec['skin_key']
             r.update(pre_wb=lk.spec['pre_wb'], fit=fit); report[name] = r; looks[name] = lk
         elif kind == 'clean':
-            Lof = lambda ire: float(np.cbrt(to_lin(np.array(ire / 100))))
-            sp = dict(floor_L=0.0, ceiling_L=1.0, tint=None, skin=dict(scope_deg=l.get('skin_scope', 123.0)),
-                      skin_anchor=dict(reflectance=0.18, L=Lof(l.get('grey_ire', 42))), white_anchor=dict(reflectance=0.90, L=Lof(l.get('white_ire', 90))))
+            sp = dict(clean_tone(l), tint=None, skin=dict(scope_deg=l.get('skin_scope', 123.0)))
             lk = Look(sp, curve); report[name] = dict(kind='clean', skin=lk.calibrate_skin(samples)); looks[name] = lk
         elif kind == 'tone-only':
             looks[name] = base; report[name] = dict(kind='tone-only')
@@ -70,11 +81,19 @@ def build(spec, measured, camera, out_dir, sizes=(33, 65)):
         report[name]['tone'] = dict(contrast=lk.C, pivot=lk.M, L_at={str(r): round(float(np.cbrt(lk.tone(np.array(r)))), 3) for r in (0.05, 0.18, 0.36, 0.9, 4.0)})
     # write
     tag = LABEL[curve]; os.makedirs(out_dir, exist_ok=True); written = []
+    clean = next((clean_tone(l) for l in spec['looks'] if l['kind'] == 'clean'), None)
     for l in spec['looks']:
         name = l['name']; lk = looks[name]; title = l.get('title', name.replace('-', ' ').title())
-        jobs = [(0.0 if l['kind'] == 'tone-only' else 1.0, '', title)]
-        if l.get('soft'): jobs.append((l['soft'], '_soft', f'{title} soft'))
-        for k, suf, t in jobs:
+        jobs = [(lk, 0.0 if l['kind'] == 'tone-only' else 1.0, '', title)]
+        if l.get('soft'): jobs.append((lk, l['soft'], '_soft', f'{title} soft'))
+        if l.get('soft_contrast'):
+            if not l.get('soft') or clean is None: raise SystemExit(f'{name}: "soft_contrast" needs "soft" and a clean look in the family')
+            steps = report[name]['soft_contrast'] = {}
+            for v in l['soft_contrast']:
+                e = eased(lk, clean, v)
+                steps[str(v)] = {str(r): round(float(np.cbrt(e.tone(np.array(r)))), 3) for r in (0.05, 0.18, 0.36, 0.9, 4.0)}
+                jobs.append((e, l['soft'], f'_soft_contrast{v:g}', f'{title} soft, contrast {v:g}/10'))
+        for lk, k, suf, t in jobs:
             for size in sizes:
                 sub = '' if size == 33 else f'{size}-point/'
                 os.makedirs(os.path.join(out_dir, sub or '.'), exist_ok=True)
