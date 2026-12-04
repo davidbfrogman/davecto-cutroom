@@ -7,7 +7,7 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { detect, fmtZone, freeOver, layout, zones } from './lib/faces.mjs';
-import { describe, lintProject } from './lib/lint.mjs';
+import { describe, lintProject, minor } from './lib/lint.mjs';
 import { probe } from './lib/probe.mjs';
 import { checkDeps, createProject, duration, findProject, frameRate, Project, RETRO, SCALE, transcribe } from './lib/project.mjs';
 import { cutEdges, cutTotal } from './lib/cuts.mjs';
@@ -38,7 +38,8 @@ Setup
 Look
   retro ls                        beats: on/off, times, layers, moves, sizes, sounds
   retro lint [beats]              check placement (face/chin zone, Instagram UI zone), content cut off
-                                  by its window, and anything timed after the beat ends
+                                  by its window, pixel art too small or coarse to read on a phone, and
+                                  anything timed after the beat ends
   retro frames <beat> [t ...]     contact sheet of a beat over the video (red box = face no-go zone)
   retro frames <beat> --events    a frame just after each moment something happens (from its sounds)
   retro frames all|<beats...>     one frame per beat in one sheet (--at 0.85 = how far into each beat)
@@ -256,8 +257,9 @@ ${info} -->
     if (!p.faces()) console.log('(no faces.json: only the Instagram zone was checked; run retro faces)');
     issues.forEach(i => console.log(describe(i)));
     const n = k => issues.filter(i => i.kind === k).length;
-    console.log(issues.length ? `${n('face') + n('safe')} placement · ${n('clip')} clipped · ${n('timing')} timing issue(s)` : 'ok: placement, clipping, timing');
-    process.exitCode = issues.some(i => i.kind === 'face' || i.kind === 'clip') ? 1 : 0;
+    const m = issues.filter(minor).length;
+    console.log(issues.length ? `${n('face') + n('safe') - m} placement · ${n('clip')} clipped · ${n('pixel')} pixel art · ${n('timing')} timing issue(s)${m ? ` · ${m} minor (face near-misses, Instagram zone: the user's to adjust)` : ''}` : 'ok: placement, clipping, pixel art, timing');
+    process.exitCode = issues.some(i => (i.kind === 'face' && !minor(i)) || i.kind === 'clip') ? 1 : 0;
   },
 
   async frames() {

@@ -21,20 +21,31 @@ plumbing, and don't re-derive anything this file already says.
    That comment is everything you need to write the beat: don't run `words`/`layout` again.
    Land actions on words with `W('phrase')` (the skeleton defines it), not hand-typed numbers.
    Delete the notes comment when the beat is done (keep the one-line description).
-4. `retro lint` (seconds, no render) checks four things. Fix all of them before looking at frames:
-   - **face**: covers the face/chin zone. Move or shrink the window, or close it before the lean-in.
-   - **safe**: in the Instagram UI zone.
+4. `retro lint` (seconds, no render) checks five things:
    - **clip**: content cut off by its window ("needs h ≥ 38"). Use `h: 'auto'`, raise h, or
      shrink type. This was the commonest bug by far; trust it over your eye.
    - **timing**: things scheduled after the beat ends (a word lookup matched a later word, or
      an end phrase lands past the cut), sounds outside the beat, unknown sound names.
+   - **pixel**: pixel art too small or too coarse to tell what it is on a phone (see › Legibility below).
+   - **face**: covers the face/chin zone. Place from the beat's free-space notes in the first place;
+     move or shrink a window, or close it before the lean-in, when it covers a real part of the face.
+   - **safe**: in the Instagram UI zone (x 9–91 windows trip this on purpose: leave those).
 5. Look once: `retro frames all` (one frame per beat, one sheet), then `retro frames <beat>
-   --events` for any beat you're unsure of (a frame just after each sound = each thing happening).
+   --events` only for a beat you're unsure of (a frame just after each sound = each thing happening).
    Red box = face no-go zone.
 6. `retro render --draft` once at the end, then tell the user to open the project in Retro Studio
    (`retro`, or `retro preview` in the project folder) for toggling, moving and sizing things themselves,
    linting and rendering. Never undo their moves or sizes (retro.json `move`, `scale`). The Studio runs the same lint and
    render code as the CLI, so `retro lint` and the Studio's Lint panel always agree.
+
+**One good pass, then hand over** (the user, Dec 2026). They resize, move and put animations behind themselves
+in the Studio anyway, so placement is a creative call they finish. Your job is a strong first draft that's in the
+right place, not a lint-clean one. So: write every beat, lint **once**, fix what's yours (clip, timing, pixel, and
+any face overlap the lint doesn't mark *minor*), lint once more to confirm, one `frames all`, one draft render, done.
+Don't loop on near-misses: an overlap under 10% of the face zone (`MINOR_FACE`, lint says "minor: the user adjusts
+these") and Instagram-zone flags are theirs. Say in your summary which ones are left so they know where to look.
+Same for their follow-up notes: make the change, check the beats you touched, and stop; no re-linting the whole
+video or re-rendering per tweak.
 
 ## Timing tweaks (the user's, in retro.json)
 
@@ -197,6 +208,30 @@ Levels are calibrated (the user turned them down twice); don't raise them. Per b
   slider races, toggle boxes, footnotes with (Proof), block cursor, version window, chevrons ▶▶▶,
   boot loader, terminal race, data chart, Pareto scatter, dot grid, dither blobs, Game of Life,
   patent figures, punch cards, base-64 easter eggs, wireframe cubes.
+
+### Legibility: pixel art you can read on a phone
+
+The user's note (Dec 2026): staying "pixel art" had gone too far. Sprites were too small and too coarse to tell
+what they were (a 12×37 Fremen drawn 2u wide inside a maze, a 24×9 ornithopter 2u tall, a 12×12 robot head).
+Pixel art is the look, not an excuse for low resolution. Each beat has a second or two to land, so the main thing
+in it has to read at a glance at phone size.
+- **Draw with enough pixels.** People about 20–28 wide × 56–80 tall (still tall and stretched, ~1:3): enough for
+  glasses, a mouth, hands, a belt, a hood. Vehicles and machines ≥ 32 on the long side. A face that matters
+  ≥ 10 pixels wide. Small icons (padlock, moon, coin) can stay tiny grids; they read as icons.
+- **Draw them big.** The subject of a beat: ≥ 14u tall (a person) or ≥ 16u long (a vehicle). Nothing that has
+  to be recognised under 10u on its long side or 3.5u across. Keep pixels between 0.3u and 1u (4–14 px at 1440
+  wide): finer turns to mush, coarser to blocks.
+- **Fewer, bigger things.** One character big beats three tiny ones. If a scene needs a small figure inside
+  something (a walker inside a maze), make the container simpler: a maze with 4u+ cells and ≤ 12–14 columns,
+  not 31 columns of 2u cells, so the figure can be a readable size.
+- **Shapes and contrast first.** A clear silhouette in ink, one pink accent on the thing that identifies it
+  (a visor, a mouth, a lamp), greys for the rest. Don't fill a small sprite with outline.
+- **Check it like a viewer.** The lint's **pixel** check measures every `R.pix` sprite as drawn (after the
+  user's sizes) against `PIXEL` in `lib/rules.mjs`: a figure (≥ 144 cells) needs ≥ 10u long, ≥ 3.5u across,
+  ≥ 24 pixels on its long side and pixels ≤ 1u. Then look at `retro frames`: each frame in the sheet is about
+  phone size, and if you can't name every sprite in it in a second, it's too small.
+- A deliberately chunky look or a big icon: `data-lowres` on the sprite (or its box) skips the check;
+  `allow: ["pixel"]` in retro.json skips it for a beat. Don't add either just to quiet the lint.
 
 ### Starships and critters (kit/ships.js)
 
