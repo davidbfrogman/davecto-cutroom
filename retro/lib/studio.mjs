@@ -6,9 +6,10 @@
                              (lib/job.mjs, the same lib functions the CLI calls); progress streams over SSE.
                              One render (or contact sheet, which renders overlays too) at a time; the rest queue.
    Paths: RETRO_VIDEOS = the videos folder (default: video/ next to retro/); RETRO_STUDIO_STATE = where projects
-   added from elsewhere are remembered; RETRO_TRASH = a folder to use as the Trash (tests). */
+   added from elsewhere are remembered; RETRO_TRASH = a folder to use as the Trash (tests); RETRO_REVEAL_LOG = a file
+   that "Show in Finder" appends paths to instead of opening Finder (tests). */
 import { spawn, spawnSync } from 'node:child_process';
-import { createReadStream, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, statSync, writeFileSync } from 'node:fs';
+import { appendFileSync, createReadStream, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, statSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { homedir } from 'node:os';
 import { basename, dirname, extname, join, normalize, resolve } from 'node:path';
@@ -42,6 +43,11 @@ function sendFile(req, res, file) {
 const json = (res, v, code = 200) => { res.writeHead(code, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }); res.end(JSON.stringify(v)); };
 const body = req => new Promise((ok, no) => { let s = ''; req.on('data', c => { s += c; }); req.on('end', () => { try { ok(s ? JSON.parse(s) : {}); } catch (e) { no(e); } }); });
 /** A file directly inside dir (no sub-folders, no ..). */
+/** Show a file in Finder (selected). Tests log it instead. */
+function reveal(f) {
+  if (process.env.RETRO_REVEAL_LOG) return appendFileSync(process.env.RETRO_REVEAL_LOG, f + '\n');
+  if (process.platform === 'darwin') spawn('open', ['-R', f], { stdio: 'ignore', detached: true }).on('error', () => {}).unref();
+}
 const inside = (dir, name) => { const f = normalize(join(dir, name)); return dirname(f) === normalize(dir) && existsSync(f) ? f : null; };
 const ffmpeg = args => new Promise((ok, no) => { const p = spawn('ffmpeg', args, { stdio: 'ignore' }); p.on('close', c => (c === 0 ? ok() : no(new Error('ffmpeg failed')))); p.on('error', no); });
 
@@ -222,6 +228,8 @@ function start(j) {
       const f = renderFile(new Project(j.dir), j.draft);
       if (existsSync(f) && mtime(f) >= j.started) try { renameSync(f, f.replace(/\.mp4$/, '.cancelled.mp4')); } catch {}
     }
+    // a final render took who knows how long: show it in Finder (the pages play a chime)
+    if (j.state === 'done' && j.kind === 'render' && !j.draft) { const f = renderFile(new Project(j.dir), false); if (existsSync(f)) reveal(f); }
     changed(j, true); emit('projects', {}); pump();
   });
 }
@@ -374,7 +382,7 @@ export async function studio({ port = 4180, open = null } = {}) {
         if (!dir) return json(res, { error: `No project ${project}` }, 404);
         if (path === '/api/reveal') {
           const f = file ? inside(join(dir, 'out'), file) : dir;
-          if (process.platform === 'darwin' && f) spawnSync('open', ['-R', f]);
+          if (f) reveal(f);
           return json(res, { ok: !!f });
         }
         if ([...jobs.values()].some(j => j.dir === dir && (j.state === 'running' || j.state === 'queued'))) return json(res, { error: 'Something is still running on this project. Cancel it first.' }, 409);
