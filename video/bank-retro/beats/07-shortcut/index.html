@@ -1,0 +1,127 @@
+<!doctype html>
+<!-- 07-shortcut: "there's no mathematical guarantee that somebody can't find a shortcut through one of these mazes, and
+     an AI might be able to simply break through a wall." Only a thin band above the head, lots below. Layers:
+     proof  above: Proof.txt types "no shortcut exists. proof:"; "guarantee" → MISSING
+     maze   below the chest: the post-quantum maze from 06, the thopter still stuck at the entrance;
+            "shortcut" → a dotted straight line from the edge to the lock, "shortcut?";
+            "an AI" → wormsign at the edge, Shai-Hulud's mouth surfaces, tagged AI;
+            "break through a wall" → it bores straight across, every wall in its way gone; "wall" → the padlock springs -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>07-shortcut</title>
+  <link rel="stylesheet" href="retro.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="dune.js"></script>
+  <style>
+    #pf { position: absolute; font: calc(var(--u) * 4.2)/1 var(--f-pixel); }
+    #miss { position: absolute; font-size: calc(var(--u) * 4); }
+    .proof .win__body { padding: calc(var(--u) * .8); }
+    .dash { position: absolute; border-top: calc(var(--u) * .8) dotted var(--accent); }
+    .trench { position: absolute; background: var(--accent); border-top: calc(var(--u) * .45) solid var(--ink); border-bottom: calc(var(--u) * .45) solid var(--ink); }
+    .chunk { position: absolute; background: var(--ink); }
+    .chunk.n { background: var(--accent); }
+    .tag { position: absolute; font: calc(var(--u) * 3.4)/1 var(--f-pixel); white-space: nowrap; color: var(--ink-55); }
+    #sc { position: absolute; font-size: calc(var(--u) * 3.4); }
+  </style>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = R.w("But there's no", 0);
+    const END = 44.20, W = p => R.w(p, R.START - 0.1);
+
+    // ---- the proof that isn't, in the thin band above the head ----
+    const P = R.win({ title: 'Proof.txt', right: 'math', variant: 'paper', x: 9, y: 20, w: 82, h: 14, layer: 'proof',
+      body: '<div style="position:relative;height:calc(var(--u) * 4.6)"></div>' });
+    P.classList.add('proof');
+    R.open(P, W('no'), { from: { x: 50, y: 60 } });
+    const pb = P.querySelector('.win__body > div');
+    const pf = R.box('type', { parent: pb, id: 'pf', x: 0, y: 0.2, html: 'no shortcut exists. proof:' });
+    R.type(pf, W('no') + 0.05, 26 / (W('guarantee') - W('no') - 0.1));
+    const miss = R.box('chip-inv h', { parent: pb, id: 'miss', x: 52, y: 0, html: 'MISSING' });
+    R.show(miss, W('guarantee')); R.blink(miss, W('guarantee') + 0.4, W('somebody'), 0.4);
+    R.sfx('error', W('guarantee'), { vol: -4, layer: 'proof' });
+
+    // ---- the post-quantum maze, below the chest ----
+    const A = R.win({ title: 'PostQuantum.maze', right: 'thopter · ETA ∞', variant: 'paper', x: 9, y: 88, w: 82, h: 49, body: '', layer: 'maze' });
+    R.open(A, W('mathematical'), { from: { x: 50, y: 70 } });
+    const ab = A.querySelector('.win__body'), bar = A.querySelector('.win__bar .r');
+    const CS = 2.3, COLS = 31, MX = 4.5, MY = 12;
+    const Z = DU.maze(ab, { cols: COLS, rows: 9, cs: CS, t: .4, seed: 11, x: MX, y: MY, entry: 2, exit: 7 });
+    const at = c => { const [x, y] = Z.centre(c); return [MX + x, MY + y]; };
+    Z.fills.forEach((f, c) => { if (Z.dist[c] <= 9) f.style.opacity = .42; });
+    const [, gy] = Z.centre(Z.goal), LY = MY + gy;
+    const lock = R.box('', { parent: ab, x: MX + COLS * CS + 0.6, y: LY - 2.5, html: R.pix(DU.LOCK, .5) });
+    const open = R.box('h', { parent: ab, x: MX + COLS * CS + 0.6, y: LY - 2.5, html: R.pix(DU.UNLOCK, .5) });
+    R.box('tag', { parent: ab, x: MX, y: 1.2, html: 'lattice · 768 dims' });
+    // the thopter, still stuck near the entrance
+    const TC = .26, TW = 24 * TC, TH = 9 * TC, [p1x, p1y] = at(Z.path[2]), [p0x, p0y] = at(Z.path[0]);
+    const th = R.box('', { parent: ab, html: R.pixAnim([DU.THOP_UP, DU.THOP_LEVEL], TC) });
+    R.flip(th.firstChild, R.START, END, { fps: 10 });
+    DU.fly(th, [[p0x, p0y - .3], [p1x, p1y - .3], [p0x, p0y - .3], [p1x, p1y - .3], [p0x, p0y - .3]], R.START, END, { w: TW, h: TH });
+
+    // a shortcut? a straight line from the edge to the lock
+    const SC = W('shortcut');
+    const dash = R.box('dash h', { parent: ab, x: MX - 3.5, y: LY - 0.4, w: COLS * CS + 4 });
+    const sc = R.box('chip h', { parent: ab, id: 'sc', x: MX + 22, y: LY + 3.2, html: 'shortcut?' });
+    R.show(dash, SC); R.show(sc, SC); R.blink(dash, SC + 0.3, W('Break'), 0.4);
+    R.sfx('select', SC, { vol: -4, layer: 'maze' });
+    R.hide(sc, W('AI'));
+
+    // an AI: wormsign, then Shai-Hulud's mouth surfaces at the edge
+    const AI = W('AI'), BR = W('Break'), WL = W('wall');
+    const WC = .42, MW = 16 * WC, MH = 10 * WC;
+    const trench = R.box('trench h', { parent: ab, x: MX - 4, y: LY - CS * .75, w: 0, h: CS * 1.5 });
+    const mouth = R.box('h', { parent: ab, x: MX - 4.4, y: LY - MH / 2, html: R.pix(DU.MOUTH, WC) });
+    const tag = R.box('chip-inv h', { parent: ab, x: MX - 4.4, y: LY - MH / 2 - 5.6, html: 'AI' });
+    mouth.style.zIndex = 3; tag.style.zIndex = 3;
+    R.show(mouth, AI); R.show(tag, AI);
+    R.sfx('dungeon', AI - 0.1, { vol: -4, layer: 'maze' });
+    R.text(bar, AI, 'wormsign ⚠');
+    // it bores straight across: walls in its row go as it passes
+    const x0 = MX - 4.4, x1 = MX + COLS * CS - MW / 2 + 0.6;
+    R.show(trench, BR); R.hide(dash, BR);
+    R.every(BR, WL, t => {
+      const x = R.lerp(x0, x1, (t - BR) / (WL - BR));
+      mouth.style.left = R.u(x.toFixed(2)); tag.style.left = R.u(x.toFixed(2));
+      trench.style.width = R.u(Math.max(0, x - (MX - 4) + MW / 2).toFixed(2));
+    });
+    // a wall breaking: a pixel burst, then chunks of wall thrown up and falling away
+    const BURST = ['...n...', '.n.n.n.', '..nkn..', 'nnkkknn', '..nkn..', '.n.n.n.', '...n...'];
+    const PUFF = ['.p.p.', 'p.k.p', '.kkk.', 'p.k.p', '.p.p.'];
+    R.seed(7);
+    function blast(wx, t) {
+      const b1 = R.box('h', { parent: ab, x: wx - 2.8, y: LY - 2.8, html: R.pix(BURST, .8) });
+      const b2 = R.box('h', { parent: ab, x: wx - 2, y: LY - 2, html: R.pix(PUFF, .8) });
+      [b1, b2].forEach(b => { b.dataset.bleed = ''; b.style.zIndex = 2; });
+      R.show(b1, t); R.hide(b1, t + 0.14); R.show(b2, t + 0.14); R.hide(b2, t + 0.28);
+      for (let j = 0; j < 5; j++) {
+        const sz = .6 + .5 * R.rnd(), dx = (R.rnd() - .5) * 6, up = 2 + 3 * R.rnd(), side = j % 2 ? 1 : -1;
+        const c = R.box('chunk h' + (j === 0 ? ' n' : ''), { parent: ab, x: wx, y: LY, w: sz, h: sz });
+        c.dataset.bleed = ''; c.style.zIndex = 2;
+        R.show(c, t);
+        R.path(c, [[t, wx - sz / 2, LY - sz / 2], [t + 0.2, wx + dx / 2, LY + side * up], [t + 0.47, wx + dx, LY + side * (up + 2.5)]]);
+        R.hide(c, t + 0.47);
+      }
+    }
+    const row = 7, hit = [Z.vw['L' + row], ...Array.from({ length: COLS }, (_, i) => Z.vw[row * COLS + i])].filter(Boolean);
+    hit.forEach((w, i) => {
+      const t = BR + (WL - BR) * R.clamp((MX + w._g.x - x0 - MW / 2) / (x1 - x0));
+      R.hide(w, t);
+      if (i % 2 === 0) R.sfx('brick', t, { vol: -9, layer: 'maze' });
+      blast(MX + w._g.x + w._g.w / 2, t);
+    });
+    R.sfx('gatetom', BR, { vol: -6, layer: 'maze' });
+    R.hide(lock, WL); R.show(open, WL);
+    R.text(bar, WL, 'breached');
+    R.sfx('crash', WL, { vol: -4, layer: 'maze' });
+    R.sfx('keyget', WL + 0.1, { vol: -6, layer: 'maze' });
+    R.done(END);
+  </script>
+</body>
+</html>

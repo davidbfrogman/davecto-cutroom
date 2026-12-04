@@ -1,0 +1,90 @@
+<!doctype html>
+<!-- 03-select: specialization as a character-select screen. Layers:
+     title     "One, specialization" → TIP 1 · SPECIALIZATION
+     select    four identical turtles, grey masks, all "ALL-ROUNDER"; each named one gets his colour and role
+               (Donatello engineer, Leonardo strategist, Michelangelo wild card; Raph joins on "every team")
+     splinter  Splinter appears by the speaker's shoulder on his name: "One art each."
+     wild      "every team needs a wild card" → a WILD card flips in with Mikey on it -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>03-select</title>
+  <link rel="stylesheet" href="retro.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="tmnt.js"></script>
+  <style>
+    .col { position: absolute; border: var(--hair) solid var(--ink); background: var(--win); }
+    .col.on { background: var(--accent); }
+    .nm { position: absolute; width: 100%; text-align: center; font: calc(var(--u) * 3.4)/1 var(--f-pixel); }
+    .role { position: absolute; left: 50%; transform: translateX(-50%); white-space: nowrap; font-size: calc(var(--u) * 3.2) !important; }
+    .sp { position: absolute; left: 50%; transform: translateX(-50%); }
+    #say { position: absolute; font-size: calc(var(--u) * 3.6); }
+    .card .win__body { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--u) * 1); }
+    .wild { font: calc(var(--u) * 6)/1 var(--f-pixel); }
+  </style>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = R.w("One, specialization", 0);
+    const END = 22.10, W = p => R.w(p, R.START - 0.1);
+
+    // ---- title ----
+    const ti = R.box('chip-inv h', { x: 9, y: 21, html: 'TIP 1 · SPECIALIZATION', layer: 'title' });
+    R.show(ti, W('One')); R.sfx('stab', W('One'), { vol: -6, layer: 'title' });
+
+    // ---- select screen ----
+    const S = R.win({ title: 'Select Your Turtle', right: '1P', variant: 'paper', x: 9, y: 26.5, w: 82, h: 31, body: '', layer: 'select' });
+    const so = R.open(S, W('Splinter'), { from: { x: 50, y: 60 } });
+    const sb = S.querySelector('.win__body');
+    const C = .44, cast = ['leo', 'raph', 'don', 'mikey'];
+    const when = { don: W('Donatello'), leo: W('Leonardo'), mikey: W('Michelangelo'), raph: W('Every team') };
+    let cur = null;
+    const cols = cast.map((who, i) => {
+      const col = R.box('col', { parent: sb, x: .8 + i * 20, y: .8, w: 19, h: 23.2 });
+      const grey = R.box('sp', { parent: col, y: .6, html: R.pix(TM.turtle(who, { mask: 'w' }), C) });
+            const real = R.box('sp h', { parent: col, y: .6, html: R.pix(TM.turtle(who), C) });
+      const cheer = who === 'mikey' ? R.box('sp h', { parent: col, y: .6, html: R.pix(TM.turtle(who, { grin: true }), C) }) : null;
+      const nm = R.box('nm', { parent: col, y: 14.9, html: '???' });
+      const same = R.box('role chip h', { parent: col, y: 18.6, html: 'ALL-ROUNDER' });
+      const role = R.box('role chip-inv h', { parent: col, y: 18.6, html: TM.WHO[who].role.toUpperCase() });
+      R.show(same, W('same things'));
+      const t = when[who];
+      R.hide(grey, t); R.show(real, t); R.text(nm, t, TM.WHO[who].name); R.hide(same, t); R.show(role, t);
+      R.sfx(who === 'raph' ? 'select' : 'confirm', t, { vol: -4, layer: 'select' });
+      if (cheer) { R.hide(real, W('wild card')); R.show(cheer, W('wild card')); }
+      return { col, t };
+    });
+    R.sfx('error', W('same things'), { vol: -9, layer: 'select' });
+    // the cursor: the named column lights up
+    R.every(so, END, t => {
+      const on = cols.filter(c => c.t <= t).sort((a, b) => b.t - a.t)[0];
+      cols.forEach(c => c.col.classList.toggle('on', c === on));
+    });
+
+    // ---- Splinter ----
+    const sp = R.box('h', { x: 7, y: 67, html: R.pix(TM.splinter(), .75), layer: 'splinter' });
+    R.show(sp, W('Splinter')); R.sfx('poof', W('Splinter'), { vol: -5, layer: 'splinter' });
+    const say = R.box('chip h', { id: 'say', x: 9, y: 60, html: 'One art each.', layer: 'splinter' });
+    R.show(say, W('He had')); R.sfx('talk', W('He had'), { vol: -7, layer: 'splinter' });
+    R.hide(say, W('Michelangelo'));
+
+    // ---- the wild card ----
+    const K = R.win({ title: 'Wild.card', right: '★', variant: 'paper', x: 62, y: 108, w: 24, h: 33, body: '', layer: 'wild' });
+    K.classList.add('card');
+    const ko = W('Every team');
+    const kb = K.querySelector('.win__body');
+    kb.innerHTML = `<div class="wild">WILD</div>${R.pix(TM.head('mikey', { grin: true }), .9)}<div class="wild">CARD</div>`;
+    // flips in: narrow, wider, full (on twos)
+    R.tl.set(K, { autoAlpha: 1, scaleX: .15 }, R.T(ko));
+    R.tl.set(K, { scaleX: .55 }, R.T(ko) + R.F);
+    R.tl.set(K, { scaleX: 1 }, R.T(ko) + 2 * R.F);
+    R.sfx('secret', ko, { vol: -5, layer: 'wild' });
+    R.done(END);
+  </script>
+</body>
+</html>

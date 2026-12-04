@@ -5,6 +5,7 @@ import { $, S, beats, esc, f2, state, status } from './state.js';
 import { flush, whenSaved } from './api.js';
 import { pick, renderAll } from './panel.js';
 import { seek } from './stage.js';
+import { chimeFor } from '/studio/chime.js';
 
 const NAME = state.name, enc = encodeURIComponent;
 const jobs = new Map();                                // this project's jobs, by id
@@ -101,9 +102,10 @@ export function initStudio() {
   const got = j => {
     if (j.project !== NAME) return;
     const was = jobs.get(j.id); jobs.set(j.id, j);
+    chimeFor(j, was);
     if (j.state === 'done' && was?.state !== 'done') {
       if (j.kind === 'lint' || j.kind === 'render') loadLint();
-      if (j.kind === 'render') status(`Rendered ${j.result?.file?.split('/').pop() || ''}`);
+      if (j.kind === 'render') status(`Rendered ${j.result?.file?.split('/').pop() || ''}${j.draft ? '' : ' · shown in Finder'}`);
     }
     paintLintPill(); renderRender();
     if (openPanel === 'lint') renderLint();

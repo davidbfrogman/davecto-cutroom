@@ -1,0 +1,116 @@
+<!doctype html>
+<!-- 05-orders: the marketing agent crushes it and the warehouse can't keep up, drawn plainly. Shop.Ops above the
+     head: "AI marketing agent" → AI Mktg ✣ and the sales chart; "crushing it" → orders start flying into the
+     warehouse's in-tray, faster and faster; "through the roof" → the last sales bar smashes through the roof line,
+     ▲ 840%; "warehouse can't keep up" → its one worker carries one box at a time while the order pile grows;
+     "sell out" → the shelves are bare, SOLD OUT; "customers … angry" → three one-star reviews pop up, each with a frowning face. -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>05-orders</title>
+  <link rel="stylesheet" href="retro.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <style>
+    .bar { position: absolute; background: var(--ink); }
+    .roof { position: absolute; border-top: var(--hair) dashed var(--ink-55); }
+    .lbl { position: absolute; font: calc(var(--u) * 3.2)/1 var(--f-pixel); white-space: nowrap; color: var(--ink-55); }
+    .slip { position: absolute; width: calc(var(--u) * 5.4); height: calc(var(--u) * 1.6); background: var(--paper); border: var(--hair) solid var(--ink); display: none; }
+    #wh { position: absolute; border: var(--hair) solid var(--ink); background: var(--win); }
+    .shelf { position: absolute; border-bottom: var(--hair) solid var(--ink); display: flex; gap: calc(var(--u) * .5); align-items: flex-end; }
+    .shelf i { display: block; width: calc(var(--u) * 2.4); height: calc(var(--u) * 2.4); background: var(--win-2); border: var(--hair) solid var(--ink); }
+    #sold { position: absolute; font-size: calc(var(--u) * 4.6); transform: rotate(-8deg); }
+    .rev { position: absolute; font-size: calc(var(--u) * 3.4); }
+    #carry { position: absolute; width: calc(var(--u) * 2.4); height: calc(var(--u) * 2.4); background: var(--win-2); border: var(--hair) solid var(--ink); }
+    #wait { position: absolute; font: calc(var(--u) * 3.4)/1 var(--f-pixel); white-space: nowrap; }
+  </style>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = R.w("Imagine this", 0);
+    const END = 28.97, W = p => R.w(p, R.START - 0.1);
+    const S = rows => { if (rows.some(r => r.length !== rows[0].length)) throw new Error('sprite rows differ'); return rows; };
+    const A = R.win({ title: 'Shop.Ops', right: 'Orders 0', variant: 'paper', x: 9, y: 21, w: 82, h: 46, body: '' });
+    const open = R.open(A, R.START, { from: { x: 50, y: 80 } });
+    const body = A.querySelector('.win__body'), bar = A.querySelector('.win__bar .r');
+    const BASE = 34;
+
+    // ---- the marketing side: a sales chart ----
+    const mk = W('marketing agent');
+    const ag = R.box('chip-inv h', { parent: body, x: 0, y: 0, html: 'AI Mktg ✣' });
+    R.show(ag, mk); R.sfx('pop', mk, { vol: -3 });
+    R.box('roof', { parent: body, x: 0, y: 15, w: 19, h: 0 });
+    R.box('lbl', { parent: body, x: 0, y: 11.8, html: 'roof' });
+    R.box('lbl', { parent: body, x: 0, y: BASE + .8, html: 'Sales' });
+    const bars = [3, 4, 4, 5, 6].map((h, i) => R.box('bar', { parent: body, x: 7 + i * 2.6, y: BASE - h, w: 1.9, h }));
+    const last = bars[4];
+    const cr = W('crushing it'), rf = W('roof,');
+    R.every(open, END, t => {
+      const h = t >= rf ? BASE - 10.6 : R.lerp(6, 18, (t - cr) / (rf - cr));   // through the roof, stopping under the chips
+      last.style.top = R.u((BASE - h).toFixed(2)); last.style.height = R.u(h.toFixed(2));
+      last.style.background = t >= rf ? '#F386A1' : '';
+    });
+    const up = R.box('chip--pink chip h', { parent: body, x: 0, y: 4.4, html: '▲ 840%' });
+    R.show(up, rf); R.sfx('brick', rf, { vol: -3 }); R.sfx('coin', rf + 0.1, { vol: -4 });
+
+    // ---- the warehouse: shelves, an out door, one worker ----
+    R.box('', { parent: body, id: 'wh', x: 50, y: 12, w: 27, h: BASE - 12 });
+    R.box('lbl', { parent: body, x: 51, y: 13, html: 'Warehouse' });
+    const stock = [0, 1].map(r => R.box('shelf', { parent: body, x: 65, y: 18 + r * 6.4, w: 11, h: 3, html: '<i></i><i></i><i></i>' }));
+    const items = stock.flatMap(s => [...s.children]).reverse();
+    // the worker, stretched tall (10×36): sandy hair, white tunic, grey trousers
+    const WK = S(['...kkkk...', '..kwwwwk..', '..kwwwwk..', '..kpkkpk..', '..kppppk..', '...kppk...', '...kkkk...', '..kppppk..', '.kppppppk.',
+      ...Array(6).fill('kpkppppkpk'), 'kpkkkkkkpk', 'kpkwwwwkpk', 'kpkwwwwkpk', 'kpkwwwwkpk', '.k.kwwk.k.', ...Array(14).fill('.kwk..kwk.'), '.kkk..kkk.', '.kkk..kkk.']);
+    const WC = .52, WH = WK.length * WC;
+    const worker = R.box('', { parent: body, x: 60, y: BASE - WH, w: 10 * WC, h: WH, html: R.pix(WK, WC) });
+    const carry = R.box('', { parent: body, id: 'carry', x: 60, y: BASE - WH + 9 });
+
+    // ---- orders: slips fly into the in-tray faster and faster; the worker clears one every 1.4 s ----
+    const arr = [];
+    for (let t = cr, g = 0.55; t < END - 0.2; t += g, g = Math.max(0.12, g * 0.9)) arr.push(t);
+    const SERVE = 1.4;
+    const slips = Array.from({ length: 32 }, (_, k) => R.box('slip', { parent: body, x: 24 + Math.floor(k / 9) * 6.2, y: BASE - 2 - (k % 9) * 1.9 }));
+    const fly = R.box('slip', { parent: body, x: 20, y: 18 });
+    const wait = R.box('', { parent: body, id: 'wait', x: 23.6, y: BASE + .8, html: 'Waiting 0' });
+    const done = t => Math.max(0, Math.min(arr.filter(a => a <= t).length, Math.floor((t - cr) / SERVE)));
+    R.every(open, END, t => {
+      const n = arr.filter(a => a <= t).length, p = n - done(t);
+      slips.forEach((s, k) => { s.style.display = k < p ? 'block' : 'none'; });
+      const lastA = arr.filter(a => a <= t).at(-1);
+      const k = lastA != null ? (t - lastA) / 0.2 : 2;
+      fly.style.display = k < 1 ? 'block' : 'none';
+      fly.style.left = R.u(R.lerp(18, 30, k).toFixed(2));
+      wait.textContent = `Waiting ${Math.max(0, p)}`;
+      wait.style.color = p > 8 ? '#F386A1' : ''; wait.style.background = p > 8 ? '#1E1E1E' : '';
+      bar.textContent = `Orders ${n}`;
+      // the worker walks shelf → door and back, carrying one box out
+      const c = ((t - open) % SERVE) / SERVE, x = c < .5 ? R.lerp(70 - 5, 52, c * 2) : R.lerp(52, 70 - 5, (c - .5) * 2);
+      worker.style.left = R.u(x.toFixed(2)); carry.style.left = R.u((x + 4.4).toFixed(2));
+      carry.style.display = c < .5 && t < W('sell out') ? 'block' : 'none';
+    });
+    arr.forEach((a, i) => { if (i % 2 === 0) R.sfx('tick', a, { vol: -9 }); });
+    R.sfx('bump', W("can't keep"), { vol: -3 });
+
+    // ---- sold out ----
+    const SO = W('sell out');
+    items.forEach((it, i) => R.tl.set(it, { opacity: 0 }, R.T(Math.min(cr + (i + 1) * SERVE, SO))));
+    const sold = R.box('chip-inv h', { parent: body, id: 'sold', x: 61, y: 19, html: 'SOLD OUT' });
+    R.show(sold, SO); R.sfx('stomp', SO, { vol: -2 });
+
+    // ---- angry customers ----
+    const revs = ['★☆☆☆☆ Still waiting', '★☆☆☆☆ Sold out?!', '★☆☆☆☆ Where is it'];
+    const FROWN = S(['.kkkkk.', 'k.....k', 'k.k.k.k', 'k.....k', 'k.kkk.k', 'kk...kk', '.kkkkk.']);
+    const face = `<span style="display:inline-block;vertical-align:middle;margin-right:calc(var(--u) * .8)">${R.pix(FROWN, .44)}</span>`;
+    ['customers', 'getting', 'angry.'].forEach((w, i) => {
+      const t = W(w);
+      const r = R.box('chip rev h', { parent: body, x: 22 + i * 1.2, y: 0.4 + i * 4.6, html: face + revs[i] });
+      R.show(r, t); R.sfx(i === 2 ? 'error' : 'hurt', t, { vol: -4 });
+    });
+    R.done(END);
+  </script>
+</body>
+</html>

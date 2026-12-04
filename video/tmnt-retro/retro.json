@@ -1,0 +1,250 @@
+{
+  "video": "../tmnt.mov",
+  "size": "1440x2560",
+  "sfxGain": 0,
+  "zoom": "auto",
+  "beats": {
+    "01-hook": {
+      "on": true,
+      "move": {
+        "sewer": [
+          -1,
+          -2
+        ]
+      },
+      "scale": {
+        "sewer": 0.9
+      },
+      "zoom": {
+        "kind": "pop",
+        "to": 1.25
+      }
+    },
+    "02-bodacious": {
+      "on": true,
+      "move": {
+        "title": [
+          0,
+          -6
+        ]
+      },
+      "zoom": {
+        "punch": [
+          {
+            "t": 7.66,
+            "dur": 1.2,
+            "by": 1.15
+          }
+        ],
+        "kind": "auto"
+      }
+    },
+    "03-select": {
+      "on": true,
+      "zoom": {
+        "punch": [
+          {
+            "t": 20.14,
+            "dur": 1.2,
+            "by": 1.15
+          }
+        ],
+        "kind": "auto"
+      },
+      "move": {
+        "splinter": [
+          5,
+          0.5
+        ]
+      }
+    },
+    "04-one-job": {
+      "on": true,
+      "zoom": {
+        "kind": "auto",
+        "to": 1.25,
+        "punch": [
+          {
+            "t": 26.72,
+            "dur": 1.2,
+            "by": 1.15
+          }
+        ]
+      }
+    },
+    "05-hover": {
+      "on": true,
+      "zoom": {
+        "punch": [
+          {
+            "t": 30.38,
+            "dur": 1.2,
+            "by": 1.15
+          }
+        ],
+        "kind": "auto"
+      }
+    },
+    "06-mission": {
+      "on": true,
+      "move": {
+        "brief": [
+          0,
+          -3.5
+        ]
+      },
+      "zoom": {
+        "kind": "auto",
+        "to": 1.25,
+        "punch": [
+          {
+            "t": 36.08,
+            "dur": 1.2,
+            "by": 1.15
+          }
+        ]
+      }
+    },
+    "07-harder": {
+      "on": true,
+      "move": {
+        "title": [
+          16,
+          -3.5
+        ],
+        "fight": [
+          0,
+          -3.5
+        ]
+      },
+      "scale": {
+        "fight": 0.9
+      },
+      "zoom": {
+        "kind": "auto",
+        "to": 1.25,
+        "punch": [
+          {
+            "t": 44.3,
+            "dur": 1.2,
+            "by": 1.15
+          }
+        ]
+      }
+    },
+    "08-plan": {
+      "on": true,
+      "zoom": {
+        "punch": [
+          {
+            "t": 55.1,
+            "dur": 1.2,
+            "by": 1.15
+          }
+        ],
+        "kind": "auto"
+      },
+      "move": {
+        "crew": [
+          0,
+          34.5
+        ],
+        "tokens": [
+          0,
+          -109.5
+        ],
+        "plan": [
+          0,
+          -4
+        ]
+      },
+      "scale": {
+        "tokens": 0.5,
+        "crew": 0.8
+      }
+    },
+    "09-lab": {
+      "on": true,
+      "zoom": {
+        "punch": [
+          {
+            "t": 59.54,
+            "dur": 1.2,
+            "by": 1.15
+          }
+        ],
+        "kind": "auto"
+      },
+      "ltime": {
+        "lab": {
+          "retime": [
+            57.25,
+            61.2066667
+          ]
+        }
+      }
+    },
+    "10-equip": {
+      "on": true,
+      "zoom": {
+        "punch": [
+          {
+            "t": 67.4,
+            "dur": 1.2,
+            "by": 1.15
+          }
+        ],
+        "kind": "auto"
+      },
+      "scale": {
+        "power": 0.75,
+        "sheet": 0.75,
+        "store": 0.7
+      },
+      "move": {
+        "sheet": [
+          0,
+          -7
+        ],
+        "power": [
+          0,
+          -13
+        ],
+        "store": [
+          0,
+          19
+        ]
+      }
+    },
+    "11-ninja": {
+      "on": true,
+      "move": {
+        "comment": [
+          0,
+          1.5
+        ],
+        "delivery": [
+          0,
+          -8
+        ],
+        "crew": [
+          3.28,
+          9.5
+        ]
+      },
+      "zoom": {
+        "punch": [
+          {
+            "t": 73.78,
+            "dur": 1.2,
+            "by": 1.15
+          }
+        ],
+        "kind": "auto"
+      },
+      "scale": {
+        "delivery": 0.9
+      }
+    }
+  }
+}

@@ -1,0 +1,76 @@
+<!doctype html>
+<!-- 08-plan: the big model plans, the small models execute. Layers:
+     plan    above the head: "biggest model" → Splinter, tagged BIG MODEL; "planning" → his four-step plan
+     crew    below: "handing the smaller models" → the four turtles take a step each; "all of the execution" →
+             their bars fill and tick done
+     tokens  "save tokens" → the token budget as eight NES pizza slices; the turtles only eat two; SAVED 75% -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>08-plan</title>
+  <link rel="stylesheet" href="retro.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="tmnt.js"></script>
+  <style>
+    .step { position: absolute; font-size: calc(var(--u) * 3.6) !important; white-space: nowrap; }
+    .lbl { position: absolute; font: calc(var(--u) * 3.2)/1 var(--f-pixel); white-space: nowrap; color: var(--ink-55); }
+    .job { position: absolute; font-size: calc(var(--u) * 3.2) !important; white-space: nowrap; }
+    .bar { position: absolute; }
+    .bar .seg i { height: calc(var(--u) * 1.8); }
+    .tick { position: absolute; font: calc(var(--u) * 4)/1 var(--f-pixel); color: var(--ink); }
+    #big { position: absolute; font-size: calc(var(--u) * 3.6); }
+  </style>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = R.w("Instead of always", 0);
+    const END = 57.17, W = p => R.w(p, R.START - 0.1);
+
+    // ---- the big model plans ----
+    const P = R.win({ title: 'Plan.txt', right: 'big model', variant: 'paper', x: 9, y: 21, w: 82, h: 20.5, body: '', layer: 'plan' });
+    const po = R.open(P, W('reaching'), { from: { x: 46, y: 60 } });
+    const pb = P.querySelector('.win__body');
+    const SC = .27, sp = TM.splinter();
+    R.box('', { parent: pb, x: 1, y: .4, html: R.pix(sp, SC) });
+    const big = R.box('chip-inv h', { parent: pb, id: 'big', x: 11, y: 1.2, html: 'BIG MODEL · $$$$' });
+    R.show(big, W('biggest')); R.sfx('fmbass', W('biggest'), { vol: -5, layer: 'plan' });
+    const steps = ['1 scout', '2 build', '3 test', '4 ship'].map((s, i) => R.box('step chip h', { parent: pb, x: 11 + i * 16, y: 7.6, html: s }));
+    R.stagger(steps, W('planning'), W('planning') + 0.45, { sfx: 'tick', vol: -5 });
+    R.sfx('bell', W('planning'), { vol: -12, layer: 'plan' });
+
+    // ---- the small models execute ----
+    const Cw = R.win({ title: 'Crew.exe', right: 'small models', variant: 'paper', x: 9, y: 78, w: 82, h: 35, body: '', layer: 'crew' });
+    const co = R.open(Cw, W('handing'), { from: { x: 46, y: 60 } });
+    const cb = Cw.querySelector('.win__body');
+    const crew = [['leo', 'scout'], ['don', 'build'], ['raph', 'test'], ['mikey', 'ship']];
+    const EX = W('all of the execution'), TC = .42;
+    crew.forEach(([who, job], i) => {
+      const x = 1 + i * 20, tr = TM.turtle(who);
+      R.box('', { parent: cb, x: x + 1, y: 1, html: R.pix(tr, TC) });
+      const j = R.box('job chip-inv h', { parent: cb, x: x + 1, y: 16, html: job });
+      R.show(j, W('smaller') + i * 0.1); R.sfx('pop', W('smaller') + i * 0.1, { vol: -9, layer: 'crew' });
+      const bar = R.box('bar', { parent: cb, x: x + 1, y: 22, w: 17, html: R.seg(6) });
+      const cells = [...bar.querySelectorAll('i')], s0 = EX + i * 0.08;
+      R.every(s0, END, t => cells.forEach((c, k) => c.classList.toggle('on', k < Math.floor((t - s0) / 0.09))));
+      const ok = R.box('tick h', { parent: cb, x: x + 11, y: 15.8, html: '✓' });
+      R.show(ok, s0 + 0.55); R.sfx('coin', s0 + 0.55, { vol: -11, layer: 'crew' });
+    });
+
+    // ---- tokens are pizza ----
+    const T = R.win({ title: 'Tokens', right: 'budget: 8 slices', variant: 'paper', x: 9, y: 116, w: 82, h: 23, body: '', layer: 'tokens' });
+    const to = R.open(T, W('save tokens'), { from: { x: 46, y: 60 } });
+    const tb = T.querySelector('.win__body'), sl = TM.slice({ w: 26, h: 20 }), PC = .34;
+    const slices = Array.from({ length: 8 }, (_, i) => R.box('', { parent: tb, x: .8 + i * 9.9, y: 1, html: R.pix(sl, PC) }));
+    // the crew eats two slices as it works
+    [EX + 0.15, EX + 0.45].forEach((t, i) => { R.hide(slices[7 - i], t); R.sfx('gem', t, { vol: -9, layer: 'tokens' }); });
+    const saved = R.box('chip-inv h', { parent: tb, x: 1, y: 9.4, html: 'SAVED 6 of 8 · 75% fewer tokens' });
+    R.show(saved, EX + 0.7); R.sfx('oneup', EX + 0.7, { vol: -7, layer: 'tokens' });
+    R.done(END);
+  </script>
+</body>
+</html>

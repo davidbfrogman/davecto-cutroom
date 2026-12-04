@@ -1,7 +1,7 @@
 /* Playwright tests of Retro Studio against the fixture project (a /tmp copy, its own Trash).
    Run: npm run retro:test */
 import assert from 'node:assert/strict';
-import { cpSync, existsSync, mkdirSync, readdirSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { after, before, describe, test } from 'node:test';
 import { fixture, playwright, readCfg, studio } from './helpers.mjs';
@@ -96,6 +96,37 @@ describe('add video', () => {
       await page.waitForFunction(() => !document.querySelector('#addBtn').disabled);
       assert.deepEqual(await (await fetch(`${s.url}/api/jobs`)).json(), []);
       assert.ok(await page.locator('#addErr').isHidden());
+    } finally { await page.close(); await s.stop(); }
+  });
+});
+
+describe('final render', () => {
+  test('when a final render finishes, the file is shown in Finder and the page chimes once', { timeout: 180000 }, async () => {
+    const root = fixture('rf').root, s = await studio(root), log = join(root, '.revealed.log');
+    const page = await browser.newPage(), errors = [];
+    page.on('pageerror', e => errors.push(e.message));
+    try {
+      await page.goto(`${s.url}/p/rf-retro/`);
+      await page.click('#pRender');
+      await page.click('#renderMenu [data-a="render"]:not([data-draft])');      // Final
+      await page.waitForFunction(() => window.__retroChimes?.length, null, { timeout: 150000 });
+      assert.deepEqual(await page.evaluate(() => window.__retroChimes), ['done']);
+      assert.deepEqual(readFileSync(log, 'utf8').trim().split('\n'), [join(root, 'rf-retro', 'out', 'clip-retro.mp4')]);
+      await page.waitForFunction(() => /shown in Finder/.test(document.body.innerText));
+      assert.deepEqual(errors, []);
+    } finally { await page.close(); await s.stop(); }
+  });
+
+  test('a draft render neither chimes nor opens Finder', { timeout: 180000 }, async () => {
+    const root = fixture('rd').root, s = await studio(root);
+    const page = await browser.newPage();
+    try {
+      await page.goto(`${s.url}/p/rd-retro/`);
+      await page.click('#pRender');
+      await page.click('#renderMenu [data-a="render"][data-draft]');
+      await page.locator('#renderMenu [data-a="play"]').waitFor({ timeout: 150000 });   // ▶ Play draft: it's done
+      assert.equal(await page.evaluate(() => window.__retroChimes), undefined);
+      assert.ok(!existsSync(join(root, '.revealed.log')));
     } finally { await page.close(); await s.stop(); }
   });
 });

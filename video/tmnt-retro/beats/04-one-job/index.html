@@ -1,0 +1,89 @@
+<!doctype html>
+<!-- 04-one-job: one agent, one task. Layers:
+     tasks   Agents.app: "a specific task" → 1 agent = 1 task; review (Leo), build (Donnie), test (Raph) each
+             land on their word, fill their bar and tick done
+     juggle  "Don't make your AI agent try to do everything" → Mikey juggling every job at once, faster and
+             faster; on "everything" it all crashes to the floor, OVERLOAD -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>04-one-job</title>
+  <link rel="stylesheet" href="retro.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="tmnt.js"></script>
+  <style>
+    .row { position: absolute; height: calc(var(--u) * 7); border-bottom: var(--hair) dashed var(--ink-55); }
+    .job { position: absolute; font: calc(var(--u) * 3.8)/1 var(--f-pixel); white-space: nowrap; }
+    .bar { position: absolute; }
+    .bar .seg i { height: calc(var(--u) * 2.2); }
+    .ok { position: absolute; font: calc(var(--u) * 3.4)/1 var(--f-pixel); white-space: nowrap; }
+    .ball { position: absolute; font-size: calc(var(--u) * 2.8) !important; white-space: nowrap; }
+    .floor { position: absolute; border-top: var(--hair) solid var(--ink); }
+    #over { position: absolute; font-size: calc(var(--u) * 3.6); }
+  </style>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = R.w("Give your AI agent", 0);
+    const END = 29.70, W = p => R.w(p, R.START - 0.1);
+
+    // ---- one agent, one task ----
+    const A = R.win({ title: 'Agents.app', right: '3 running', variant: 'paper', x: 9, y: 21, w: 82, h: 37, body: '', layer: 'tasks' });
+    const ao = R.open(A, W('AI agent'), { from: { x: 55, y: 80 } });
+    const ab = A.querySelector('.win__body');
+    const rule = R.box('chip-inv h', { parent: ab, x: 1.2, y: 1.2, html: '1 agent = 1 task' });
+    R.show(rule, W('specific')); R.sfx('pop', W('specific'), { vol: -3, layer: 'tasks' });
+    [['leo', 'review'], ['don', 'build'], ['raph', 'test']].forEach(([who, job], i) => {
+      const t = W(job), y = 7 + i * 7.6;
+      const row = R.box('row h', { parent: ab, x: 1.2, y, w: 78 });
+      R.box('', { parent: row, x: 0, y: .8, html: R.pix(TM.head(who), .45) });
+      R.box('job', { parent: row, x: 9, y: 1.6, html: `agent.${job}` });
+      const bar = R.box('bar', { parent: row, x: 33, y: 2, w: 28, html: R.seg(8) });
+      const ok = R.box('ok h', { parent: row, x: 64, y: 1.8, html: '✓ done' });
+      R.show(row, t); R.sfx('pop', t, { vol: -5, layer: 'tasks' });
+      const cells = [...bar.querySelectorAll('i')];
+      R.every(t, END, now => cells.forEach((c, k) => c.classList.toggle('on', k < Math.floor((now - t) / 0.11))));
+      R.show(ok, t + 0.9); R.sfx('success', t + 0.9, { vol: -10, layer: 'tasks' });
+    });
+
+    // ---- Mikey tries to do everything ----
+    const J = R.win({ title: 'Do.All', right: '100%', variant: 'paper', x: 9, y: 58, w: 28, h: 50, body: '', layer: 'juggle' });
+    const jo = R.open(J, W("Don't"), { from: { x: 55, y: 80 } });
+    const jb = J.querySelector('.win__body');
+    const FLOOR = 41.6;
+    R.box('floor', { parent: jb, x: 0, y: FLOOR, w: 26.6 });
+    const MC = .5, mk = TM.turtle('mikey', { pose: 'cheer', weapon: false }), mh = mk.length * MC;
+    R.box('', { parent: jb, x: 13.3 - 11 * MC, y: FLOOR - mh, html: R.pix(mk, MC) });
+    const jobs = ['review', 'build', 'test', 'deploy', 'design', 'docs', 'support'];
+    const balls = jobs.map(j => R.box('ball chip', { parent: jb, x: 0, y: 0, html: j }));
+    const DROP = W('everything'), CX = 13.3, CY = 12, RX = 8.5, RY = 8;
+    // a fixed landing spot for each, so the crash is deterministic
+    const land = jobs.map((_, i) => [1 + (i % 3) * 8.2, FLOOR - 4 - Math.floor(i / 3) * 3.6]);
+    R.every(jo, END, t => {
+      const dt = t - jo, ph = dt * 3 + dt * dt * 0.9;           // faster and faster
+      balls.forEach((b, i) => {
+        const w = b.offsetWidth / (R.$('#root').getBoundingClientRect().width / 100 || 1);
+        let x, y;
+        if (t < DROP) { const a = ph + i * Math.PI * 2 / jobs.length; x = CX + Math.cos(a) * RX - w / 2; y = CY + Math.sin(a) * RY - 1.5; }
+        else {
+          const a = ph + i * Math.PI * 2 / jobs.length, k = R.clamp((t - DROP) / 0.35);
+          const x0 = CX + Math.cos(a) * RX - w / 2, y0 = CY + Math.sin(a) * RY - 1.5;
+          x = R.lerp(x0, land[i][0], k); y = R.lerp(y0, land[i][1], k * k);
+        }
+        b.style.left = R.u(x.toFixed(2)); b.style.top = R.u(y.toFixed(2));
+      });
+    });
+    R.sfx('rev', W('try'), { vol: -8, layer: 'juggle' });
+    R.sfx('crash', DROP + 0.3, { vol: -3, layer: 'juggle' });
+    const over = R.box('chip-inv h', { parent: jb, id: 'over', x: 2.4, y: 1.2, html: '✗ OVERLOAD' });
+    R.show(over, DROP + 0.3); R.flash(over, DROP + 0.37, 1);
+    R.sfx('shrink', DROP + 0.35, { vol: -8, layer: 'juggle' });
+    R.done(END);
+  </script>
+</body>
+</html>

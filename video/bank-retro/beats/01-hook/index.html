@@ -1,0 +1,73 @@
+<!doctype html>
+<!-- 01-hook: "can an AI hack into your bank account?" In Dune, AI is the forbidden thinking machine, and the bank
+     is the Guild's. Layers:
+     machine  "AI" → Thinking.machine opens: a grey head with a pink scanner sweeping its visor
+     vault    "hack" → Guild.Bank opens: the round vault door, its code cycling as the machine works on it,
+              digits locking in pink one by one; "bank account?" → the balance shows, the status asks "secure?" -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>01-hook</title>
+  <link rel="stylesheet" href="retro.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="dune.js"></script>
+  <style>
+    .row { position: absolute; font: calc(var(--u) * 3.6)/1 var(--f-pixel); white-space: nowrap; color: var(--ink-55); }
+    #code { position: absolute; font: calc(var(--u) * 5.4)/1 var(--f-pixel); white-space: nowrap; letter-spacing: .08em; }
+    #code b { font-weight: 400; color: var(--accent); background: var(--ink); }
+    #bal { position: absolute; font-size: calc(var(--u) * 5.6); white-space: nowrap; }
+  </style>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = R.w("So can an AI", 0);
+    const END = 2.37, W = p => R.w(p, R.START - 0.1);
+
+    // ---- the thinking machine, top right ----
+    const M = R.win({ title: 'Thinking.machine', right: '', variant: 'paper', x: 62, y: 21, w: 29, h: 'auto', layer: 'machine',
+      body: '<div style="position:relative;height:calc(var(--u) * 23.4)"></div>' });
+    const mo = R.open(M, W('AI') + 0.08, { from: { x: 52, y: 40 } });
+    const mb = M.querySelector('.win__body > div');
+    const MC = 1.45;
+    const head = R.box('', { parent: mb, x: 3.3, y: 0, html: R.pixAnim(DU.machine(), MC) });
+    R.flip(head.firstChild, mo, END, { fps: 7.5 });
+    R.box('chip-inv', { parent: mb, x: 2, y: 18.6, html: 'AI · banned' });
+    R.sfx('boot', mo - 0.05, { vol: -6, layer: 'machine' });
+
+    // ---- the Guild's vault, left ----
+    const V = R.win({ title: 'Guild.Bank', right: 'vault 07', variant: 'paper', x: 9, y: 21, w: 51, h: 'auto', layer: 'vault',
+      body: '<div style="position:relative;height:calc(var(--u) * 21)"></div>' });
+    const HACK = W('hack');
+    const vo = R.open(V, HACK, { from: { x: 66, y: 32 } });
+    const vb = V.querySelector('.win__body > div'), vbar = V.querySelector('.win__bar .r');
+    R.box('', { parent: vb, x: 0, y: 0.6, html: R.pix(DU.VAULT, 1.1) });
+    R.box('row', { parent: vb, x: 22, y: 0.4, html: 'code' });
+    const code = R.box('', { parent: vb, id: 'code', x: 22, y: 4 });
+    R.box('row', { parent: vb, x: 22, y: 11, html: 'balance' });
+    const bal = R.box('disp h', { parent: vb, id: 'bal', x: 22, y: 15, html: '$48,210.37' });
+
+    // the code cycles while the machine works; digits lock in pink one after another
+    const N = 6, lockAt = [0.35, 0.6, 0.85, 1.1].map(d => vo + d);
+    const digit = (k, i) => (Math.imul(k * 7919 + i * 104729 + 17, 2654435761) >>> 0) % 10;
+    const LOCKED = [7, 3, 9, 1];
+    R.every(vo, END, t => {
+      const k = Math.round(t * 15);
+      code.innerHTML = Array.from({ length: N }, (_, i) => (i < LOCKED.length && t >= lockAt[i] ? `<b>${LOCKED[i]}</b>` : digit(k, i))).join('');
+    });
+    for (let t = vo; t < END - 0.1; t += 2 / 15) R.sfx('blip', t, { vol: -12, freq: 900 + 300 * ((t * 15) % 3), layer: 'vault' });
+    lockAt.forEach(t => R.sfx('tick', t, { vol: -3, layer: 'vault' }));
+
+    const BANK = W('bank');
+    R.show(bal, BANK); R.sfx('coin', BANK, { vol: -6, layer: 'vault' });
+    R.text(vbar, W('account'), 'secure?');
+    R.blink(vbar, W('account'), END, 0.27);
+    R.sfx('alert', W('account') + 0.1, { vol: -6, layer: 'vault' });
+    R.done(END);
+  </script>
+</body>
+</html>

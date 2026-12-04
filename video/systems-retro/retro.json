@@ -1,0 +1,205 @@
+{
+  "video": "../systems.mov",
+  "size": "1440x2560",
+  "sfxGain": 0,
+  "zoom": "auto",
+  "beats": {
+    "03-podrace": {
+      "on": true,
+      "scale": {
+        "main": 0.85
+      },
+      "move": {
+        "main": [
+          0,
+          -2
+        ]
+      },
+      "zoom": {
+        "kind": "auto",
+        "to": 1.25,
+        "punch": [
+          {
+            "t": 15,
+            "dur": 1.2,
+            "by": 1.15
+          }
+        ]
+      }
+    },
+    "04-pilot": {
+      "on": true,
+      "scale": {
+        "main": 0.9
+      },
+      "move": {
+        "main": [
+          0,
+          -8.5
+        ],
+        "press": [
+          1,
+          -3
+        ]
+      },
+      "hide": [
+        "main"
+      ],
+      "zoom": {
+        "kind": "auto",
+        "to": 1.25
+      },
+      "ltime": {
+        "press": {
+          "retime": [
+            15.826,
+            18.126
+          ],
+          "crop": [
+            15.826,
+            19.259
+          ]
+        }
+      }
+    },
+    "07-medal": {
+      "on": true,
+      "zoom": {
+        "kind": "auto",
+        "to": 1.25,
+        "punch": [
+          {
+            "t": 39.82,
+            "dur": 1.2,
+            "by": 1.15
+          }
+        ]
+      }
+    },
+    "08-holomap": {
+      "on": true,
+      "zoom": {
+        "kind": "auto",
+        "to": 1.25,
+        "punch": [
+          {
+            "t": 48.86,
+            "dur": 1.2,
+            "by": 1.15
+          }
+        ]
+      }
+    },
+    "10-endor": {
+      "on": true,
+      "zoom": {
+        "kind": "auto",
+        "to": 1.25
+      }
+    },
+    "01-bounty": {
+      "on": true,
+      "ltime": {
+        "main": {
+          "retime": [
+            1.202,
+            4.3666667
+          ]
+        },
+        "press": {
+          "retime": [
+            0.725,
+            4.168
+          ]
+        }
+      },
+      "zoom": {
+        "kind": "pop",
+        "to": 1.25
+      },
+      "hide": [
+        "main"
+      ]
+    },
+    "02-agent": {
+      "on": true,
+      "zoom": {
+        "kind": "auto",
+        "to": 1.25
+      },
+      "move": {
+        "main": [
+          0,
+          7
+        ]
+      }
+    },
+    "05-orders": {
+      "on": true,
+      "move": {
+        "main": [
+          0,
+          -7
+        ]
+      },
+      "scale": {
+        "main": 0.8
+      },
+      "zoom": {
+        "kind": "auto",
+        "to": 1.25,
+        "punch": [
+          {
+            "t": 28.56,
+            "dur": 1.2,
+            "by": 1.15
+          }
+        ]
+      }
+    },
+    "06-restaurant": {
+      "on": true,
+      "zoom": {
+        "kind": "auto",
+        "to": 1.25,
+        "punch": [
+          {
+            "t": 33.28,
+            "dur": 1.2,
+            "by": 1.15
+          }
+        ]
+      },
+      "scale": {
+        "main": 0.95
+      },
+      "move": {
+        "main": [
+          0,
+          -2
+        ]
+      }
+    },
+    "09-parcel": {
+      "on": true,
+      "zoom": {
+        "kind": "auto",
+        "to": 1.25
+      }
+    },
+    "11-this-way": {
+      "on": true,
+      "zoom": {
+        "kind": "auto",
+        "to": 1.25,
+        "punch": [
+          {
+            "t": 73.36,
+            "dur": 1.2,
+            "by": 1.15
+          }
+        ]
+      }
+    }
+  }
+}

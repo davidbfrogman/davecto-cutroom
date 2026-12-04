@@ -1,0 +1,159 @@
+{
+  "video": "../bank.mov",
+  "size": "1440x2560",
+  "sfxGain": 0,
+  "zoom": "auto",
+  "beats": {
+    "01-hook": {
+      "on": true
+    },
+    "02-worm-food": {
+      "on": true,
+      "move": {
+        "news": [
+          0,
+          -6.5
+        ],
+        "desert": [
+          0,
+          -3.5
+        ],
+        "eta": [
+          18.2,
+          -30
+        ]
+      },
+      "scale": {
+        "desert": 0.85
+      },
+      "ltime": {
+        "eta": {
+          "retime": [
+            8.054,
+            9.293333366666666
+          ]
+        },
+        "news": {
+          "retime": [
+            2.355,
+            6.162
+          ]
+        }
+      }
+    },
+    "03-nsa": {
+      "on": true,
+      "move": {
+        "wired": [
+          16.5,
+          -85
+        ],
+        "term": [
+          -14,
+          13.5
+        ]
+      },
+      "scale": {
+        "term": 0.5
+      },
+      "ltime": {
+        "wired": {
+          "retime": [
+            13.193333299999999,
+            18.557
+          ]
+        },
+        "nsa": {
+          "retime": [
+            10.959999999999999,
+            18.616
+          ]
+        },
+        "term": {
+          "crop": [
+            14.86,
+            18.54
+          ]
+        }
+      }
+    },
+    "04-maze": {
+      "on": true,
+      "move": {
+        "title": [
+          24.8,
+          -36
+        ]
+      }
+    },
+    "05-quantum": {
+      "on": true,
+      "behind": [
+        "maze",
+        "rules"
+      ]
+    },
+    "06-new-mazes": {
+      "on": true,
+      "behind": [
+        "maze"
+      ]
+    },
+    "07-shortcut": {
+      "on": true,
+      "scale": {
+        "proof": 0.8,
+        "maze": 0.8
+      },
+      "move": {
+        "proof": [
+          0,
+          -9
+        ],
+        "maze": [
+          0,
+          -10.5
+        ]
+      }
+    },
+    "08-worried": {
+      "on": true,
+      "hide": [
+        "litany"
+      ],
+      "behind": [
+        "chrome"
+      ]
+    },
+    "09-sooner": {
+      "on": true,
+      "ltime": {
+        "desert": {
+          "crop": [
+            50.76,
+            55.7
+          ]
+        },
+        "wormsign": {
+          "retime": [
+            53.404,
+            54.587
+          ]
+        }
+      },
+      "scale": {
+        "desert": 0.85
+      },
+      "move": {
+        "desert": [
+          0,
+          -12
+        ],
+        "wormsign": [
+          25.12,
+          -16.5
+        ]
+      }
+    }
+  }
+}

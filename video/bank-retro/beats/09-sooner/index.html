@@ -1,0 +1,88 @@
+<!doctype html>
+<!-- 09-sooner: "as somebody who builds software for a living, the timeline for worrying about this stuff is a lot
+     shorter than I thought." The callback to 02. Layers:
+     desert    "somebody" → Arrakis.cam again: you on the dunes, tagged dev; Q-Day still says year 1,000,002,026;
+               wormsign creeps in from the far left. "timeline" → the year starts to fall, faster and faster;
+               "a lot shorter" → the wormsign races in right up to you, year 20??
+     wormsign  "thought" → ⚠ WORMSIGN flashes -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>09-sooner</title>
+  <link rel="stylesheet" href="retro.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="dune.js"></script>
+  <style>
+    .sand { position: absolute; background: var(--win); border-top: var(--hair) solid var(--ink); }
+    .dune { position: absolute; background: var(--win-2); }
+    .lbl { position: absolute; font: calc(var(--u) * 3.6)/1 var(--f-pixel); white-space: nowrap; color: var(--ink-55); }
+    #yr { position: absolute; font-size: calc(var(--u) * 5.6); white-space: nowrap; }
+    .pit { position: absolute; overflow: hidden; }
+    #ws { position: absolute; font-size: calc(var(--u) * 5.4); padding: calc(var(--u) * .6) calc(var(--u) * 1.4); border: var(--hair) solid var(--accent); }
+  </style>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = R.w("somebody who builds", 0);
+    const END = 55.70, W = p => R.w(p, R.START - 0.1);
+
+    const A = R.win({ title: 'Arrakis.cam', right: 'Q-Day ETA', variant: 'paper', x: 9, y: 21, w: 82, h: 44, body: '', layer: 'desert' });
+    R.open(A, W('somebody'), { from: { x: 50, y: 75 } });
+    const ab = A.querySelector('.win__body'), bar = A.querySelector('.win__bar .r'), FLOOR = 31;
+    for (let i = 0; i < 40; i++) {
+      const hgt = 2.6 + 2.2 * Math.sin(i * 0.33 + 2) + 1.3 * Math.sin(i * 0.87);
+      R.box('dune', { parent: ab, x: i * 2.02, y: FLOOR - hgt, w: 2.1, h: hgt });
+    }
+    R.box('sand', { parent: ab, x: 0, y: FLOOR, w: 80.6, h: 5.6 });
+    const MOON = ['.kkkk.', 'kppppk', 'kppppk', 'kppppk', 'kppppk', '.kkkk.'];
+    R.box('', { parent: ab, x: 46, y: 1.5, html: R.pix(MOON, .8) });
+    R.box('', { parent: ab, x: 52.5, y: 4, html: R.pix(['.kk.', 'kppk', 'kppk', '.kk.'], .7) });
+    // you, the dev
+    const DC = .6, DH = DU.DAVE.length * DC, DX = 64;
+    R.box('', { parent: ab, x: DX, y: FLOOR - DH + 0.2, html: R.pix(DU.DAVE, DC) });
+    const dev = R.box('chip h', { parent: ab, x: DX - 3.4, y: FLOOR - DH - 5.4, html: 'dev · me' });
+    R.show(dev, W('builds')); R.sfx('pop', W('builds'), { vol: -4, layer: 'desert' });
+
+    // Q-Day: a billion years off, then not. The punchline lands on "worrying about" and holds to the end.
+    R.box('lbl', { parent: ab, x: 0.6, y: 0.6, html: 'Q-Day (my guess)' });
+    const yr = R.box('disp', { parent: ab, id: 'yr', x: 0.6, y: 5, html: 'year 1,000,002,026' });
+    const TL = W('timeline'), HIT = W('about');
+    R.count(yr, TL, HIT - TL, 0, 1, k => 'year ' + Math.round(2026 + 10 ** (9 * (1 - k))).toLocaleString('en-US'));
+    for (let i = 0; i < 10; i++) R.sfx('blip', TL + i * (HIT - TL) / 10, { vol: -10, freq: 1400 * 2 ** (-i / 8), layer: 'desert' });
+    R.text(yr, HIT, 'year 20??');
+    R.flash(yr, W('shorter'), 2);
+    R.sfx('shrink', W('shorter'), { vol: -8, layer: 'desert' });
+    R.text(bar, HIT, 'Q-Day ETA · sooner');
+
+    // wormsign: creeping in from the far left, racing in on "worrying"
+    const HUMP = ['....kkkk......kkkk....', '..kkwwwwkk..kkwwwwkk..', 'kkwwwwwwwwkkwwwwwwwwkk'];
+    const sign = R.box('', { parent: ab, x: -14, y: FLOOR - 1.6, html: R.pix(HUMP, .6) });
+    sign.dataset.bleed = '';
+    const RACE = W('worrying'), WC = .62, WW = 16 * WC, WX = 80.3 - WW;
+    R.path(sign, [[R.START, -13, FLOOR - 1.6], [RACE, 4, FLOOR - 1.6], [HIT, WX - 2, FLOOR - 1.6]]);
+    R.hide(sign, HIT + 0.07);
+    R.sfx('cave', RACE - 0.1, { vol: -8, layer: 'desert' });
+    // Shai-Hulud erupts right behind you and stays there, mouth open
+    const WR = DU.worm(6), WH = WR.length * WC;
+    const pit = R.box('pit', { parent: ab, x: WX, y: 0, w: WW, h: FLOOR + 0.1 });
+    const wm = R.box('', { parent: pit, x: 0, y: FLOOR + 0.2, html: R.pix(WR, WC) });
+    R.path(wm, [[HIT, 0, FLOOR + 0.2], [HIT + 0.33, 0, FLOOR - WH * 0.97]]);
+    R.sfx('dungeon', HIT - 0.05, { vol: -4, layer: 'desert' });
+    R.sfx('gatetom', HIT + 0.27, { vol: -5, layer: 'desert' });
+    const yikes = R.box('chip-inv h', { parent: ab, x: DX - 4, y: FLOOR - DH - 0.5, html: '!' });
+    R.show(yikes, HIT + 0.33); R.blink(yikes, HIT + 0.6, END, 0.4);
+
+    // ---- wormsign ----
+    const ws = R.box('chip-inv h', { id: 'ws', x: 12, y: 44, html: '⚠ WORMSIGN', layer: 'wormsign' });
+    const TH = HIT - 0.08;
+    R.show(ws, TH); R.flash(ws, TH + 0.07, 2);
+    R.sfx('alert', TH, { vol: -3, layer: 'wormsign' });
+    R.done(END);
+  </script>
+</body>
+</html>

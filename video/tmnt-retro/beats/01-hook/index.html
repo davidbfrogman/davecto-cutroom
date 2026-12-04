@@ -1,0 +1,75 @@
+<!doctype html>
+<!-- 01-hook: you pay for the AI but skip the turtles' advice. Three layers above the head:
+     bill   "paying for Claude / ChatGPT" → a little bill types out, $40.00/mo
+     sewer  "Teenage Mutant Ninja Turtles" → four heads pop out of a manhole, one per word, true bandana colours
+     wrong  "doing it wrong" → a DOING IT WRONG stamp lands across the bill -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>01-hook</title>
+  <link rel="stylesheet" href="retro.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="tmnt.js"></script>
+  <style>
+    .ln { position: absolute; font: calc(var(--u) * 3.6)/1 var(--f-pixel); white-space: pre; }
+    .sum { position: absolute; font: calc(var(--u) * 3.6)/1 var(--f-pixel); white-space: pre; border-top: var(--hair) solid var(--ink); padding-top: calc(var(--u) * .8); }
+    .sewer .win__body { background: var(--ink); overflow: hidden; }
+    .rim { position: absolute; height: calc(var(--u) * 1.6); background: var(--win-2); border: var(--hair) solid var(--paper); }
+    .bricks { position: absolute; inset: 0; background-image: linear-gradient(var(--ink-55) 1px, transparent 1px); opacity: .5; }
+    .lbl { position: absolute; font: calc(var(--u) * 2.8)/1 var(--f-pixel); color: var(--win-2); white-space: nowrap; }
+    #stamp { position: absolute; font-size: calc(var(--u) * 5.6); padding: calc(var(--u) * 1) calc(var(--u) * 1.6); transform: rotate(-7deg); border: var(--hair) solid var(--accent); }
+  </style>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = R.w("If you're paying", 0);
+    const END = 6.90, W = p => R.w(p, R.START - 0.1);
+
+    // ---- bill: what you're paying for ----
+    const bill = R.win({ title: 'Bill.txt', right: '/mo', variant: 'paper', x: 9, y: 21, w: 38, h: 22, body: '', layer: 'bill' });
+    const bo = R.open(bill, W('paying'), { from: { x: 50, y: 60 } });
+    const bb = bill.querySelector('.win__body');
+    const l1 = R.box('ln type', { parent: bb, x: 1.4, y: 1.4, html: 'Claude    $20.00' });
+    const l2 = R.box('ln type', { parent: bb, x: 1.4, y: 5.6, html: 'ChatGPT   $20.00' });
+    const sum = R.box('sum h', { parent: bb, x: 1.4, y: 10, w: 33, html: 'TOTAL     $40.00' });
+    R.type(l1, Math.max(bo, W('claughter')), 30);
+    R.type(l2, W('chat'), 30);
+    R.show(sum, W('and you')); R.sfx('coin', W('and you'), { vol: -4, layer: 'bill' });
+
+    // ---- sewer: four turtles pop out of a manhole, one per word ----
+    const sw = R.win({ title: 'Sewer.cam', right: '● REC', variant: 'paper', x: 51, y: 21, w: 40, h: 37, body: '', layer: 'sewer' });
+    sw.classList.add('sewer');
+    const so = R.open(sw, W('taking advice'), { from: { x: 50, y: 60 } });
+    const sb = sw.querySelector('.win__body');
+    R.blink(sw.querySelector('.win__bar .r'), so, END, 1);
+    R.box('lbl', { parent: sb, x: 1.2, y: 1.2, html: 'CAM 04 · storm drain' });
+    // the manhole: turtles rise out of it (anything below the rim is hidden), arms and weapons up
+    const RIM = 25, hole = R.box('', { parent: sb, x: 0, y: 0, w: 38.5, h: RIM, style: { overflow: 'hidden' } });
+    const C = .4;
+    const order = [['leo', 'Teenage'], ['mikey', 'Mutant'], ['don', 'Ninja'], ['raph', 'Turtles']];
+    order.forEach(([who, word], i) => {
+      const rows = TM.turtle(who, { pose: 'cheer', grin: true }), h = rows.length * C, x = 0.6 + i * 9.4, t = W(word);
+      const up = RIM - h + 12 * C;                         // stops with the belt at the rim
+      const el = R.box('', { parent: hole, x, y: RIM, html: R.pix(rows, C) });
+      el.dataset.bleed = '';
+      R.path(el, [[t, x, RIM], [t + 0.2, x, up]]);
+      R.sfx('jump', t, { vol: -6, layer: 'sewer' });
+    });
+    R.box('rim', { parent: sb, x: 0, y: RIM - 0.4, w: 38.5 });
+    R.box('lbl', { parent: sb, x: 1.2, y: RIM + 2.2, html: '≈≈≈ ≈≈ ≈≈≈≈ ≈≈≈' });
+    R.sfx('brass', W('Teenage'), { vol: -8, layer: 'sewer' });
+
+    // ---- wrong: the stamp ----
+    const st = R.box('chip-inv h', { id: 'stamp', x: 13, y: 33, html: '✗ DOING IT WRONG', layer: 'wrong' });
+    R.show(st, W('doing it wrong')); R.flash(st, W('doing it wrong') + 0.07, 1);
+    R.sfx('error', W('doing it wrong'), { vol: -3, layer: 'wrong' });
+    R.sfx('stomp', W('doing it wrong'), { vol: -4, layer: 'wrong' });
+    R.done(END);
+  </script>
+</body>
+</html>

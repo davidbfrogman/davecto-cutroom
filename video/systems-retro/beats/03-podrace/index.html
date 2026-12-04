@@ -1,0 +1,123 @@
+<!doctype html>
+<!-- 03-podrace: making one part faster doesn't make the whole better = a podracer with one supercharged engine.
+     Pod.Race above the head, the track streaming past: "catch" → IT'S A TRAP. types in; "one part … more efficient"
+     → the top engine goes Turbo ×3, a long pink flame, its meter fills while the other's stays low; "doesn't mean" →
+     the pod spins out, turning evenly (200°/s) and the speed drains; "whole business better" → the other racers streak past,
+     Pos 1st → 9th, DNF. -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>03-podrace</title>
+  <link rel="stylesheet" href="retro.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <style>
+    .lane { position: absolute; left: 0; right: 0; height: var(--hair);
+            background: repeating-linear-gradient(90deg, var(--ink) 0 calc(var(--u) * 3), transparent calc(var(--u) * 3) calc(var(--u) * 6)); }
+    #trap { position: absolute; }
+    .lbl { position: absolute; font: calc(var(--u) * 3.4)/1 var(--f-pixel); white-space: nowrap; }
+    .meter { position: absolute; display: flex; gap: calc(var(--u) * .4); }
+    .meter i { display: block; width: calc(var(--u) * 2); height: calc(var(--u) * 2.6); border: var(--hair) solid var(--ink); }
+    #turbo { position: absolute; }
+    #read { position: absolute; font: calc(var(--u) * 4)/1.25 var(--f-pixel); white-space: nowrap; }
+    #dnf { position: absolute; }
+  </style>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = R.w("But there's a catch", 0);
+    const END = 15.97, W = p => R.w(p, R.START - 0.1);
+    const S = rows => { if (rows.some(r => r.length !== rows[0].length)) throw new Error('sprite rows differ'); return rows; };
+    const grid = (w, h) => Array.from({ length: h }, () => Array(w).fill('.'));
+    const rect = (g, x, y, w, h, c) => { for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) g[j][i] = c; };
+    const rows = g => S(g.map(r => r.join('')));
+
+    const A = R.win({ title: 'Pod.Race', right: 'Lap 1 · Pos 1st', variant: 'paper', x: 9, y: 21, w: 82, h: 50, body: '' });
+    const open = R.open(A, R.START, { from: { x: 50, y: 80 } });
+    const body = A.querySelector('.win__body'), bar = A.querySelector('.win__bar .r');
+
+    // the track: two dashed lane lines streaming left
+    const lanes = [5, 26].map(y => R.box('lane', { parent: body, x: 0, y, h: null }));
+
+    // the podracer, top view, flying right: two long engines ahead, cables back to the little cockpit
+    const g = grid(44, 17);
+    for (const ey of [1, 12]) {
+      rect(g, 20, ey, 22, 4, 'k'); rect(g, 21, ey + 1, 20, 2, 'w'); rect(g, 42, ey + 1, 2, 2, 'k');
+      rect(g, 27, ey, 1, 4, 'k'); rect(g, 34, ey, 1, 4, 'k');
+    }
+    for (let i = 0; i <= 12; i++) { g[Math.round(8 - i * 3.5 / 12)][9 + i] = 'k'; g[Math.round(8 + i * 3.5 / 12)][9 + i] = 'k'; }
+    rect(g, 1, 6, 9, 5, 'k'); rect(g, 2, 7, 7, 3, 'w'); rect(g, 6, 7, 2, 3, 'p');
+    const PC = .78, PX = 8, PY = 8.6;
+    const pod = R.box('', { parent: body, x: PX, y: PY, w: 44 * PC, h: 17 * PC, html: R.pix(rows(g), PC) });
+    pod.dataset.bleed = '';  // spinning out: its corners may graze the window edge
+    // exhaust: a small flame behind each engine; the top one grows on "efficient"
+    const flame = (n, y) => R.box('', { parent: pod, x: (20 - n) * PC, y: y * PC, w: n * PC, h: 2 * PC,
+      html: R.pixAnim([[ 'n'.repeat(n), '.' + 'n'.repeat(n - 1)], ['.' + 'n'.repeat(n - 1), 'n'.repeat(n)]], PC) });
+    const fTop = flame(3, 2), fBig = flame(9, 2), fBot = flame(3, 13);
+    fBig.style.display = 'none';
+    R.flip(fTop.firstChild, open, END, { fps: 7.5 }); R.flip(fBig.firstChild, open, END, { fps: 7.5 }); R.flip(fBot.firstChild, open, END, { fps: 7.5 });
+
+    // engine meters
+    R.box('lbl', { parent: body, x: 0, y: 31, html: 'Eng L' });
+    R.box('lbl', { parent: body, x: 0, y: 35.4, html: 'Eng R' });
+    const mL = R.box('meter', { parent: body, x: 10, y: 30.6, html: '<i></i>'.repeat(10) });
+    const mR = R.box('meter', { parent: body, x: 10, y: 35, html: '<i></i>'.repeat(10) });
+    const fill = (m, n, t, c = '#1E1E1E') => [...m.children].forEach((i, k) => R.tl.set(i, { background: k < n ? c : 'transparent' }, R.T(t)));
+    fill(mL, 4, open); fill(mR, 4, open);
+
+    // readout on the right
+    const read = R.box('', { parent: body, id: 'read', x: 50, y: 30.4, html: 'Speed <span id="spd">612</span><br>Pos <span id="pos">1st</span>' });
+
+    // "catch"
+    const trap = R.box('chip-inv h', { parent: body, id: 'trap', x: 50, y: 0.2, html: '<span class="type">IT\'S A TRAP.</span>' });
+    const ca = W('catch.');
+    R.show(trap, ca); R.type(trap.firstChild, ca, 26, { sfx: false });
+    R.sfx('alert', ca, { vol: -6 });
+
+    // "one part … more efficient": the top engine gets turbo
+    const turbo = R.box('chip--pink chip h', { parent: body, id: 'turbo', x: 44, y: 9, html: 'Turbo ×3' });
+    const op = W('one part'), ef = W('efficient');
+    R.show(turbo, op); R.sfx('charge', op, { vol: -6 });
+    for (let k = 5; k <= 10; k++) fill(mL, k, op + (ef - op) * (k - 5) / 5, '#F386A1');
+    R.tl.set(fTop, { display: 'none' }, R.T(ef)); R.tl.set(fBig, { display: 'block' }, R.T(ef));
+    R.sfx('turbo', ef, { vol: -3 });
+
+    // "doesn't mean": it spins out; speed drains
+    const dm = W("doesn't mean");
+    R.hide(turbo, dm);
+    pod.style.transformOrigin = '50% 50%';
+    let lastA = -1;
+    R.every(open, END, t => {
+      const v = t < dm ? 1 : R.clamp(1 - (t - dm) / 1.0);
+      const tau = Math.min(Math.max(t - dm, 0), 1), dist = 38 * (Math.min(t, dm) - open) + 38 * (tau - tau * tau / 2);
+      lanes.forEach(l => { l.style.backgroundPosition = `calc(var(--u) * ${(-dist % 6).toFixed(2)}) 0`; });
+      R.$('#spd').textContent = Math.round(612 * v);
+      const a = t < dm ? 0 : Math.round(200 * (t - dm));  // an even 200°/s, a fresh angle every frame on twos
+      if (a !== lastA) { pod.style.transform = `rotate(${a}deg)`; lastA = a; }
+    });
+    R.sfx('tapestop', dm, { vol: -3 });
+    R.sfx('shrink', dm + 0.35, { vol: -6 });
+
+    // "whole business better": the others streak past
+    const wh = W('whole business');
+    for (let i = 0; i < 3; i++) {
+      const og = grid(10, 5); rect(og, 4, 0, 6, 2, 'k'); rect(og, 4, 3, 6, 2, 'k'); rect(og, 0, 2, 3, 1, 'k'); rect(og, 1, 1, 2, 3, 'k');
+      const o = R.box('h', { parent: body, x: -10, y: [3, 23, 13.5][i], w: 10 * .6, h: 5 * .6, html: R.pix(rows(og), .6) });
+      o.dataset.bleed = '';
+      const t0 = wh + i * 0.17;
+      R.show(o, t0); R.path(o, [[t0, -10, o._g.y], [t0 + 0.4, 80, o._g.y]]);
+      R.sfx('sword', t0, { vol: -6 });
+    }
+    ['3rd', '6th', '9th'].forEach((p, i) => { R.text(R.$('#pos'), wh + 0.2 + i * 0.17, p); });
+    const dnf = R.box('chip-inv h', { parent: body, id: 'dnf', x: 50, y: 22, html: 'DNF ✕' });
+    const bt = W('better.');
+    R.show(dnf, bt); R.text(bar, bt, 'Lap 1 · DNF');
+    R.sfx('gameover', bt, { vol: -6 });
+    R.done(END);
+  </script>
+</body>
+</html>

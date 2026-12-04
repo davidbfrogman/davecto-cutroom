@@ -1,0 +1,114 @@
+<!doctype html>
+<!-- 07-medal: the host had her greatest night, the restaurant did terribly. Same Cantina.Diner as 06, now packed:
+     "greatest night ever" → a pink medal drops round the host's neck, Host ★★★★★; "the restaurant as a whole" →
+     Restaurant ★☆☆☆☆ and the stove catches fire, Chewie flailing; "terribly" → Night: −$2,140. -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>07-medal</title>
+  <link rel="stylesheet" href="retro.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <style>
+    .floor { position: absolute; border-top: var(--hair) solid var(--ink); }
+    .tbl { position: absolute; height: calc(var(--u) * 1.6); background: var(--win-2); border: var(--hair) solid var(--ink); }
+    .leg { position: absolute; width: var(--hair); background: var(--ink); }
+    #stand { position: absolute; background: var(--win); border: var(--hair) solid var(--ink); font: calc(var(--u) * 2.6)/1 var(--f-pixel);
+             text-align: center; padding-top: calc(var(--u) * .6); }
+    .wall { position: absolute; width: var(--hair); background: var(--ink); }
+    .rail { position: absolute; height: var(--hair); background: var(--ink); }
+    .tkt { position: absolute; width: calc(var(--u) * 1.8); height: calc(var(--u) * 2.4); background: var(--paper); border: var(--hair) solid var(--ink); }
+    #stove { position: absolute; background: var(--win-2); border: var(--hair) solid var(--ink); }
+    .lbl { position: absolute; font: calc(var(--u) * 3.2)/1 var(--f-pixel); white-space: nowrap; color: var(--ink-55); }
+    #cook { position: absolute; }
+    .score { position: absolute; font-size: calc(var(--u) * 3.4); }
+  </style>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = R.w("The host had", 0);
+    const END = 40.50, W = p => R.w(p, R.START - 0.1);
+    const S = rows => { if (rows.some(r => r.length !== rows[0].length)) throw new Error('sprite rows differ'); return rows; };
+    const A = R.win({ title: 'Cantina.Diner', right: 'Seated 11/6', variant: 'paper', x: 9, y: 20.2, w: 82, h: 29.8, body: '' });
+    const open = R.open(A, R.START, { from: { x: 52, y: 75 } });
+    const body = A.querySelector('.win__body'), bar = A.querySelector('.win__bar .r');
+    const FLOOR = 19.8;
+    R.box('floor', { parent: body, x: 0, y: FLOOR, w: 77, h: 0 });
+
+    // ---- the host, stretched tall (12×38): side buns, white dress to the floor. B = arm up, waving them in ----
+    const host = up => S(['....kkkk....', '.kkkkkkkkkk.', 'kkkkppppkkkk', 'kkkkpkkpkkkk', '.kk.pppp.kk.',
+      up ? '....kppk..kp' : '....kppk....', up ? '.....pp..kpk' : '.....pp.....', up ? '...kppppkpk.' : '...kppppk...', '..kppppppk..',
+      ...Array(7).fill(up ? '.kpkppppk...' : '.kpkppppkpk.'), up ? '.kpkkkkkk...' : '.kpkkkkkkpk.', up ? '.kpkppppk...' : '.kpkppppkpk.',
+      up ? '..k.kppk....' : '..k.kppk.k..', ...Array(14).fill('...kppppk...'), '..kppppppk..', '..kppppppk..', '.kppppppppk.', '.kkkkkkkkkk.']);
+    const HC = .48, HH = 38 * HC;
+    const hostEl = R.box('', { parent: body, x: 1, y: FLOOR - HH, w: 12 * HC, h: HH, html: R.pixAnim([host(false), host(true)], HC) });
+    R.box('', { parent: body, id: 'stand', x: 6.4, y: FLOOR - 7, w: 6, h: 7, html: 'HOST' });
+    const wave = t => { const [a, b] = hostEl.firstChild.children; R.tl.set(b, { display: '' }, R.T(t)); R.tl.set(a, { display: 'none' }, R.T(t));
+      R.tl.set(a, { display: '' }, R.T(t + 0.27)); R.tl.set(b, { display: 'none' }, R.T(t + 0.27)); };
+
+    // ---- the dining room: three tables for two ----
+    const TX = [19.6, 31.6, 43.6], TW = 4.6, TY = 13.4, DC = .72, DW = 5 * DC, DH = 8 * DC;
+    const seats = [];
+    TX.forEach(x => {
+      R.box('tbl', { parent: body, x, y: TY, w: TW });
+      R.box('leg', { parent: body, x: x + TW / 2 - .1, y: TY + 1.6, h: FLOOR - TY - 1.6 });
+      seats.push([x - DW - .2, TY - 3.4], [x + TW + .2, TY - 3.4]);
+    });
+    // diners (5×8): people, a trooper, a hooded Jawa
+    const KINDS = [
+      ['.kkk.', 'kkkkk', 'kpppk', 'kpkpk', '.ppp.', 'kkkkk', 'kwwwk', 'kwwwk'],
+      ['.kkk.', 'kpppk', 'kkpkk', 'kpppk', '.kkk.', 'kpppk', 'kpppk', 'kpppk'],
+      ['.www.', 'wwwww', 'wpppw', 'wpkpk', '.ppp.', 'kwwwk', 'kwwwk', 'kwwwk'],
+      ['..k..', '.kkk.', 'kkkkk', 'kpkpk', 'kkkkk', 'kkkkk', 'kkkkk', 'kkkkk']].map(S);
+    // where each one lands: the six seats, then squeezed in behind the tables, then a line at the door
+    const spots = [...seats, [TX[0] + TW / 2 - DW / 2, TY - DH - .6], [TX[1] + TW / 2 - DW / 2, TY - DH - .6], [TX[2] + TW / 2 - DW / 2, TY - DH - .6], [12.8, FLOOR - DH], [14.4, FLOOR - DH - 2.6]];
+    spots.forEach(([x, y], i) => R.box('', { parent: body, x, y, w: DW, h: DH, html: R.pix(KINDS[i % 4], DC) }));
+    // ---- the kitchen: a wall, a ticket rail, a stove, and Chewie in a chef's hat ----
+    R.box('wall', { parent: body, x: 55.4, y: 4, h: FLOOR - 4 });
+    R.box('rail', { parent: body, x: 64, y: 4.4, w: 13 });
+    const tkts = Array.from({ length: 6 }, (_, k) => R.box('tkt h', { parent: body, x: 64.6 + k * 2.1, y: 4.8 }));
+    R.box('', { parent: body, id: 'stove', x: 70, y: FLOOR - 7, w: 7, h: 7 });
+    R.box('', { parent: body, x: 70.6, y: FLOOR - 8.4, w: 5, h: 1.4, html: R.pix(['kkkkkkkkkk', '.kkkkkkkk.'], .5) });
+    const HAT = ['...kkk.kkk....', '..kpppkpppk...', '..kppppppppk..', '...kppppppk...', '...kppppppk...', '....kkkkkk....'];
+    const CHEW = ['.....kkkk.....', '....kkkkkk....', '....kkkkkk....', '....kpkkpk....', '....kkwwkk....', '....kwppwk....', '....kkwwkk....', '...kkkkkkkk...', '..kkkkkkkknk..', '.kkkkkkkknpkk.', '.kkkkkkknpkkk.', '.kk.kknpkk.kk.', '.kk.knpkkk.kk.', '.kk.npkkkk.kk.', '.kknnkkkkk.kk.', '.kknnkkkkk.kk.', '.kk.kkkkkk.kk.', '.kk.kkkkkk.kk.', '.kk.kkkkkk.kk.', '.kk.kkkkkk.kk.', '.kk.kk..kk.kk.', '.kk.kk..kk.kk.', '..k.kk..kk.k..', ...Array(14).fill('....kk..kk....'), '...kkk..kkk...', '...kkk..kkk...', '..kkkk..kkkk..'];
+    const CHEW_UP = ['.....kkkk..kk.', '....kkkkkk.kk.', '....kkkkkk.kk.', '....kpkkpk.kk.', '....kkwwkk.kk.', '....kwppwk.kk.', '....kkwwkk.kk.', '...kkkkkkkkkk.', '..kkkkkkkknkk.', '.kkkkkkkknpkk.', '.kkkkkkknpkkk.', '.kk.kknpkk....', '.kk.knpkkk....', '.kk.npkkkk....', '.kknnkkkkk....', '.kknnkkkkk....', '.kk.kkkkkk....', '.kk.kkkkkk....', '.kk.kkkkkk....', '.kk.kkkkkk....', '.kk.kk..kk....', '.kk.kk..kk....', '..k.kk..kk....', ...Array(14).fill('....kk..kk....'), '...kkk..kkk...', '...kkk..kkk...', '..kkkk..kkkk..'];
+    const CC = .4, CHH = 46 * CC;
+    const chew = R.box('', { parent: body, x: 59.4, y: FLOOR - CHH, w: 14 * CC, h: CHH, html: R.pixAnim([S([...HAT, ...CHEW]), S([...HAT, ...CHEW_UP])], CC) });
+
+    R.box('', { parent: body, x: 64.6, y: 4.8, w: 12, h: 3, html: '<div class="tkt" style="left:0"></div><div class="tkt" style="left:calc(var(--u)*2.1)"></div><div class="tkt" style="left:calc(var(--u)*4.2)"></div><div class="tkt" style="left:calc(var(--u)*6.3)"></div><div class="tkt" style="left:calc(var(--u)*8.4)"></div>' });
+
+    // "greatest night ever": the medal drops round her neck
+    const gr = W('greatest');
+    const mx = 1 + 6 * HC - 1.6, my = FLOOR - HH + 8 * HC;
+    const medal = R.box('h', { parent: body, x: mx, y: my, w: 3.2, h: 6, html:
+      `<svg width="100%" height="100%" viewBox="0 0 32 60"><path d="M4 0 L16 30 L28 0" fill="none" stroke="#1E1E1E" stroke-width="4"/><rect x="4" y="28" width="24" height="24" fill="#F386A1" stroke="#1E1E1E" stroke-width="4"/></svg>` });
+    R.show(medal, gr - 0.2); R.path(medal, [[gr - 0.2, mx, my - 3], [gr, mx, my]]);
+    R.sfx('fanfare', gr, { vol: -4 });
+    const h5 = R.box('chip-inv score h', { parent: body, x: 7.6, y: 0, html: 'Host ★★★★★' });
+    R.show(h5, W('night ever')); R.sfx('pop', W('night ever'), { vol: -3 });
+    R.text(bar, W('night ever'), 'Best night ever');
+
+    // "the restaurant as a whole … did terribly": the kitchen burns
+    const wh = W('restaurant as');
+    const r1 = R.box('chip score h', { parent: body, x: 28.4, y: 0, html: 'Restaurant ★☆☆☆☆' });
+    R.show(r1, W('whole', wh)); R.sfx('error', W('whole', wh), { vol: -4 });
+    const F1 = S(['..n...n..n', '.nn..nn.nn', '.nnn.nnnnn', 'nnknnnknnn', 'nkknnkkknn']), F2 = S(['.n...n..n.', '.nn.nnn.n.', 'nnnn.nnnn.', 'nnnknnnknn', 'nkkknnkknk']);
+    const fire = R.box('h', { parent: body, x: 70.6, y: FLOOR - 12.6, w: 10 * .6, h: 5 * .6, html: R.pixAnim([F1, F2], .6) });
+    const fire2 = R.box('h', { parent: body, x: 72.4, y: FLOOR - 15.4, w: 10 * .5, h: 5 * .5, html: R.pixAnim([F2, F1], .5) });
+    const ft = W('whole', wh);
+    R.show(fire, ft); R.show(fire2, ft + 0.27);
+    R.flip(fire.firstChild, ft, END); R.flip(fire2.firstChild, ft, END);
+    R.flip(chew.firstChild, ft, END, { fps: 7.5 });
+    R.sfx('crash', ft + 0.1, { vol: -5 });
+    const tb = W('terribly.');
+    R.text(bar, tb, 'Night: −$2,140');
+    R.tl.set(bar, { color: '#F386A1' }, R.T(tb));
+    R.sfx('gameover', tb, { vol: -6 });
+    R.done(END);
+  </script>
+</body>
+</html>

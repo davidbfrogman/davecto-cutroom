@@ -1,0 +1,113 @@
+<!doctype html>
+<!-- 09-parcel: map one process end to end like a package with a tracking number, drawn as exactly that. Parcel.Track
+     below the chest: "pick a single process" → four processes, Onboarding picked (pink); "map it" → a parcel and its
+     tracking timeline (Contract signed · Handoff · Waiting 4 days · Setup · Live) draws step by step; "from start to
+     finish" → the location dot runs down the timeline, each step ✓, the wait in pink; "you're a package" → Grogu
+     peeks out of the box; "tracking number" → the label (there since "map it") has its number go pink. -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>09-parcel</title>
+  <link rel="stylesheet" href="retro.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <style>
+    .pick { position: absolute; display: flex; gap: calc(var(--u) * 1); }
+    .pick .chip { font-size: calc(var(--u) * 3.4); }
+    #parcel { position: absolute; background: var(--win-2); border: var(--hair) solid var(--ink); }
+    #parcel::before { content: ''; position: absolute; left: 44%; top: 0; bottom: 0; width: 12%; background: rgba(30, 30, 30, .22); }
+    #flap { position: absolute; border-top: var(--hair) solid var(--ink); }
+    #label { position: absolute; background: var(--paper); border: var(--hair) solid var(--ink); padding: calc(var(--u) * .6); }
+    #label .m { font: calc(var(--u) * 2.4)/1 var(--f-mono); color: var(--ink-55); }
+    #label .bc { height: calc(var(--u) * 3); margin: calc(var(--u) * .6) 0;
+                 background: repeating-linear-gradient(90deg, var(--ink) 0 2px, transparent 2px 4px, var(--ink) 4px 7px, transparent 7px 9px, var(--ink) 9px 10px, transparent 10px 13px); }
+    #label .n { font: calc(var(--u) * 3.3)/1 var(--f-pixel); white-space: nowrap; padding: calc(var(--u) * .2) calc(var(--u) * .3); margin: 0 calc(var(--u) * -.3); }
+    .line { position: absolute; width: var(--hair); background: var(--ink); }
+    .dot { position: absolute; width: calc(var(--u) * 2.2); height: calc(var(--u) * 2.2); border: var(--hair) solid var(--ink); background: var(--paper); }
+    .step { position: absolute; font: calc(var(--u) * 3.6)/1 var(--f-pixel); white-space: nowrap; }
+    .step b { font-weight: 400; color: var(--ink-55); }
+    #here { position: absolute; width: calc(var(--u) * 2.2); height: calc(var(--u) * 2.2); background: var(--ink); }
+  </style>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = R.w("And if you wanna", 0);
+    const END = 59.13, W = p => R.w(p, R.START - 0.1);
+    const S = rows => { if (rows.some(r => r.length !== rows[0].length)) throw new Error('sprite rows differ'); return rows; };
+    const A = R.win({ title: 'Parcel.Track', right: 'Process —', variant: 'paper', x: 9, y: 72, w: 82, h: 'auto',
+      body: '<div style="position:relative;height:calc(var(--u) * 39)"></div>' });
+    const open = R.open(A, R.START, { from: { x: 50, y: 60 } });
+    const body = A.querySelector('.win__body > div'), bar = A.querySelector('.win__bar .r');
+
+    // "pick a single process"
+    const procs = ['Hiring', 'Invoicing', 'Onboarding', 'Refunds'];
+    const pick = R.box('pick', { parent: body, x: 0, y: 0, html: procs.map(p => `<span class="chip">${p}</span>`).join('') });
+    const chips = [...pick.children];
+    const pk = W('pick a'), sg = W('single process');
+    [0, 1, 2, 3, 2].forEach((k, i) => {
+      const t = R.lerp(pk, sg, i / 5);
+      chips.forEach((c, j) => R.tl.set(c, { outline: j === k ? 'calc(var(--u) * .3) solid #1E1E1E' : 'none' }, R.T(t)));
+      R.sfx('select', t, { vol: -6 });
+    });
+    chips.forEach((c, i) => R.tl.set(c, { opacity: i === 2 ? 1 : .35, outline: 'none' }, R.T(sg)));
+    R.tl.set(chips[2], { background: '#F386A1' }, R.T(sg));
+    R.sfx('confirm', sg, { vol: -3 });
+    R.text(bar, sg, 'Onboarding');
+
+    // the parcel (Grogu hides inside it, drawn first so the box covers him)
+    const GROGU = S(['kkk..........kkk', 'kwwk..kkkk..kwwk', '.kwwkkwwwwkkwwk.', '..kwwwwwwwwwwk..', '..kwkkkwwkkkwk..', '..kwkpkwwkpkwk..', '...kwwwwwwwwk...',
+      '....kwwwwwwk....', '.....kkkkkk.....', '....kppppppk....', '...kppppppppk...', '...kppppppppk...', '...kkkkkkkkkk...']);
+    const BX = 1, BY = 17, BW = 24, BH = 20, GC = .75;
+    const peek = R.box('', { parent: body, x: BX + BW / 2 - 8 * GC, y: BY + 2, w: 16 * GC, h: 13 * GC, html: R.pix(GROGU, GC) });
+    const parcel = R.box('h', { parent: body, id: 'parcel', x: BX, y: BY, w: BW, h: BH });
+    R.box('', { parent: parcel, id: 'flap', x: 0, y: 3, w: BW - .4, h: 0 });
+    const label = R.box('', { parent: parcel, id: 'label', x: 2.6, y: 7.4, w: 19, html: '<div class="m">TRACKING #</div><div class="bc"></div><div class="n">TK-421-1977</div>' });
+    const mp = W('map it');
+    R.show(parcel, mp); R.sfx('pushblock', mp, { vol: -8 });
+    R.tl.set(peek, { opacity: 0 }, 0);
+
+    // the tracking timeline
+    const steps = [['Contract signed', 'Sales'], ['Handoff', 'Account mgr'], ['Waiting', '4 days'], ['Setup', 'Onboarding'], ['Live', 'Customer']];
+    const TX = 31, TY = 7.6, GAP = 6.6;
+    R.box('line h', { parent: body, x: TX + 1, y: TY + 1, h: GAP * 4 }).classList.add('tl');
+    const tline = body.querySelector('.tl');
+    const fin = R.we('finish', mp), st = W('start', mp);
+    R.show(tline, mp);
+    const dots = steps.map(([a, b], i) => {
+      const t = R.lerp(mp, st, i / 4);
+      const d = R.box('dot h', { parent: body, x: TX, y: TY + i * GAP });
+      const l = R.box('step h', { parent: body, x: TX + 4.2, y: TY + i * GAP - .1, html: `${a} <b>· ${b}</b><span class="h" id="ok${i}">&nbsp;✓</span>` });
+      R.show(d, t); R.show(l, t); R.sfx('tick', t, { vol: -4 });
+      return { d, l };
+    });
+    // the location dot runs start → finish; the wait goes pink
+    const here = R.box('h', { parent: body, id: 'here', x: TX, y: TY });
+    R.show(here, st);
+    R.path(here, steps.map((_, i) => [R.lerp(st, fin + 0.3, i / 4), TX, TY + i * GAP]), { move: 0.13 });
+    steps.forEach((_, i) => {
+      const t = R.lerp(st, fin + 0.3, i / 4) + 0.13;
+      if (i === 2) { R.tl.set(dots[i].l, { background: '#F386A1' }, R.T(t)); R.text(dots[i].l.querySelector('b'), t, '· 4 days ⏸'); R.sfx('lowhealth', t, { vol: -8 }); }
+      else { R.show(R.$('#ok' + i), t); R.sfx('blip', t, { vol: -7, freq: 700 + i * 120 }); }
+    });
+    R.text(bar, st, 'In transit');
+
+    // "you're a package": Grogu peeks out
+    const pg = W("you're a package");
+    R.tl.set(peek, { opacity: 1 }, R.T(pg));
+    R.path(peek, [[pg, peek._g.x, BY + 2], [pg + 0.27, peek._g.x, BY - 6.6]]);
+    R.sfx('jump', pg + 0.1, { vol: -4 });
+
+    // "tracking number"
+    const tn = W('tracking number');
+    const num = label.querySelector('.n');
+    R.tl.set(num, { background: '#F386A1' }, R.T(tn));
+    R.sfx('coin', tn, { vol: -4 });
+    R.text(bar, tn, 'TK-421-1977');
+    R.done(END);
+  </script>
+</body>
+</html>

@@ -1,4 +1,5 @@
 // Retro Studio projects page. Plain ES module, no build.
+import { chimeFor } from './chime.js';
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const enc = encodeURIComponent;
@@ -136,6 +137,7 @@ function connect() {
   es.addEventListener('job', (e) => {
     const j = JSON.parse(e.data), old = jobs.get(String(j.id));
     jobs.set(String(j.id), j);
+    chimeFor(j, old);
     if (j.state === 'done' && old?.state !== 'done') {
       if (j.kind === 'frames') shown.add(j.project);
       refresh();

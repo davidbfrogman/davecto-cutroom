@@ -1,0 +1,121 @@
+<!doctype html>
+<!-- 01-bounty (press layer): the receipts, before the bounty. Three real articles stack up above the head as soon
+     there's room, the skill's name pixelated in each so the punchline holds: "1970s" → Reworked ("Why ▓▓▓ Tops 2026's
+     Fastest-Growing Skills", Sep 2026); "that I think" → MIT xPRO (Jan 2026); "could" → Entrepreneur on top ("…Here's
+     the Skill That Matters Most Now.", Aug 2026); "make you" → The skill: ▓▓▓▓ ▓▓▓▓ ? (pink). They close on "more",
+     uncovering the bounty puck as its value races.
+-->
+<!-- 01-bounty: a skill from the 1970s that's worth more now = the Mandalorian's bounty, the 50-year-old Child.
+     Fob, a small window left of the face: the tracking fob's dome blinks faster and faster; "1970s" → c. 1970s.
+     "that I think" (room above the head now) → Bounty.Puck opens above: Mando on the left, Grogu in his floating
+     pram, Asset · age 50; "more valuable" → the value races 1,977 → 197,700 cr; "AI" → Grogu raises his hand,
+     the Force sparkles pink, ×100 · age of AI. -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>01-bounty</title>
+  <link rel="stylesheet" href="retro.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <style>
+    .floor { position: absolute; border-top: var(--hair) solid var(--ink); }
+    #dome { position: absolute; background: var(--accent); border: var(--hair) solid var(--ink); }
+    .row { position: absolute; font: calc(var(--u) * 4)/1 var(--f-pixel); white-space: nowrap; }
+    .row b { font-weight: 400; color: var(--ink-55); }
+    #val { position: absolute; font-size: calc(var(--u) * 7); white-space: nowrap; }
+    #fx { position: absolute; color: var(--accent); font: calc(var(--u) * 4)/1 var(--f-pixel); white-space: nowrap; }
+    .hover { position: absolute; border-top: var(--hair) dashed var(--ink-55); }
+    .clip-img { display: block; width: 100%; height: auto; border: var(--hair) solid var(--ink); }
+    #skill { position: absolute; font-size: calc(var(--u) * 4.2); }
+  </style>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = R.w("There's a skill", 0);
+    const END = 4.37, W = p => R.w(p, R.START - 0.1);
+    const S = rows => { if (rows.some(r => r.length !== rows[0].length)) throw new Error('sprite rows differ'); return rows; };
+
+    // ---- the tracking fob, left of the face, while there's no room above the head ----
+    const F = R.win({ title: 'Fob', right: '', variant: 'paper', x: 5, y: 26, w: 18, h: 'auto', layer: 'fob',
+      body: '<div style="position:relative;height:calc(var(--u) * 15)"></div>' });
+    const fo = R.open(F, R.START, { from: { x: 30, y: 60 } });
+    const fb = F.querySelector('.win__body > div');
+    const dome = R.box('', { parent: fb, id: 'dome', x: 4, y: 0, w: 6, h: 3.4 });
+    R.box('row', { parent: fb, x: 0, y: 5.6, html: '<b>Asset</b>' });
+    const yr = R.box('chip-inv h', { parent: fb, x: 0, y: 10.4, html: 'c. 1970s' });
+    R.show(yr, W('1970s')); R.sfx('pop', W('1970s'), { vol: -3, layer: 'fob' });
+    // the dome blinks faster and faster
+    const shut = W('that I think') - 0.13;
+    for (let t = fo, p = 0.5; t < shut - 0.05; t += p, p = Math.max(0.14, p * 0.8)) {
+      R.tl.set(dome, { opacity: 1 }, R.T(t)); R.tl.set(dome, { opacity: 0.15 }, R.T(t + p / 2));
+      R.sfx('blip', t, { vol: -9, freq: 1400, layer: 'fob' });
+    }
+    R.close(F, shut, { to: { x: 50, y: 40 } });
+
+    // ---- Bounty.Puck, above the head once there's room ----
+    const A = R.win({ title: 'Bounty.Puck', right: 'Tracking ●', variant: 'paper', x: 9, y: 21, w: 82, h: 48, body: '' });
+    const open = R.open(A, shut + 0.07, { from: { x: 14, y: 40 } });
+    const body = A.querySelector('.win__body'), bar = A.querySelector('.win__bar .r');
+    const FLOOR = 36.4;
+    R.box('floor', { parent: body, x: 0, y: FLOOR, w: 36, h: 0 });
+
+    // Mando, stretched tall (12×42): T-visor helmet, pauldrons, dark flight suit, vambraces, knee plates
+    const MANDO = S(['...kkkkkk...', '..kwwwwwwk..', '.kwwwwwwwwk.', '.kwkkkkkkwk.', '.kwwwkkwwwk.', '.kwwwkkwwwk.', '.kwwwwwwwwk.', '..kkwwwwkk..',
+      '...kkkkkk...', '.kkwwwwwwkk.', 'kwwkwwwwkwwk', 'kwwkwwwwkwwk', 'kkk.kwwk.kkk', 'kkk.kwwk.kkk', 'kkk.kkkk.kkk', 'kkk.kkkk.kkk',
+      'kkk.kwwk.kkk', 'kwk.kkkk.kwk', 'kwk.kkkk.kwk', 'kkk.kkkk.kkk', '...kkkkkk...', '..kkk..kkk..', ...Array(7).fill('..kkk..kkk..'),
+      '..kwk..kwk..', '..kwk..kwk..', ...Array(4).fill('..kwk..kwk..'), ...Array(3).fill('..kkk..kkk..'), '.kkkk..kkkk.', '.kkkk..kkkk.']);
+    const MC = .82, MH = MANDO.length * MC;
+    R.box('', { parent: body, x: 1.5, y: FLOOR - MH, w: 12 * MC, h: MH, html: R.pix(MANDO, MC) });
+
+    // Grogu (14×11): big ears, big dark eyes, a little robe; sits in his floating pram
+    const GROGU = S(['kkk..........kkk', 'kwwk..kkkk..kwwk', '.kwwkkwwwwkkwwk.', '..kwwwwwwwwwwk..', '..kwkkkwwkkkwk..', '..kwkpkwwkpkwk..', '...kwwwwwwwwk...',
+      '....kwwwwwwk....', '.....kkkkkk.....', '....kppppppk....', '...kppppppppk...', '...kppppppppk...', '...kkkkkkkkkk...']);
+    const PRAM = S(['kkkkkkkkkkkkkkkkkkkk', 'kwwwwwwwwwwwwwwwwwwk', '.kwwwwwwwwwwwwwwwwk.', '..kwwwwwwwwwwwwwwk..', '...kkkkkkkkkkkkkk...']);
+    const GC = 1.05, PC = .95, PX = 14, PY = 22;
+    R.box('', { parent: body, x: PX + 10 * PC - 8 * GC, y: PY - 11 * GC, w: 16 * GC, h: 13 * GC, html: R.pix(GROGU, GC) });
+    R.box('', { parent: body, x: PX, y: PY, w: 20 * PC, h: 5 * PC, html: R.pix(PRAM, PC) });
+    [0, 1.8].forEach(d => R.box('hover', { parent: body, x: PX + 5 + d, y: PY + 6 + d * 1.2, w: 9 - d * 2, h: 0 }));
+    // his raised hand and the Force
+    const arm = R.box('h', { parent: body, x: PX + 10 * PC + 4.6 * GC, y: PY - 6 * GC, w: 2 * GC, h: 4 * GC, html: R.pix(['.k', 'kw', 'kw', 'kp'], GC) });
+    const fx = R.box('h', { parent: body, id: 'fx', x: PX + 10 * PC + 6.4 * GC, y: PY - 13 * GC, html: '✦ ✧ ✦' });
+
+    // the bounty
+    R.box('chip-inv', { parent: body, x: 38, y: 0, html: 'Asset · The Child' });
+    R.box('row', { parent: body, x: 38, y: 6.6, html: '<b>Age</b> 50 · c. 1970s' });
+    R.box('row', { parent: body, x: 38, y: 13, html: '<b>Value</b>' });
+    const val = R.box('disp', { parent: body, id: 'val', x: 38, y: 17.4, html: '1,977 cr' });
+    const mv = W('more valuable'), va = R.we('valuable', mv);
+    R.count(val, mv, va - mv + 0.15, 1977, 197700, v => Math.round(v).toLocaleString('en-US') + ' cr');
+    for (let i = 0; i < 6; i++) R.sfx('blip', mv + i * (va - mv) / 6, { vol: -8, freq: 500 * 2 ** (i / 4) });
+    R.sfx('coin', va + 0.15, { vol: -2 });
+    const x100 = R.box('chip--pink chip h', { parent: body, x: 38, y: 27, html: '×100 · age of AI' });
+
+    const ai = W('AI.');
+    R.show(arm, ai); R.show(fx, ai); R.blink(fx, ai + 0.27, END, 0.27);
+    R.show(x100, ai);
+    R.text(bar, ai, 'Found ✓');
+    R.sfx('magic', ai - 0.05, { vol: -4 });
+
+    // ---- press: real headlines, the skill pixelated (layer "press"), gone on "more" to uncover the bounty ----
+    const clips = [];
+    const clip = (title, right, img, g, t, from) => {
+      const w = R.win({ title, right, variant: 'paper', ...g, h: 'auto', layer: 'press', body: `<img class="clip-img" src="${img}">` });
+      R.open(w, t, { from, sfx: 'notify' });
+      clips.push(w);
+    };
+    clip('Reworked', 'Sep 9, 2026', 'reworked.png', { x: 9, y: 21, w: 69 }, R.we('1970s') + 0.2, { x: 14, y: 40 });
+    clip('MIT xPRO', 'Jan 22, 2026', 'mit.png', { x: 19, y: 27, w: 70 }, W('that I think'), { x: 40, y: 40 });
+    clip('Entrepreneur', 'Aug 31, 2026', 'entrepreneur.png', { x: 13, y: 24.5, w: 56 }, W('could make'), { x: 55, y: 45 });
+    const sk = R.box('chip-inv h', { id: 'skill', layer: 'press', x: 17, y: 66.5, html: 'The skill: ▓▓▓▓▓▓▓ ▓▓▓▓▓▓▓▓ ?' });
+    R.show(sk, W('make you')); R.sfx('pop', W('make you'), { vol: -3, layer: 'press' });
+    const gone = W('more valuable') - 0.07;
+    clips.forEach(w => R.hide(w, gone)); R.hide(sk, gone);
+    R.sfx('close', gone, { layer: 'press' });
+    R.done(END);
+  </script>
+</body>
+</html>

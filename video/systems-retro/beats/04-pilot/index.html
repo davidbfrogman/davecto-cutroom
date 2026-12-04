@@ -1,0 +1,55 @@
+<!doctype html>
+<!-- 04-pilot: "I'm Dave, your CTO" = a rebel pilot's ID card. Pilot.ID above the head: a tall pilot in a pink flight
+     suit; "Dave" → DAVE lands; "CTO" → Rank · CTO; "help you build cool stuff with AI" → Mission ▸ types on. -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>04-pilot</title>
+  <link rel="stylesheet" href="retro.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <style>
+    #name { position: absolute; font-size: calc(var(--u) * 11); }
+    .row { position: absolute; font: calc(var(--u) * 4)/1 var(--f-pixel); white-space: nowrap; }
+    .row b { font-weight: 400; color: var(--ink-55); }
+    #mis { position: absolute; font: calc(var(--u) * 4)/1.2 var(--f-pixel); width: calc(var(--u) * 48); }
+    .floor { position: absolute; border-top: var(--hair) solid var(--ink); }
+  </style>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = R.w("By the way", 0);
+    const END = 19.10, W = p => R.w(p, R.START - 0.1);
+    const S = rows => { if (rows.some(r => r.length !== rows[0].length)) throw new Error('sprite rows differ'); return rows; };
+    const A = R.win({ title: 'Pilot.ID', right: 'Clearance ▮▮▮', variant: 'paper', x: 9, y: 22, w: 82, h: 40, body: '' });
+    const open = R.open(A, R.START, { from: { x: 48, y: 80 } });
+    const body = A.querySelector('.win__body');
+
+    // the pilot, stretched tall (12×40): white helmet with a pink stripe, visor, pink flight suit, white vest, black boots
+    const P = S(['...kkkkkk...', '..kppppppk..', '.kppnpppppk.', '.kppnpppppk.', '.kkkkkkkkkk.', '.kpkwwwwkpk.', '..kwwwwwwk..', '...kwkkwk...',
+      '....kwwk....', '..kkkkkkkk..', '.knnppppnnk.', 'knnnppppnnnk', 'knkkwwwwkknk', 'knk.kwwk.knk', 'knk.knnk.knk', 'knk.knnk.knk',
+      'knk.knnk.knk', 'knk.kkkk.knk', 'knk.knnk.knk', 'kkk.knnk.kkk', 'kkk.knnk.kkk', '...knnnnk...', '..knnkknnk..',
+      ...Array(12).fill('..knk..knk..'), '..kkk..kkk..', '..kkk..kkk..', '..kkk..kkk..', '.kkkk..kkkk.', '.kkkk..kkkk.']);
+    const C = .68;
+    R.box('', { parent: body, x: 2, y: 1, w: 12 * C, h: 40 * C, html: R.pix(P, C) });
+    R.box('floor', { parent: body, x: 0, y: 1 + 40 * C, w: 13, h: 0 });
+
+    const name = R.box('disp h', { parent: body, id: 'name', x: 16, y: 1.2, html: 'Dave' });
+    const dv = W('Dave,');
+    R.show(name, dv); R.sfx('stab', dv, { vol: -5 });
+    const rank = R.box('row h', { parent: body, x: 16.4, y: 12, html: '<b>Rank ·</b> CTO' });
+    R.show(rank, W('CTO')); R.sfx('pop', W('CTO'), { vol: -3 });
+    const mis = R.box('', { parent: body, id: 'mis', x: 16.4, y: 17.6, html: '<b style="font-weight:400;color:var(--ink-55)">Mission ▸</b> <span class="type">build cool stuff with AI</span>' });
+    R.hide(mis, open); R.show(mis, W('help you'));
+    const tEnd = R.type(mis.querySelector('.type'), W('help you'), 24);
+    const sq = R.box('chip-inv h', { parent: body, x: 16.4, y: 23, html: 'Squadron: you ✣' });
+    R.show(sq, W('stuff with')); R.sfx('coin', W('stuff with'), { vol: -5 });
+
+    R.done(END);
+  </script>
+</body>
+</html>

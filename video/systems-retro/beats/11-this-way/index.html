@@ -1,0 +1,89 @@
+<!doctype html>
+<!-- 11-this-way: the CTA, delivered by Mando and Grogu (back from 01). Systems.Playbook above the head: "walk through
+     … develop this skill" → 7 ideas · 6 questions, then 5 exercises · 30-day plan; "books" → Thinking in Systems and
+     The Goal; "comment systems below" → Comment ▸ SYSTEMS (pink); "for free" → ₡0 · sent ✓; "follow along" → Mando:
+     "This is the way." and ▶ Follow along. -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>11-this-way</title>
+  <link rel="stylesheet" href="retro.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <style>
+    .floor { position: absolute; border-top: var(--hair) solid var(--ink); }
+    .row { position: absolute; font: calc(var(--u) * 3.6)/1 var(--f-pixel); white-space: nowrap; }
+    .row b { font-weight: 400; color: var(--ink-55); }
+    .book { display: inline-block; font: calc(var(--u) * 3.2)/1 var(--f-pixel); border: var(--hair) solid var(--ink); background: var(--win-2);
+            padding: calc(var(--u) * .4) calc(var(--u) * .8) calc(var(--u) * .6); margin-right: calc(var(--u) * .8); }
+    #say { position: absolute; background: var(--paper); border: var(--hair) solid var(--ink); font: calc(var(--u) * 3.8)/1.1 var(--f-pixel);
+           padding: calc(var(--u) * .5) calc(var(--u) * .9) calc(var(--u) * .7); white-space: nowrap; }
+    #say::after { content: ''; position: absolute; left: calc(var(--u) * -1.6); top: calc(var(--u) * 1.4); width: calc(var(--u) * 1.4); height: calc(var(--u) * 1.4); background: var(--ink); }
+    .hover { position: absolute; border-top: var(--hair) dashed var(--ink-55); }
+  </style>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = R.w("If you wanna walk", 0);
+    const END = 77.55, W = p => R.w(p, R.START - 0.1);
+    const S = rows => { if (rows.some(r => r.length !== rows[0].length)) throw new Error('sprite rows differ'); return rows; };
+    const A = R.win({ title: 'Systems.Playbook', right: 'Free', variant: 'paper', x: 9, y: 20.3, w: 82, h: 30.4, body: '' });
+    const open = R.open(A, R.START, { from: { x: 55, y: 75 } });
+    const body = A.querySelector('.win__body'), bar = A.querySelector('.win__bar .r');
+    const FLOOR = 20.2;
+    R.box('floor', { parent: body, x: 0, y: FLOOR, w: 26, h: 0 });
+
+    // Mando and Grogu, as in 01
+    const MANDO = S(['...kkkkkk...', '..kwwwwwwk..', '.kwwwwwwwwk.', '.kwkkkkkkwk.', '.kwwwkkwwwk.', '.kwwwkkwwwk.', '.kwwwwwwwwk.', '..kkwwwwkk..',
+      '...kkkkkk...', '.kkwwwwwwkk.', 'kwwkwwwwkwwk', 'kwwkwwwwkwwk', 'kkk.kwwk.kkk', 'kkk.kwwk.kkk', 'kkk.kkkk.kkk', 'kkk.kkkk.kkk',
+      'kkk.kwwk.kkk', 'kwk.kkkk.kwk', 'kwk.kkkk.kwk', 'kkk.kkkk.kkk', '...kkkkkk...', '..kkk..kkk..', ...Array(7).fill('..kkk..kkk..'),
+      '..kwk..kwk..', '..kwk..kwk..', ...Array(4).fill('..kwk..kwk..'), ...Array(3).fill('..kkk..kkk..'), '.kkkk..kkkk.', '.kkkk..kkkk.']);
+    const MC = .46, MH = MANDO.length * MC;
+    R.box('', { parent: body, x: 1, y: FLOOR - MH, w: 12 * MC, h: MH, html: R.pix(MANDO, MC) });
+    const GROGU = S(['kkk..........kkk', 'kwwk..kkkk..kwwk', '.kwwkkwwwwkkwwk.', '..kwwwwwwwwwwk..', '..kwkkkwwkkkwk..', '..kwkpkwwkpkwk..', '...kwwwwwwwwk...',
+      '....kwwwwwwk....', '.....kkkkkk.....', '....kppppppk....', '...kppppppppk...', '...kppppppppk...', '...kkkkkkkkkk...']);
+    const PRAM = S(['kkkkkkkkkkkkkkkkkkkk', 'kwwwwwwwwwwwwwwwwwwk', '.kwwwwwwwwwwwwwwwwk.', '..kwwwwwwwwwwwwwwk..', '...kkkkkkkkkkkkkk...']);
+    const GC = .64, PC = .6, PX = 8.4, PY = 14;
+    R.box('', { parent: body, x: PX + 10 * PC - 8 * GC, y: PY - 11 * GC, w: 16 * GC, h: 13 * GC, html: R.pix(GROGU, GC) });
+    R.box('', { parent: body, x: PX, y: PY, w: 20 * PC, h: 5 * PC, html: R.pix(PRAM, PC) });
+    R.box('hover', { parent: body, x: PX + 3.4, y: PY + 4, w: 5.6, h: 0 });
+
+    // the playbook, item by item
+    const C = 31;
+    const r1 = R.box('row h', { parent: body, x: C, y: 0, html: '7 ideas · 6 questions' });
+    const r2 = R.box('row h', { parent: body, x: C, y: 4.6, html: '5 exercises · 30-day plan' });
+    const r3 = R.box('row h', { parent: body, x: C, y: 9.1, html: '<span class="book">Thinking in Systems</span><span class="book">The Goal</span>' });
+    const wt = W('walk through'), dv = W('develop this');
+    R.show(r1, wt); R.sfx('pop', wt, { vol: -4 });
+    R.show(r2, dv); R.sfx('pop', dv, { vol: -4 });
+    const bk = W('books');
+    R.show(r3, bk); R.sfx('pushblock', bk, { vol: -9 });
+
+    // "comment systems below"
+    const cm = R.box('row', { parent: body, x: C, y: 14.2, html: '<b>Comment ▸</b> <span class="chip-inv h" id="kw"><span class="type">SYSTEMS</span></span>' });
+    R.hide(cm, open);
+    const ct = W('comment systems'), sy = W('systems', ct);
+    R.show(cm, ct); R.show(R.$('#kw'), sy); R.type(R.$('#kw .type'), sy, 22);
+    R.sfx('stab', R.we('systems', ct), { vol: -6 });
+
+    // "for free"
+    const fr = W('free');
+    R.text(bar, fr, '₡0 · sent ✓'); R.sfx('coin', fr, { vol: -2 });
+
+    // "follow along": This is the way.
+    const fo = W('follow along');
+    const say = R.box('h', { parent: body, id: 'say', x: 16.4, y: 0, html: 'This is<br>the way.' });
+    R.show(say, fo); R.sfx('talk', fo, { vol: -2 });
+    const fol = R.box('chip-inv h', { parent: body, x: C, y: 13.6, html: '▶ Follow along' });
+    R.hide(r1, fo); R.hide(r2, fo); R.hide(r3, fo);
+    R.tl.set(cm, { top: R.u(8.6) }, R.T(fo));
+    R.tl.set(fol, { top: R.u(13.6) }, R.T(fo));
+    R.show(fol, W('along', fo)); R.sfx('brass', fo + 0.1, { vol: -9 });
+    R.done(END);
+  </script>
+</body>
+</html>

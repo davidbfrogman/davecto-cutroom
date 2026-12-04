@@ -1,0 +1,124 @@
+<!doctype html>
+<!-- 08-holomap: systems thinking's comeback, and the people who can see the whole map = the briefing at the
+     holo-table. Holo.Briefing below the chest: "comeback" → Episode VI · Return of the systems thinker; "AI can do
+     more and more of the actual work" → droids run their own little routes, each in its own patch of a fogged-in
+     map (Droids at work counts up); "see the whole map" → every tile the droids never saw lights up light pink, tile by tile
+     (that's the systems view), and the one jammed junction pulses, Obi-Wan pointing at it; "valuable" → Navigator · ×4.7. -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>08-holomap</title>
+  <link rel="stylesheet" href="retro.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <style>
+    #ep { position: absolute; }
+    #ret { position: absolute; font-size: calc(var(--u) * 5); white-space: nowrap; }
+    #holo { position: absolute; background: var(--paper); border: var(--hair) dashed rgba(30, 30, 30, .55); overflow: hidden; }
+    #holo svg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+    .fog { position: absolute; background: var(--win); border: 1px solid var(--win-2); }
+    #table { position: absolute; background: var(--ink); }
+    .floor { position: absolute; border-top: var(--hair) solid var(--ink); }
+    .lbl { position: absolute; font: calc(var(--u) * 3.6)/1 var(--f-pixel); white-space: nowrap; }
+    #val { position: absolute; }
+    svg.beam { position: absolute; overflow: visible; }
+  </style>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = R.w("This is where", 0);
+    const END = 50.93, W = p => R.w(p, R.START - 0.1);
+    const S = rows => { if (rows.some(r => r.length !== rows[0].length)) throw new Error('sprite rows differ'); return rows; };
+    const A = R.win({ title: 'Holo.Briefing', right: 'Fleet: all', variant: 'paper', x: 9, y: 76, w: 82, h: 60, body: '' });
+    const open = R.open(A, R.START, { from: { x: 56, y: 60 } });
+    const body = A.querySelector('.win__body'), bar = A.querySelector('.win__bar .r');
+
+    // the title card
+    const ep = R.box('chip-inv h', { parent: body, id: 'ep', x: 0, y: 0, html: 'Episode VI' });
+    const ret = R.box('disp h', { parent: body, id: 'ret', x: 0, y: 5.6, html: 'Return of the systems thinker.' });
+    const st = W('systems thinking');
+    R.show(ep, st); R.sfx('pop', st, { vol: -4 });
+    const cb = W('comeback.');
+    R.show(ret, cb); R.sfx('brass', cb - 0.1, { vol: -8 });
+
+    // the holo map: planets joined by routes; HX/HY = panel box in body u, map coords are in the same u
+    const HX = 20, HY = 13, HW = 56, HH = 26;
+    const P = [[5, 5], [17, 3], [29, 7], [43, 4], [52, 12], [8, 15], [20, 14], [33, 17], [45, 21], [12, 22], [26, 23], [40, 12]];
+    const E = [[0, 1], [1, 2], [2, 3], [3, 4], [0, 5], [5, 6], [6, 2], [6, 7], [7, 8], [4, 8], [5, 9], [9, 10], [10, 7], [2, 11], [11, 4], [11, 7], [7, 3]];
+    const JAM = 7;
+    const lines = E.map(([a, b]) => `<line x1="${P[a][0]}" y1="${P[a][1]}" x2="${P[b][0]}" y2="${P[b][1]}" stroke="#1E1E1E" stroke-width=".3" stroke-dasharray=".9 .6"/>`).join('');
+    const dots = P.map(([x, y], i) => `<rect x="${x - 1}" y="${y - 1}" width="2" height="2" fill="${i === JAM ? '#F386A1' : '#1E1E1E'}" ${i === JAM ? 'id="jam"' : ''}/>`).join('');
+    const holo = R.box('h', { parent: body, id: 'holo', x: HX, y: HY, w: HW, h: HH,
+      html: `<svg viewBox="0 0 ${HW} ${HH}" preserveAspectRatio="none"><defs><pattern id="sl" width="${HW}" height=".9" patternUnits="userSpaceOnUse"><rect width="${HW}" height=".3" fill="#858585"/></pattern></defs>
+             <rect id="slr" width="${HW}" height="${HH}" fill="url(#sl)" fill-opacity=".4"/>${lines}${dots}<g id="bots"></g></svg>` });
+    // fog over the map, 7×3 tiles
+    const fog = [];
+    for (let j = 0; j < 3; j++) for (let i = 0; i < 7; i++) fog.push(R.box('fog', { parent: holo, x: i * HW / 7, y: j * HH / 3, w: HW / 7, h: HH / 3 }));
+    // the table and its cone of light
+    R.box('', { parent: body, id: 'table', x: HX + 18, y: HY + HH + 4, w: 20, h: 2.4 });
+    const beam = R.box('h', { parent: body, x: HX, y: HY + HH, w: HW, h: 4, html:
+      `<svg class="beam" width="100%" height="100%" viewBox="0 0 ${HW} 4" preserveAspectRatio="none"><polygon points="18,4 38,4 ${HW},0 0,0" fill="#F386A1" fill-opacity=".22"/></svg>` });
+    R.show(holo, open); R.show(beam, open);
+    R.box('floor', { parent: body, x: 0, y: 47, w: 77, h: 0 });
+
+    // the droids at work: each one runs its own route (an edge), its tile cleared around it
+    const workers = [[0, 1], [3, 4], [5, 9], [9, 10], [2, 11], [4, 8]];
+    const svgBots = R.$('#bots');
+    const bots = workers.map(() => { const r = document.createElementNS('http://www.w3.org/2000/svg', 'rect'); r.setAttribute('width', '1.4'); r.setAttribute('height', '1.4'); r.setAttribute('fill', '#1E1E1E'); r.style.display = 'none'; svgBots.append(r); return r; });
+    const tileOf = ([x, y]) => Math.min(2, Math.floor(y / (HH / 3))) * 7 + Math.min(6, Math.floor(x / (HW / 7)));
+    const wk = W('As AI'), aw = W('actual work');
+    const starts = workers.map((_, i) => R.lerp(wk, aw, i / (workers.length - 1)));
+    starts.forEach((t, i) => { const [a] = workers[i]; R.tl.set(fog[tileOf(P[a])], { opacity: 0 }, R.T(t)); R.sfx('blip', t, { vol: -8, freq: 500 * 2 ** (i / 8) }); });
+    const cnt = R.box('lbl h', { parent: body, x: 0, y: 49.4, html: 'Droids at work: <span id="dw">0</span>' });
+    R.show(cnt, wk);
+    R.count(R.$('#dw'), wk, aw - wk + 0.6, 0, 2400);
+    // procedural: the scanlines roll, the bots shuttle along their routes
+    const sl = R.$('#sl'), slr = R.$('#slr');
+    R.every(open, END, t => {
+      const k = t - open;
+      sl.setAttribute('patternTransform', `translate(0 ${((k * 1.8) % .9).toFixed(3)})`);
+      slr.setAttribute('fill-opacity', (.22 + .06 * Math.sin(k * 5.1)).toFixed(3));
+      workers.forEach(([a, b], i) => {
+        if (t < starts[i]) return;
+        const u = ((t - starts[i]) * 0.8 + i * 0.3) % 2, f = u < 1 ? u : 2 - u;
+        bots[i].style.display = '';
+        bots[i].setAttribute('x', (R.lerp(P[a][0], P[b][0], f) - .7).toFixed(2));
+        bots[i].setAttribute('y', (R.lerp(P[a][1], P[b][1], f) - .7).toFixed(2));
+      });
+    });
+
+    // Obi-Wan (from the 3week video), stretched tall (10×35): hooded robe, beard, tunic, a datapad under his arm
+    const OB = S(['...kkkk...', '..kkkkkk..', '..kppppk..', '..pkppkp..', '..pppppp..', '..wwppww..', '..wwwwww..', '...wwww...', '.kkwwwwkk.', 'kkkwwwwkkk',
+      'kkkwwwwkkk', 'kkkwwwwkkk', 'kkkwwwwkkk', 'kkkkkkkkkk', 'kkkwwwwkkk', 'kkkwwwwwwk', 'kkkwwpwwwk', 'kkkwwwwwwk', 'kkkwwwwkkk', 'kkkwwwwkkk',
+      'kkkwwwwkkk', 'kkkwwwwkkk', 'kkkwwwwkkk', 'kkkwwwwkkk', 'kkkwwwwkkk', 'kkkwwwwkkk', 'kkkwwwwkkk', 'kkkwwwwkkk', 'kk.w..w.kk', 'kk.w..w.kk',
+      'k..w..w..k', '...w..w...', '...w..w...', '...k..k...', '..kk..kk..']);
+    const AC = .78, AH = OB.length * AC;
+    R.box('', { parent: body, x: 4, y: 47 - AH, w: 10 * AC, h: AH, html: R.pix(OB, AC) });
+
+    // "see the whole map": the unseen tiles light pink, the jam pulses, Obi-Wan points at it
+    const sw = W('see the whole'), mp = W('map', sw);
+    const order = fog.map((f, i) => i).sort((a, b) => (a % 7) - (b % 7) || a - b);
+    const mine = order.filter(i => !workers.some(([a]) => tileOf(P[a]) === i));   // the tiles the droids never saw
+    mine.forEach((i, n) => R.tl.set(fog[i], { background: 'rgba(243, 134, 161, .34)', borderColor: 'rgba(243, 134, 161, .5)' }, R.T(R.lerp(sw, mp + 0.2, n / (mine.length - 1)))));
+    R.sfx('choir', sw, { vol: -8 });
+    R.sfx('secret', mp, { vol: -6 });
+    const jam = R.$('#jam');
+    R.every(mp, END, t => { const on = Math.floor((t - mp) * 3.75) % 2 === 0; jam.setAttribute('width', on ? 3 : 2); jam.setAttribute('height', on ? 3 : 2); jam.setAttribute('x', P[JAM][0] - (on ? 1.5 : 1)); jam.setAttribute('y', P[JAM][1] - (on ? 1.5 : 1)); });
+    const hx = 4 + 9.5 * AC, hy = 47 - AH + 16 * AC;
+    const pointer = R.box('h', { parent: body, x: 0, y: 0, w: 77, h: 47, html:
+      `<svg class="beam" width="100%" height="100%" viewBox="0 0 77 47" preserveAspectRatio="none"><line x1="${hx}" y1="${hy}" x2="${HX + P[JAM][0]}" y2="${HY + P[JAM][1]}" stroke="#F386A1" stroke-width=".5" stroke-dasharray="1 .6"/></svg>` });
+    R.show(pointer, mp);
+    R.text(bar, mp, 'Systems view · jam found');
+
+    // "valuable"
+    const val = R.box('chip-inv h', { parent: body, id: 'val', x: 45, y: 48.6, html: 'Navigator · ×4.7' });
+    const vl = W('valuable.');
+    R.show(val, vl); R.sfx('coin', vl, { vol: -3 });
+    R.done(END);
+  </script>
+</body>
+</html>

@@ -1,0 +1,77 @@
+<!doctype html>
+<!-- 06-new-mazes: "we started developing new mazes known as post quantum that can withstand even a quantum computer."
+     Layers:
+     maze   "developing" → PostQuantum.maze opens; "new mazes" → a far denser maze builds; "post quantum" → its label
+            (POST-QUANTUM · lattice · 768 dims); "withstand" → the ornithopter flies in, but the pink barely spreads:
+            it noses into a corridor and back out, ETA ∞
+     stamp  "quantum computer" → ✓ WITHSTANDS stamped over it -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>06-new-mazes</title>
+  <link rel="stylesheet" href="retro.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="dune.js"></script>
+  <style>
+    .tag { position: absolute; font: calc(var(--u) * 3.4)/1 var(--f-pixel); white-space: nowrap; color: var(--ink-55); }
+    #ok { position: absolute; font-size: calc(var(--u) * 5.4); padding: calc(var(--u) * 1) calc(var(--u) * 1.6); transform: rotate(-6deg); border: var(--hair) solid var(--accent); }
+  </style>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = R.w("So we started", 0);
+    const END = 35.53, W = p => R.w(p, R.START - 0.1);
+
+    const A = R.win({ title: 'PostQuantum.maze', right: 'lvl 2', variant: 'paper', x: 9, y: 21, w: 82, h: 35, body: '', layer: 'maze' });
+    R.open(A, W('developing'), { from: { x: 50, y: 70 } });
+    const ab = A.querySelector('.win__body'), bar = A.querySelector('.win__bar .r');
+    // the dense maze (same seed, size and place as 07)
+    const CS = 2.3, COLS = 31, MX = 3, MY = 0.6;
+    const Z = DU.maze(ab, { cols: COLS, rows: 9, cs: CS, t: .4, seed: 11, x: MX, y: MY, entry: 2, exit: 7, hidden: true });
+    const at = c => { const [x, y] = Z.centre(c); return [MX + x, MY + y]; };
+    const ba = W('new mazes'), bb = W('known') - 0.05;
+    Z.walls.forEach(w => R.show(w, ba + (bb - ba) * R.clamp(w._g.x / (COLS * CS))));
+    for (let t = ba; t < bb; t += 2 / 15) R.sfx('tick', t, { vol: -6, layer: 'maze' });
+    R.sfx('powerup', ba, { vol: -10, layer: 'maze' });
+    const [, gy] = Z.centre(Z.goal);
+    const lock = R.box('h', { parent: ab, x: MX + COLS * CS + 0.6, y: MY + gy - 2.5, html: R.pix(DU.LOCK, .5) });
+    R.show(lock, bb); R.sfx('lock', bb, { vol: -3, layer: 'maze' });
+
+    // its name
+    const PQ = W('post quantum');
+    const lab = R.box('chip-inv h', { parent: ab, x: MX, y: 22.2, html: 'POST-QUANTUM' });
+    const dims = R.box('tag h', { parent: ab, x: MX + 25, y: 23, html: 'lattice · 768 dims' });
+    R.show(lab, PQ); R.show(dims, PQ + 0.3);
+    R.sfx('stab', PQ, { vol: -8, layer: 'maze' });
+    R.text(bar, PQ, 'lvl 2 · post-quantum');
+
+    // the ornithopter tries: the pink barely spreads, it noses in and backs out
+    const TC = .26, TW = 24 * TC, TH = 9 * TC;
+    const th = R.box('h', { parent: ab, html: R.pixAnim([DU.THOP_UP, DU.THOP_LEVEL], TC) });
+    th.dataset.bleed = '';
+    const WS = W('withstand'), [sx, sy] = at(Z.start);
+    R.show(th, WS); R.flip(th.firstChild, WS, END, { fps: 10 });
+    R.path(th, [[WS, -TW, sy - TH / 2], [WS + 0.4, sx - TW / 2, sy - TH / 2 - 0.4]]);
+    R.sfx('rev', WS, { vol: -8, layer: 'maze' });
+    const D = 9;   // how far the pink gets: a few cells, slower and slower
+    Z.fills.forEach((f, c) => { if (Z.dist[c] <= D) R.tl.set(f, { autoAlpha: .42 }, R.T(WS + 0.45 + 1.7 * (Z.dist[c] / D) ** 1.7)); });
+    const probe = Z.path.slice(0, 6).map(at).map(([x, y]) => [x, y - 0.3]);
+    DU.fly(th, [...probe, ...probe.slice(0, 5).reverse()], WS + 0.45, END - 0.1, { w: TW, h: TH });
+    const QC = W('quantum computer');
+    R.sfx('bump', QC - 0.3, { vol: -6, layer: 'maze' });
+    R.text(bar, QC - 0.3, 'thopter · ETA ∞');
+
+    // ---- the stamp ----
+    const ok = R.box('chip-inv h', { id: 'ok', x: 50, y: 38, html: '✓ WITHSTANDS', layer: 'stamp' });
+    R.show(ok, QC); R.flash(ok, QC + 0.07, 1);
+    R.sfx('lock', QC, { vol: 0, layer: 'stamp' });
+    R.sfx('fanfare', QC + 0.05, { vol: -8, layer: 'stamp' });
+    R.done(END);
+  </script>
+</body>
+</html>
