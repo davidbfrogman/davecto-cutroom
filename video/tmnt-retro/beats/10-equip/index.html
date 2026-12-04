@@ -1,0 +1,84 @@
+<!doctype html>
+<!-- 10-equip: tools, data and skills, not a bigger model, as an RPG status screen. Layers:
+     sheet  AI.sav: Leo is "your AI", MODEL v1.0 stays put; "tools" / "data" / "skills" → a wrench, a floppy and a
+            scroll drop into his three slots
+     power  his power bar: a notch per item, then "significantly more powerful" → it fills, 12 → 87
+     store  "without ever upgrading the model" → an Upgrade model $200/mo button, struck out on "upgrading": NOT NEEDED -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>10-equip</title>
+  <link rel="stylesheet" href="retro.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="tmnt.js"></script>
+  <style>
+    .kv { position: absolute; font: calc(var(--u) * 3.6)/1 var(--f-pixel); white-space: pre; }
+    .slot { position: absolute; width: calc(var(--u) * 9); height: calc(var(--u) * 9); border: var(--hair) solid var(--ink); background: var(--win); display: flex; align-items: center; justify-content: center; }
+    .sl { position: absolute; font: calc(var(--u) * 3)/1 var(--f-pixel); width: calc(var(--u) * 9); text-align: center; }
+    .pw .seg i { height: calc(var(--u) * 3.4); }
+    .pw .seg i.on { background: var(--accent); }
+    .pn { position: absolute; font: calc(var(--u) * 4.2)/1 var(--f-pixel); white-space: nowrap; }
+    #btn { position: absolute; font: calc(var(--u) * 3.8)/1 var(--f-pixel); background: var(--win-2); border: var(--hair) solid var(--ink); box-shadow: calc(var(--u) * .5) calc(var(--u) * .5) 0 var(--ink); padding: calc(var(--u) * 1.2) calc(var(--u) * 1.6); white-space: nowrap; }
+    .strike { position: absolute; height: calc(var(--u) * .6); background: var(--accent); }
+    #nn { position: absolute; font-size: calc(var(--u) * 4.4); transform: rotate(-6deg); border: var(--hair) solid var(--accent); padding: calc(var(--u) * .6) calc(var(--u) * 1.2); }
+  </style>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = R.w("Giving your AI", 0);
+    const END = 70.40, W = p => R.w(p, R.START - 0.1);
+
+    // ---- the status screen ----
+    const S = R.win({ title: 'AI.sav · STATUS', right: 'LV 1', variant: 'paper', x: 9, y: 21, w: 82, h: 36, body: '', layer: 'sheet' });
+    R.open(S, W('AI'), { from: { x: 45, y: 85 } });
+    const sb = S.querySelector('.win__body');
+    const LC = .64, leo = TM.turtle('leo', { grin: true });
+    R.box('', { parent: sb, x: .6, y: 1, html: R.pix(leo, LC) });
+    R.box('kv', { parent: sb, x: 17, y: 1.6, html: 'NAME   your AI' });
+    R.box('kv', { parent: sb, x: 17, y: 6.2, html: 'MODEL  v1.0  (same)' });
+    const WRENCH = TM.check('wrench', ['.kk..kk...', '.kwkkwk...', '.kwwwwk...', '..kwwk....', '...kwwk...', '....kwwk..', '.....kwwk.', '......kwwk', '.......kk.']);
+    const FLOPPY = TM.check('floppy', ['kkkkkkkkk.', 'kwkppppkwk', 'kwkppppkwk', 'kwkkkkkkwk', 'kwwwwwwwwk', 'kwnnnnnnwk', 'kwnppppnwk', 'kwnppppnwk', 'kkkkkkkkkk']);
+    const SCROLL = TM.check('scroll', ['.kkkkkkkk.', 'kbppppppbk', '.kpkkkkpk.', '.kppppppk.', '.kpkkkkpk.', '.kppppppk.', '.kpkkpppk.', 'kbppppppbk', '.kkkkkkkk.']);
+    const items = [['TOOLS', WRENCH, 'tools'], ['DATA', FLOPPY, 'data'], ['SKILLS', SCROLL, 'skills']];
+    const got = items.map(([name, px, w], i) => {
+      const x = 17 + i * 14, t = W(w);
+      const slot = R.box('slot', { parent: sb, x, y: 12.4 });
+      R.box('sl', { parent: sb, x, y: 22.6, html: name });
+      const ic = R.box('h', { parent: slot, html: R.pix(px, .72), style: { position: 'static' } });
+      R.show(ic, t); R.tl.set(slot, { backgroundColor: '#F386A1' }, R.T(t));
+      R.sfx('keyget', t, { vol: -7, layer: 'sheet' });
+      return t;
+    });
+
+    // ---- power ----
+    const P = R.win({ title: 'Power', right: 'no upgrade', variant: 'paper', x: 9, y: 60, w: 82, h: 16, body: '', layer: 'power' });
+    R.open(P, W('access'), { from: { x: 45, y: 85 } });
+    const pb = P.querySelector('.win__body');
+    const bar = R.box('pw', { parent: pb, x: 1.6, y: 2.4, w: 52, html: R.seg(16) }), cells = [...bar.querySelectorAll('i')];
+    const pn = R.box('pn', { parent: pb, x: 57, y: 2, html: 'PWR 12' });
+    const SIG = W('significantly'), POW = W('powerful');
+    const lvl = t => t < got[0] ? 2 : t < got[1] ? 4 : t < got[2] ? 6 : t < SIG ? 8 : Math.round(R.lerp(8, 14, (t - SIG) / (POW - SIG)));
+    const pwr = t => t < SIG ? [12, 23, 34, 45][Math.min(3, got.filter(g => g <= t).length)] : Math.round(R.lerp(45, 87, (t - SIG) / (POW - SIG)));
+    R.every(R.START, END, t => { const n = lvl(t); cells.forEach((c, k) => c.classList.toggle('on', k < n)); pn.textContent = `PWR ${pwr(t)}`; });
+    R.sfx('arpup', SIG - 0.2, { vol: -10, layer: 'power' });
+    R.sfx('powerup', POW, { vol: -5, layer: 'power' });
+
+    // ---- the upgrade you don't need ----
+    const U = R.win({ title: 'Store.app', right: 'models', variant: 'paper', x: 9, y: 112, w: 82, h: 22, body: '', layer: 'store' });
+    R.open(U, W('without'), { from: { x: 45, y: 85 } });
+    const ub = U.querySelector('.win__body');
+    const btn = R.box('', { parent: ub, id: 'btn', x: 2, y: 3, html: 'Upgrade model · $200/mo' });
+    const UP = W('upgrading');
+    const st = R.box('strike h', { parent: ub, x: 1, y: 6, w: 50 });
+    R.show(st, UP); R.sfx('strike', UP, { vol: -4, layer: 'store' });
+    const nn = R.box('chip-inv h', { parent: ub, id: 'nn', x: 50, y: 4, html: 'NOT NEEDED' });
+    R.show(nn, W('model.')); R.sfx('cancel', W('model.'), { vol: -4, layer: 'store' });
+    R.done(END);
+  </script>
+</body>
+</html>

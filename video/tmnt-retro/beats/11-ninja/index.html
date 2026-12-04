@@ -1,0 +1,91 @@
+<!doctype html>
+<!-- 11-ninja: comment NINJA, five more tips, free. Layers:
+     delivery  "five more tips" → a pizza box marked 5 MORE TIPS; "send them to you" → it opens on a five-slice pie;
+               "free" → FREE · $0.00
+     comment   "comment Ninja" → NINJA types into the comment box and posts on "below"; "follow" → FOLLOW + pressed
+     crew      below the chest: Splinter and the four turtles line up on "Teenage Mutant Ninja Turtles" and cheer
+               on "follow along", COWABUNGA! -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>11-ninja</title>
+  <link rel="stylesheet" href="retro.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="tmnt.js"></script>
+  <style>
+    .inp { position: absolute; height: calc(var(--u) * 7); border: var(--hair) solid var(--ink); background: var(--paper); }
+    .ph { position: absolute; font: calc(var(--u) * 3.6)/1 var(--f-pixel); color: var(--grey); white-space: nowrap; }
+    .txt { position: absolute; font: calc(var(--u) * 4.4)/1 var(--f-pixel); white-space: pre; }
+    .cur { position: absolute; width: calc(var(--u) * 1.6); height: calc(var(--u) * 4); background: var(--ink); }
+    .btn { position: absolute; font: calc(var(--u) * 3.6)/1 var(--f-pixel); background: var(--win-2); border: var(--hair) solid var(--ink); box-shadow: calc(var(--u) * .5) calc(var(--u) * .5) 0 var(--ink); padding: calc(var(--u) * 1.2) calc(var(--u) * 1.4); white-space: nowrap; }
+    .btn.pk { background: var(--accent); }
+    .box { position: absolute; background: var(--paper); border: var(--hair) solid var(--ink); }
+    .box .lid { position: absolute; left: 0; right: 0; top: 0; height: 28%; background: var(--win-2); border-bottom: var(--hair) solid var(--ink); }
+    .box .stripe { position: absolute; left: 0; right: 0; top: 28%; height: 12%; background: var(--accent); border-bottom: var(--hair) solid var(--ink); }
+    .box .bl { position: absolute; left: 0; right: 0; top: 50%; text-align: center; font: calc(var(--u) * 4.6)/1 var(--f-pixel); }
+    .box .bs { position: absolute; left: 0; right: 0; top: 72%; text-align: center; font: calc(var(--u) * 2.8)/1 var(--f-pixel); color: var(--ink-55); }
+    .side { position: absolute; font: calc(var(--u) * 3.6)/1.25 var(--f-pixel); white-space: pre; }
+    #free { position: absolute; font-size: calc(var(--u) * 4.6); }
+    #cow { position: absolute; font-size: calc(var(--u) * 4.6); }
+  </style>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = R.w("If you want five", 0);
+    const END = 78.18, W = p => R.w(p, R.START - 0.1);
+
+    // ---- the delivery: five more tips, in a pizza box ----
+    const D = R.win({ title: 'Delivery', right: '30 min or less', variant: 'paper', x: 9, y: 41, w: 82, h: 30, body: '', layer: 'delivery' });
+    R.open(D, W('five'), { from: { x: 55, y: 85 } });
+    const db = D.querySelector('.win__body');
+    const box = R.box('box', { parent: db, x: 2, y: 1.2, w: 24, h: 21, html: '<div class="lid"></div><div class="stripe"></div><div class="bl">5 MORE TIPS</div><div class="bs">hot · fresh</div>' });
+    const SEND = W('send them'), FREE = W('free');
+    const pie = R.box('h', { parent: db, x: 3, y: .4, html: R.pix(TM.pie({ d: 30, n: 5 }), .7) });
+    R.hide(box, SEND); R.show(pie, SEND);
+    R.sfx('chest', SEND - 0.5, { vol: -8, layer: 'delivery' });
+    const side = R.box('side h', { parent: db, x: 29, y: 2, html: 'TIP 5  ·  TIP 6  ·  TIP 7\nTIP 8  ·  TIP 9' });
+    R.show(side, SEND + 0.2); R.sfx('pop', SEND + 0.2, { vol: -7, layer: 'delivery' });
+    const free = R.box('chip-inv h', { parent: db, id: 'free', x: 29, y: 13.4, html: 'FREE · $0.00' });
+    R.show(free, FREE); R.flash(free, FREE + 0.07, 1); R.sfx('coin', FREE, { vol: -4, layer: 'delivery' });
+
+    // ---- the comment ----
+    const C = R.win({ title: 'Comments', right: '1 new', variant: 'paper', x: 9, y: 21, w: 82, h: 17, body: '', layer: 'comment' });
+    const co = R.open(C, W('comment'), { from: { x: 55, y: 85 } });
+    const cb = C.querySelector('.win__body');
+    const inp = R.box('inp', { parent: cb, x: 1.4, y: 1.6, w: 48 });
+    const ph = R.box('ph', { parent: inp, x: 1.4, y: 1.6, html: 'Add a comment…' });
+    const txt = R.box('txt type', { parent: inp, x: 1.4, y: 1.2, html: 'NINJA' });
+    const CM = Math.max(co, W('Ninja below'));
+    R.hide(ph, CM); R.type(txt, CM, 14);
+    const cur = R.box('cur', { parent: inp, x: 1.4, y: 1.4 });
+    R.every(co, END, t => { cur.style.left = R.u((1.4 + (t < CM ? 0 : Math.min(5, Math.floor((t - CM) * 14))) * 2.25).toFixed(2)); cur.style.opacity = Math.floor(t * 2) % 2 ? 0 : 1; });
+    const post = R.box('btn', { parent: cb, x: 52, y: 1.6, html: 'Post' });
+    R.press(post, W('below'), { sfx: 'confirm' });
+    const fol = R.box('btn pk h', { parent: cb, x: 64, y: 1.6, html: 'Follow +' });
+    R.show(fol, W('follow') - 0.15); R.press(fol, W('follow') + 0.1, { sfx: 'thunk' });
+
+    // ---- the crew lines up, then cheers ----
+    const CC = .52, BASE = 140;
+    const sp = TM.splinter(), sh = sp.length * CC;
+    const spl = R.box('h', { x: 9, y: BASE - sh, html: R.pix(sp, CC), layer: 'crew' });
+    R.show(spl, W('Teenage')); R.sfx('jump', W('Teenage'), { vol: -8, layer: 'crew' });
+    const FOL = W('follow along');
+    ['leo', 'raph', 'don', 'mikey'].forEach((who, i) => {
+      const t = W(['Mutant', 'Ninja', 'Turtles', 'comment'][i]), x = 25 + i * 16;
+      const a = TM.turtle(who), b = TM.turtle(who, { pose: 'cheer', grin: true });
+      const st = R.box('h', { x, y: BASE - a.length * CC, html: R.pix(a, CC), layer: 'crew' });
+      const ch = R.box('h', { x, y: BASE - b.length * CC, html: R.pix(b, CC), layer: 'crew' });
+      R.show(st, t); R.sfx('jump', t, { vol: -8, layer: 'crew' });
+      R.hide(st, FOL); R.show(ch, FOL);
+    });
+    const cow = R.box('chip-inv h', { id: 'cow', x: 9, y: 108, html: 'COWABUNGA!', layer: 'crew' });
+    R.show(cow, FOL); R.sfx('fanfare', FOL, { vol: -5, layer: 'crew' });
+    R.done(END);
+  </script>
+</body>
+</html>

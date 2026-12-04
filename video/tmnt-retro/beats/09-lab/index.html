@@ -1,0 +1,89 @@
+<!doctype html>
+<!-- 09-lab: build tools. Layers:
+     title  "Four, build tools" → TIP 4 · BUILD TOOLS
+     lab    Donnie's lab: "so rad" → RAD ✣; "builds tools" → a gadget goes together piece by piece on the blueprint, TOOL v1.0
+     weak   Enemy.scan: a Foot Soldier; "exploit" → a scan line sweeps him; "weaknesses" → it locks on his knees,
+            WEAK POINT, zap, and he's down: K.O. -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>09-lab</title>
+  <link rel="stylesheet" href="retro.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="tmnt.js"></script>
+  <style>
+    .bp { position: absolute; border: var(--hair) dashed var(--ink-55);
+          background-image: linear-gradient(var(--win) 1px, transparent 1px), linear-gradient(90deg, var(--win) 1px, transparent 1px); background-size: calc(var(--u) * 2) calc(var(--u) * 2); }
+    .lbl { position: absolute; font: calc(var(--u) * 3)/1 var(--f-pixel); white-space: nowrap; color: var(--ink-55); }
+    .pc { position: absolute; border: var(--hair) solid var(--ink); }
+    .grip { background: var(--ink); }
+    .body { background: var(--win-2); }
+    .coil { background: repeating-linear-gradient(90deg, var(--ink) 0 calc(var(--u) * .5), var(--paper) 0 calc(var(--u) * 1)); }
+    .dish { background: var(--accent); clip-path: polygon(0 50%, 100% 0, 100% 100%); border: 0; }
+    .floor { position: absolute; border-top: var(--hair) solid var(--ink); }
+    .scan { position: absolute; height: calc(var(--u) * .6); background: var(--accent); opacity: .8; }
+    .xh { position: absolute; width: calc(var(--u) * 7); height: calc(var(--u) * 7); border: calc(var(--u) * .7) solid var(--accent); }
+    .tag { position: absolute; font-size: calc(var(--u) * 3.2) !important; white-space: nowrap; }
+  </style>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = R.w("Four, build tools", 0);
+    const END = 63.03, W = p => R.w(p, R.START - 0.1);
+
+    const ti = R.box('chip-inv h', { x: 9, y: 21, html: 'TIP 4 · BUILD TOOLS', layer: 'title' });
+    R.show(ti, W('Four')); R.sfx('stab', W('build tools'), { vol: -6, layer: 'title' });
+
+    // ---- Donnie's lab ----
+    const L = R.win({ title: 'Donnie.lab', right: 'R&D', variant: 'paper', x: 9, y: 26.5, w: 49, h: 39, body: '', layer: 'lab' });
+    R.open(L, W("Donatello's"), { from: { x: 55, y: 80 } });
+    const lb = L.querySelector('.win__body'), FLOOR = 31.4;
+    R.box('floor', { parent: lb, x: 0, y: FLOOR, w: 47.6 });
+    const DC = .6, don = TM.turtle('don', { grin: true }), dh = don.length * DC;
+    R.box('', { parent: lb, x: .4, y: FLOOR - dh, html: R.pix(don, DC) });
+    const rad = R.box('chip-inv h', { parent: lb, x: 1.4, y: 1.4, html: 'RAD ✣' });
+    R.show(rad, W('rad')); R.sfx('pop', W('rad'), { vol: -4, layer: 'lab' });
+    R.box('bp', { parent: lb, x: 15.6, y: 7, w: 30.6, h: 18 });
+    R.box('lbl', { parent: lb, x: 15.6, y: 3.2, html: 'BLUEPRINT · grabber' });
+    // the gadget, piece by piece
+    const parts = [['grip', 21, 16, 3, 7], ['body', 19, 12, 13, 5], ['coil', 32, 12.6, 6, 3.8], ['dish', 38, 10, 6, 9]]
+      .map(([c, x, y, w, h]) => R.box(`pc ${c} h`, { parent: lb, x, y, w, h }));
+    const BT = W('builds');
+    R.stagger(parts, BT, W('that'), { sfx: 'pushblock', vol: -10 });
+    const v = R.box('chip-inv h', { parent: lb, x: 16.6, y: 26.6, html: 'TOOL v1.0 ✓' });
+    R.show(v, W('that') + 0.1); R.sfx('itemget', W('that') + 0.1, { vol: -8, layer: 'lab' });
+
+    // ---- the enemy: a Foot Soldier, and his weak point ----
+    const E = R.win({ title: 'Enemy.scan', right: 'FOOT', variant: 'paper', x: 60, y: 26.5, w: 31, h: 39, body: '', layer: 'weak' });
+    R.open(E, W('because'), { from: { x: 55, y: 80 } });
+    const eb = E.querySelector('.win__body'), FC = .68, FS = TM.foot(), fw = 18 * FC, fh = FS.length * FC;
+    const bx = (29.6 - fw) / 2, by = 31.4 - fh;
+    R.box('floor', { parent: eb, x: 0, y: 31.4, w: 29.6 });
+    const foot = R.box('', { parent: eb, x: bx, y: by, html: R.pix(FS, FC) });
+    // knocked out: the same soldier, eyes out, lying on the floor (turned a quarter about his middle)
+    const ko = R.box('h', { parent: eb, x: 14.8 - fw / 2, y: 31.4 - fw / 2 - fh / 2, html: R.pix(TM.foot({ ko: true }), FC), style: { transform: 'rotate(-90deg)' } });
+    const scan = R.box('scan h', { parent: eb, x: 1, y: by, w: 27.6 });
+    const EX = W('exploit'), WK = W('weaknesses');
+    R.show(scan, EX); R.hide(scan, WK);
+    R.every(EX, WK, t => { const k = ((t - EX) / 0.5) % 1; scan.style.top = R.u((by + k * fh).toFixed(2)); });
+    R.sfx('sweep', EX, { vol: -8, layer: 'weak' });
+    // lock on his knees (row 29)
+    const cx = bx + 9 * FC, cy = by + 29.5 * FC;
+    const xh = R.box('xh h', { parent: eb, x: cx - 3.5, y: cy - 3.5 });
+    R.show(xh, WK); R.sfx('lock', WK, { vol: -4, layer: 'weak' });
+    const tag = R.box('tag chip-inv h', { parent: eb, x: 1, y: 1, html: 'WEAK: knees' });
+    R.show(tag, WK);
+    const ZAP = WK + 0.3, DOWN = ZAP + 0.27;
+    R.flash(foot, ZAP, 2); R.hide(foot, DOWN); R.hide(xh, DOWN); R.show(ko, DOWN);
+    const k1 = R.box('tag chip-inv h', { parent: eb, x: 1, y: 1, html: 'K.O. ✓' });
+    R.hide(tag, DOWN); R.show(k1, DOWN);
+    R.sfx('zap', ZAP, { vol: -5, layer: 'weak' }); R.sfx('stomp', DOWN, { vol: -5, layer: 'weak' }); R.sfx('poof', DOWN + 0.05, { vol: -7, layer: 'weak' });
+    R.done(END);
+  </script>
+</body>
+</html>

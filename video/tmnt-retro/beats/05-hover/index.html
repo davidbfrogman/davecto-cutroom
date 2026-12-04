@@ -1,0 +1,72 @@
+<!doctype html>
+<!-- 05-hover: stop micromanaging. Layers:
+     title  "Two, stop micromanaging" → TIP 2 · STOP MICROMANAGING
+     dojo   Leo practising his swings; "stand behind" → Splinter shuffles in right behind him; "telling him how to
+            swing" → a pile of instructions (higher. 12° left! elbow in! AGAIN.), and Leo freezes
+     nope   "his swords" → ✗ NOT SPLINTER'S WAY stamped over it -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>05-hover</title>
+  <link rel="stylesheet" href="retro.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="tmnt.js"></script>
+  <style>
+    .floor { position: absolute; border-top: var(--hair) solid var(--ink); }
+    .mat { position: absolute; height: calc(var(--u) * 1.2); background: var(--win-2); }
+    .say { position: absolute; font-size: calc(var(--u) * 3.6) !important; white-space: nowrap; }
+    #nope { position: absolute; font-size: calc(var(--u) * 5.4); padding: calc(var(--u) * 1) calc(var(--u) * 1.6); transform: rotate(-6deg); border: var(--hair) solid var(--accent); }
+    .sweat { position: absolute; font: calc(var(--u) * 4)/1 var(--f-pixel); }
+  </style>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = R.w("Two, stop micromanaging", 0);
+    const END = 34.83, W = p => R.w(p, R.START - 0.1);
+
+    const ti = R.box('chip-inv h', { x: 9, y: 21, html: 'TIP 2 · STOP MICROMANAGING', layer: 'title' });
+    R.show(ti, W('Two')); R.sfx('stab', W('stop'), { vol: -6, layer: 'title' });
+
+    // ---- the dojo ----
+    const D = R.win({ title: 'Dojo.cam', right: 'training', variant: 'paper', x: 9, y: 26.5, w: 82, h: 29.5, body: '', layer: 'dojo' });
+    const dop = R.open(D, W('micromanaging'), { from: { x: 50, y: 70 } });
+    const db = D.querySelector('.win__body'), FLOOR = 21.2;
+    R.box('mat', { parent: db, x: 0, y: FLOOR, w: 80.6 });
+    R.box('floor', { parent: db, x: 0, y: FLOOR, w: 80.6 });
+    // Leo swings: the sword switches sides every other frame-pair, until he's told how
+    const LC = .6, leo = TM.turtle('leo'), lh = leo.length * LC;
+    const swing = R.box('', { parent: db, x: 10, y: FLOOR - lh, html: R.pixAnim([leo, TM.flipX(leo)], LC) });
+    const TOLD = W('telling');
+    R.flip(swing.firstChild, dop, TOLD, { fps: 5 });
+    for (let t = dop + 0.2; t < TOLD; t += 0.4) R.sfx('sword', t, { vol: -12, layer: 'dojo' });
+    const sweat = R.box('sweat h', { parent: db, x: 24, y: FLOOR - lh - 1, html: '…' });
+    R.show(sweat, W('how to'));
+    // Splinter shuffles in right behind him
+    const SC = .45, sp = TM.splinter(), sh = sp.length * SC;
+    const spl = R.box('h', { parent: db, x: 64, y: FLOOR - sh, html: R.pix(TM.flipX(sp), SC) });
+    const ST = W('stand behind');
+    R.show(spl, ST);
+    R.path(spl, [[ST, 64, FLOOR - sh], [W('Leonardo'), 25, FLOOR - sh]]);
+    R.sfx('pushblock', ST, { vol: -10, layer: 'dojo' });
+    // the instructions pile up
+    [['higher.', 'telling', 40, 1], ['12° left!', 'him', 52, 6], ['elbow IN!', 'how', 40, 11], ['no. AGAIN.', 'swing', 54, 14.6]].forEach(([s, w, x, y]) => {
+      const b = R.box('say chip h', { parent: db, x, y, html: s });
+      R.show(b, W(w)); R.sfx('talk', W(w), { vol: -9, layer: 'dojo' });
+    });
+
+    // ---- nope ----
+    const no = R.box('chip-inv h', { id: 'nope', x: 17, y: 37, html: "✗ NOT SPLINTER'S WAY", layer: 'nope' });
+    R.show(no, W('swords')); R.flash(no, W('swords') + 0.07, 1);
+    R.sfx('cancel', W('swords'), { vol: -3, layer: 'nope' });
+    R.sfx('strike', W('swords'), { vol: -5, layer: 'nope' });
+    // the next shot starts as he leans in: clear out two frames early
+    R.hide(D, 34.72); R.hide(no, 34.72);
+    R.done(END);
+  </script>
+</body>
+</html>

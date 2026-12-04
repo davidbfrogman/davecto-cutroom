@@ -1,0 +1,137 @@
+<!doctype html>
+<!-- 10-endor: is the path straight enough for AI to drive, or do you want a human at the intersections = a
+     landspeeder on autopilot through the Endor forest, side on. Speeder.Cam below the chest: grey pines stream
+     past, a mini-map in the corner tracks the route; "straight enough" → Path:
+     straight ✓; "AI to drive along it" → AUTOPILOT (a pink glow in the driver's seat), the speeder speeds up, pink speed lines; "it?" → a fork sign
+     scrolls in and the speeder brakes to a stop, ? blinking; "human" → a tall guide in a vest steps up at the sign and
+     flags it through with a pink flag; "intersections" → the next fork scrolls in with a second guide already
+     waving, and the mini-map marks both forks pink. -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>10-endor</title>
+  <link rel="stylesheet" href="retro.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <style>
+    #scene { position: absolute; overflow: hidden; }
+    .ground { position: absolute; left: 0; right: 0; border-top: var(--hair) solid var(--ink); }
+    .dash { position: absolute; height: var(--hair);
+            background: repeating-linear-gradient(90deg, var(--ink-55) 0 calc(var(--u) * 2), transparent calc(var(--u) * 2) calc(var(--u) * 5)); }
+    .sign { position: absolute; }
+    .sign b { position: absolute; left: 45%; top: calc(var(--u) * 4); width: calc(var(--u) * .6); height: calc(var(--u) * 9); background: var(--ink); }
+    .sign span { position: absolute; left: 0; top: 0; background: var(--paper); border: var(--hair) solid var(--ink); white-space: nowrap;
+                 font: calc(var(--u) * 3.4)/1 var(--f-pixel); padding: calc(var(--u) * .4) calc(var(--u) * .7) calc(var(--u) * .6); }
+    #q { position: absolute; font: calc(var(--u) * 5.6)/1 var(--f-pixel); padding: 0 calc(var(--u) * .9) calc(var(--u) * .3); }
+    .lines { position: absolute; height: calc(var(--u) * 3.6);
+             background: repeating-linear-gradient(180deg, var(--accent) 0 calc(var(--u) * .4), transparent calc(var(--u) * .4) calc(var(--u) * 1.2)); }
+    #mini { position: absolute; background: var(--paper); border: var(--hair) solid var(--ink); }
+    #mini svg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+    .chip { font-size: calc(var(--u) * 3.4); }
+  </style>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = R.w("Then, ask yourself", 0);
+    const END = 68.10, W = p => R.w(p, R.START - 0.1);
+    const S = rows => { if (rows.some(r => r.length !== rows[0].length)) throw new Error('sprite rows differ'); return rows; };
+    const A = R.win({ title: 'Speeder.Cam', right: 'Endor · cruising', variant: 'paper', x: 9, y: 88, w: 82, h: 48, body: '' });
+    const open = R.open(A, R.START, { from: { x: 52, y: 70 } });
+    const body = A.querySelector('.win__body'), bar = A.querySelector('.win__bar .r');
+
+    // ---- speed through time, and the distance it adds up to (precomputed on twos) ----
+    const ai = W('AI to'), dr = R.we('along it?', ai), stop = dr + 0.4, hu = W('human'), go = hu + 0.3, it = W('intersections?');
+    const v = t => t < ai ? 12 : t < dr ? R.lerp(12, 44, (t - ai) / 0.5) : t < stop ? R.lerp(44, 0, (t - dr) / 0.4) : t < go ? 0 : R.lerp(0, 30, (t - go) / 0.4);
+    const DT = 1 / 15, D = [0];
+    for (let t = open; t < END + 1; t += DT) D.push(D.at(-1) + v(t) * DT);
+    const d = t => { const k = (t - open) / DT, i = Math.max(0, Math.floor(k)); return R.lerp(D[i], D[i + 1] ?? D[i], k - i); };
+
+    // ---- the scene: far pines, the ground, the landspeeder ----
+    const SC = R.box('', { parent: body, id: 'scene', x: 0, y: 0, w: 77, h: 38 });
+    const GY = 33;
+    const PINE = S(['..k..', '.kwk.', '.kwk.', 'kwwwk', '.kwk.', 'kwwwk', 'kwwwk', 'kwwwk', '..k..', '..k..']);
+    R.seed(5);
+    const far = Array.from({ length: 9 }, (_, i) => { const c = .7 + R.rnd() * .4; return { el: R.box('', { parent: SC, x: 0, y: GY - 10 * c - 3, w: 5 * c, h: 10 * c, html: R.pix(PINE, c) }), x0: i * 10.5 + R.rnd() * 3 }; });
+    R.box('ground', { parent: SC, x: 0, y: GY, h: 0 });
+    const dash = R.box('dash', { parent: SC, x: 0, y: GY + 2.2, w: 90 });
+    // the speeder bike, side on, nose right; its nose light is pink (the autopilot)
+    // a landspeeder, side on, nose right: windshield, open cab with a pink autopilot glow in the seat, three back turbines, pink headlight
+    const BIKE = S(['............kk..........', '...........kpk..........', '.......nn.kppk..........', '.......nnkpppk..........',
+      '..kkkkkkkkkkkkkkkkkkkkk.', '.kwwwwwwwwwwwwwwwwwwwwwk', 'kkkwkwwwwwwwwwwwwwwwwwnk', 'kkkwkwwwwwwwwwwwwwwwwwwk', '.kkkkkkkkkkkkkkkkkkkkkk.']);
+    const BC = .9, BX = 8, BY = GY - 13;
+    const bike = R.box('', { parent: SC, x: BX, y: BY, w: 24 * BC, h: 9 * BC, html: R.pix(BIKE, BC), style: { zIndex: 1 } });
+    R.box('', { parent: SC, x: BX + 3, y: BY + 9 * BC + 2, w: 16, h: 0, style: { borderTop: 'var(--hair) dashed var(--ink-55)' } });   // its hover shadow
+    const lines = R.box('lines', { parent: SC, x: BX - 9, y: BY + 4.4, w: 8 });
+
+    // ---- signs and guides, placed along the road ----
+    const sign = (txt) => R.box('sign', { parent: SC, x: 90, y: GY - 13, w: 10, h: 13, html: `<b></b><span>${txt}</span>` });
+    const s1 = sign('◀ ? ▶'), s2 = sign('◀ ? ▶');
+    // world positions: sign 1 sits ahead of the bike's nose when it stops; sign 2 reaches the same spot on "intersections"
+    const AHEAD = 34, w1 = d(stop) + AHEAD, w2 = d(it) + AHEAD + 6;
+    // the guide, stretched tall (10×34): dark hair, white shirt, black vest, dark trousers. B = flagging, pink flag up
+    const GUIDE = up => S(['...kkkk...', '..kkkkkk..', '..kppppk..', '..pkppkp..', up ? '..pppppp.n' : '..pppppp..', up ? '...pppp.nn' : '...pppp...',
+      up ? '...kppk.kn' : '...kppk...', up ? '.kkkppkkp.' : '.kkkppkkk.', ...Array(9).fill(up ? 'kpkkppkk..' : 'kpkkppkkpk'),
+      up ? 'kpkkkkkk..' : 'kpkkkkkkpk', up ? '.p.kkkk...' : '.p.kkkk.p.', ...Array(13).fill('..kk..kk..'), '.kkk..kkk.', '.kkk..kkk.']);
+    const GC = .6, GH = 34 * GC;
+    const guide = () => R.box('h', { parent: SC, x: 90, y: GY - GH, w: 10 * GC, h: GH, html: R.pixAnim([GUIDE(false), GUIDE(true)], GC) });
+    const g1 = guide(), g2 = guide();
+    const q = R.box('chip-inv h', { parent: SC, id: 'q', style: { zIndex: 3 }, x: BX + 7, y: BY - 7, html: '?' });
+
+    R.every(open, END, t => {
+      const dd = d(t);
+      far.forEach(f => { f.el.style.left = R.u((((f.x0 - dd * .35) % 94 + 94) % 94 - 8).toFixed(2)); });
+      dash.style.left = R.u((-(dd % 5)).toFixed(2));
+      const x1 = w1 - dd + BX, x2 = w2 - dd + BX;
+      s1.style.left = R.u(x1.toFixed(2)); g1.style.left = R.u((x1 + 7).toFixed(2));
+      s2.style.left = R.u(x2.toFixed(2)); g2.style.left = R.u((x2 + 7).toFixed(2));
+      lines.style.display = v(t) > 25 ? 'block' : 'none';
+    });
+
+    // ---- the mini-map: the route, two forks, a dot ----
+    const mini = R.box('', { parent: body, id: 'mini', x: 51, y: 0, w: 26, h: 11, html: `<svg viewBox="0 0 26 11" preserveAspectRatio="none">
+      <path d="M1 7 L12 7 L15 4 L20 4 L23 2 M12 7 L16 10 M20 4 L23 7" fill="none" stroke="#1E1E1E" stroke-width=".35" stroke-dasharray=".8 .5"/>
+      <rect id="f1" x="11" y="6" width="2" height="2" fill="#FEFEFE" stroke="#1E1E1E" stroke-width=".3"/>
+      <rect id="f2" x="19" y="3" width="2" height="2" fill="#FEFEFE" stroke="#1E1E1E" stroke-width=".3"/>
+      <rect id="me" x="0" y="6.3" width="1.4" height="1.4" fill="#1E1E1E"/></svg>` });
+    const me = R.$('#me');
+    const pts = [[1, 7], [12, 7], [15, 4], [20, 4]];
+    R.every(open, END, t => {
+      const f = R.clamp(d(t) / (w2 - AHEAD + 4));
+      const seg = f * 3, i = Math.min(2, Math.floor(seg)), k = seg - i;
+      me.setAttribute('x', (R.lerp(pts[i][0], pts[i + 1][0], k) - .7).toFixed(2));
+      me.setAttribute('y', (R.lerp(pts[i][1], pts[i + 1][1], k) - .7).toFixed(2));
+    });
+
+    // "straight enough"
+    const sg = W('straight enough');
+    const st = R.box('chip h', { parent: body, x: 0, y: 0, html: 'Path: straight ✓' });
+    R.show(st, sg); R.sfx('pop', sg, { vol: -3 });
+    // "AI to drive along it"
+    const ap = R.box('chip-inv h', { parent: body, x: 0, y: 5, html: 'AUTOPILOT ▶▶' });
+    R.show(ap, ai); R.sfx('rev', ai, { vol: -5 }); R.sfx('turbo', ai + 0.3, { vol: -6 });
+    R.text(bar, ai, 'Endor · autopilot');
+    // "it?": the fork, the brakes
+    R.sfx('tapestop', dr, { vol: -4 });
+    R.show(q, stop); R.blink(q, stop + 0.27, hu - 0.07, 0.4); R.hide(q, hu);
+    R.text(ap, stop, 'AUTOPILOT ?');
+    R.text(bar, stop, 'Fork 1: which way?');
+    // "human": the guide steps up and flags it through
+    R.show(g1, hu); R.flip(g1.firstChild, hu, END, { fps: 3.75 });
+    R.sfx('jump', hu, { vol: -4 }); R.sfx('confirm', go, { vol: -3 });
+    R.tl.set(R.$('#f1'), { attr: { fill: '#F386A1' } }, R.T(hu));
+    R.text(bar, hu, 'Fork 1: human ✓');
+    R.text(ap, go, 'HUMAN ▶ GO');
+    R.sfx('sweep', go, { vol: -6 });
+    // "intersections": the next fork, a guide already there
+    R.show(g2, go); R.flip(g2.firstChild, go, END, { fps: 3.75 });
+    R.tl.set(R.$('#f2'), { attr: { fill: '#F386A1' } }, R.T(it));
+    R.text(bar, it, 'Forks 2/2 · humans ✓');
+    R.sfx('success', it, { vol: -5 });
+    R.done(END);
+  </script>
+</body>
+</html>
