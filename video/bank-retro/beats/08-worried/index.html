@@ -1,0 +1,79 @@
+<!doctype html>
+<!-- 08-worried: "So should you be worried? No, Chrome started rolling out quantum protections back in April of 2024."
+     Layers:
+     press   "should" → the sell-off headline (the panic, and "cryptographers say the danger may be overstated"),
+             below the chest
+     litany  "worried?" → Litany.txt beside you, Paul; "No," → types I must not fear.
+     chrome  "Chrome" → Chrome opens above: your bank's address bar and padlock; "quantum protections" → a Holtzman
+             shield shimmers round the padlock, X25519Kyber768 · quantum-safe ✓; "April" → ON BY DEFAULT · APR 2024 -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>08-worried</title>
+  <link rel="stylesheet" href="retro.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="dune.js"></script>
+  <style>
+    .clip-img { display: block; width: 100%; height: auto; }
+    .win__body:has(> .clip-img) { padding: 0; }
+    #lit { position: absolute; font: calc(var(--u) * 4)/1.1 var(--f-pixel); white-space: pre; }
+    .addr { position: absolute; background: var(--paper); border: var(--hair) solid var(--ink); }
+    .url { position: absolute; font: calc(var(--u) * 3.6)/1 var(--f-mono); white-space: nowrap; }
+    .shield { position: absolute; border: calc(var(--u) * .35) solid var(--accent); }
+    .tag { position: absolute; font: calc(var(--u) * 3.3)/1 var(--f-pixel); white-space: nowrap; color: var(--ink-55); }
+    .ln { position: absolute; font: calc(var(--u) * 3.8)/1 var(--f-pixel); white-space: nowrap; }
+  </style>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = R.w("So should you be worried", 0);
+    const END = 50.40, W = p => R.w(p, R.START - 0.1);
+
+    // ---- the panic headline, below the chest ----
+    const N = R.win({ title: 'Security', right: 'Dec 3', variant: 'paper', x: 27, y: 100.5, w: 46, h: 'auto', layer: 'press',
+      body: '<img class="clip-img" src="selloff.png">' });
+    R.open(N, W('should'), { from: { x: 50, y: 90 }, sfx: 'notify' });
+    R.sfx('lowhealth', W('should') + 0.15, { vol: -10, layer: 'press' });
+    R.close(N, W('protections') - 0.1, { to: { x: 50, y: 110 } });
+
+    // ---- the litany, beside you ----
+    const L = R.win({ title: 'Litany.txt', right: '', variant: 'paper', x: 9, y: 53, w: 26, h: 'auto', layer: 'litany',
+      body: '<div style="position:relative;height:calc(var(--u) * 16)"></div>' });
+    R.open(L, W('worried'), { from: { x: 40, y: 70 } });
+    const lb = L.querySelector('.win__body > div');
+    const PC = .42;
+    R.box('', { parent: lb, x: 0, y: 0, html: R.pix(DU.PAUL, PC) });
+    const lit = R.box('type', { parent: lb, id: 'lit', x: 7, y: 1, html: 'I must\nnot\nfear.' });
+    R.type(lit, W('No'), 9);
+    R.sfx('choir', W('No') - 0.1, { vol: -12, layer: 'litany' });
+
+    // ---- Chrome, above ----
+    const C = R.win({ title: 'Chrome', right: 'v124', variant: 'paper', x: 9, y: 21, w: 82, h: 25, body: '', layer: 'chrome' });
+    R.open(C, W('Chrome'), { from: { x: 50, y: 70 } });
+    const cb = C.querySelector('.win__body');
+    R.box('addr', { parent: cb, x: 1, y: 0.6, w: 78, h: 5.8 });
+    R.box('', { parent: cb, x: 3.4, y: 1.0, html: R.pix(DU.LOCK, .5) });
+    R.box('url', { parent: cb, x: 9.4, y: 1.9, html: 'yourbank.com' });
+    // the Holtzman shield: two pink frames round the padlock, breathing
+    const PR = W('protections');
+    const s1 = R.box('shield h', { parent: cb, x: 2.2, y: 1.05, w: 6.4, h: 4.9 });
+    const s2 = R.box('shield h', { parent: cb, x: 1.6, y: 0.75, w: 7.6, h: 5.5 });
+    const hz = R.box('tag h', { parent: cb, x: 52, y: 2.2, html: 'holtzman shield: on' });
+    R.show(s1, PR); R.show(s2, PR); R.show(hz, PR);
+    R.every(PR, END, t => { const k = Math.floor((t - PR) * 5) % 2; s1.style.opacity = k ? .45 : 1; s2.style.opacity = k ? 1 : 0; });
+    R.sfx('magic', PR - 0.1, { vol: -8, layer: 'chrome' });
+    const q1 = R.box('chip h', { parent: cb, x: 1, y: 7.6, html: 'X25519Kyber768' });
+    const q2 = R.box('ln h', { parent: cb, x: 30, y: 8.2, html: 'quantum-safe ✓' });
+    R.show(q1, W('quantum')); R.show(q2, W('quantum') + 0.2);
+    R.sfx('pop', W('quantum'), { vol: -3, layer: 'chrome' });
+    const ap = R.box('chip-inv h', { parent: cb, x: 1, y: 12.4, html: 'ON BY DEFAULT · APR 2024' });
+    R.show(ap, W('April')); R.sfx('confirm', W('April'), { vol: -3, layer: 'chrome' });
+    R.done(END);
+  </script>
+</body>
+</html>

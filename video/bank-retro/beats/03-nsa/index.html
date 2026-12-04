@@ -1,0 +1,62 @@
+<!doctype html>
+<!-- 03-nsa: "yesterday, the NSA advised all government agencies to accelerate their adoption of post-quantum
+     cryptography. Now, what is that?" The receipts, then the term. Layers:
+     nsa    "NSA" → the NSA press release headline (Dec 2, 2026), above the head; gone on "post"
+     wired  "accelerate" → WIRED's "All Hands On Deck", below the chest, until "Now"
+     term   "post" → Dictionary opens where the NSA was and types post-quantum cryptography; "what is that?" →
+            the definition is a blinking ? -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>03-nsa</title>
+  <link rel="stylesheet" href="retro.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <style>
+    .clip-img { display: block; width: 100%; height: auto; }
+    .win__body:has(> .clip-img) { padding: 0; }
+    #term { position: absolute; font-size: calc(var(--u) * 5.6); line-height: 1.15; white-space: nowrap; }
+    .row { position: absolute; font: calc(var(--u) * 3.8)/1 var(--f-pixel); white-space: nowrap; color: var(--ink-55); }
+    #q { position: absolute; font-size: calc(var(--u) * 4.4); }
+  </style>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = R.w("But yesterday", 0);
+    const END = 18.70, W = p => R.w(p, R.START - 0.1);
+
+    // ---- the NSA, above the head ----
+    const NSA = R.win({ title: 'NSA.gov', right: 'Dec 2, 2026', variant: 'paper', x: 20, y: 21, w: 60, h: 'auto', layer: 'nsa',
+      body: '<img class="clip-img" src="nsa.png">' });
+    R.open(NSA, W('NSA'), { from: { x: 50, y: 60 }, sfx: 'notify' });
+    R.sfx('alert', W('advised'), { vol: -8, layer: 'nsa' });
+    const POST = W('post');
+    R.close(NSA, POST - 0.1, { to: { x: 50, y: 30 } });
+
+    // ---- WIRED, below the chest ----
+    const WI = R.win({ title: 'WIRED', right: 'Dec 3, 2026', variant: 'paper', x: 27, y: 99.5, w: 46, h: 'auto', layer: 'wired',
+      body: '<img class="clip-img" src="wired.png">' });
+    R.open(WI, W('accelerate'), { from: { x: 50, y: 50 }, sfx: 'notify' });
+    R.close(WI, W('Now') - 0.07, { to: { x: 50, y: 110 } });
+
+    // ---- the term ----
+    const D = R.win({ title: 'Dictionary', right: 'n.', variant: 'paper', x: 9, y: 21, w: 82, h: 'auto', layer: 'term',
+      body: '<div style="position:relative;height:calc(var(--u) * 16)"></div>' });
+    R.open(D, POST, { from: { x: 50, y: 40 } });
+    const db = D.querySelector('.win__body > div');
+    const term = R.box('disp type', { parent: db, id: 'term', x: 0, y: 0.5, html: 'post-quantum cryptography' });
+    R.type(term, POST + 0.05, 25 / (W('cryptography') + 0.5 - POST));
+    R.box('row', { parent: db, x: 0, y: 9.4, html: 'def.' });
+    const q = R.box('chip-inv h', { parent: db, id: 'q', x: 8, y: 8.6, html: '???' });
+    const NOW = W('what is that');
+    R.show(q, NOW); R.blink(q, NOW + 0.27, END, 0.4);
+    R.sfx('tapestop', NOW - 0.25, { vol: -9, layer: 'term' });
+    R.sfx('pop', NOW, { vol: -3, layer: 'term' });
+    R.done(END);
+  </script>
+</body>
+</html>
