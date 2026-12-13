@@ -1,0 +1,50 @@
+<!doctype html>
+<!-- 05-desert: "He is never angry for being out in the desert. he adapts to his new environment quickly."
+     B-roll: the speaker is off screen for the whole beat (allow: face in retro.json, the user asked for B-roll).
+     broll  ink plate, Arrakis.mov full width: Paul squares up to the worm's dust wall; a running timecode
+     never  "never angry" → Never angry.
+     adapts "adapts" → Adapts. "quickly" → Quickly. (pink) -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>05-desert</title>
+  <link rel="stylesheet" href="retro.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="film.js"></script>
+  <style>
+    .plate { background: var(--ink); }
+    .reel { border-top: var(--hair) solid var(--paper); border-bottom: var(--hair) solid var(--paper); }
+    .tc { font: calc(var(--u) * 4)/1 var(--f-pixel); white-space: nowrap; color: var(--paper); }
+    .tc b { color: var(--accent); font-weight: normal; }
+    .big { font-size: calc(var(--u) * 11); line-height: 1; color: var(--paper); white-space: nowrap; letter-spacing: -.02em; }
+    .big em { font-style: normal; color: var(--accent); }
+  </style>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = 24.37;
+    const END = 29.00, W = p => R.w(p, R.START - 0.1);
+    // ---- broll: the speaker steps aside for the movie ----
+    R.box('plate', { x: 0, y: 0, w: 100, h: 177.78, layer: 'broll' });
+    R.film('dst', 71, R.START, END, { x: 0, y: 62, w: 100, h: 46.45, cls: 'reel', layer: 'broll' });
+    const tc = R.box('tc', { x: 9, y: 56.5, html: '' , layer: 'broll' });
+    R.every(R.START, END, t => { const s = 252 + (t - R.START); tc.innerHTML = `<b>●</b> Arrakis.mov  00:0${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}:${String(Math.floor((s % 1) * 24)).padStart(2, '0')}`; });
+    R.box('tc', { x: 64, y: 111, html: 'Paul · day 1', layer: 'broll' });
+    R.sfx('neon', R.START + 0.03, { vol: -11, layer: 'broll' });
+    // ---- never: not angry ----
+    const n1 = R.box('disp big h', { x: 9, y: 36, html: 'Never angry.', layer: 'never' });
+    R.show(n1, W('never')); R.sfx('pop', W('never'), { vol: -5, layer: 'never' });
+    // ---- adapts: quickly ----
+    const a1 = R.box('disp big h', { x: 9, y: 122, html: 'Adapts.', layer: 'adapts' });
+    const a2 = R.box('disp big h', { x: 9, y: 134, html: '<em>Quickly.</em>', layer: 'adapts' });
+    R.show(a1, W('adapts')); R.sfx('pop', W('adapts'), { vol: -5, layer: 'adapts' });
+    R.show(a2, W('quickly.')); R.sfx('powerup', W('quickly.'), { vol: -8, layer: 'adapts' });
+    R.done(END);
+  </script>
+</body>
+</html>

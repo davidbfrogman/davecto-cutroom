@@ -1,0 +1,53 @@
+<!doctype html>
+<!-- 18-follow: "and I'll send them to you for free and follow along for more tips on building with AI."
+     send  Falcon Courier window above the head: Chewie hands three links off on "send" and they fly into your DMs
+           (3 links · $0 on "free"); a FOLLOW button lands and is pressed on "follow" (following ✓); "more tips on
+           building with AI ▶▶▶" types on "more"; Chewie's spanner up on "building" -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>18-follow</title>
+  <link rel="stylesheet" href="retro.css" />
+  <link rel="stylesheet" href="sd.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="chewie.js"></script>
+  <script src="falcon.js"></script>
+  <script src="sw.js"></script>
+  <script src="sd.js"></script>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = R.w("and I'll send", 56.7);
+    const END = 60.53, W = p => R.w(p, R.START - 0.1);
+    const SEND = W('send'), FREE = W('free'), AND2 = R.w('and', FREE), FOLLOW = W('follow'), MORE = W('more'), BUILD = W('building');
+    const A = R.win({ title: 'Falcon Courier', right: 'links × 3', variant: 'paper', x: 9, y: 21, w: 82, h: 44, layer: 'send' });
+    const B = A.querySelector('.win__body');
+    R.open(A, R.START + 0.1, { from: { x: 52, y: 82 } });
+    const ch = TK.chewieBox({ parent: B, x: 0.5, y: 2, cell: .3 });
+    TK.act(ch, [[R.START, 'down'], [SEND - 0.1, 'out'], [BUILD, 'up']], END, { layer: 'send' });
+    const inbox = R.box('sheet', { parent: B, x: 46, y: 2, w: 31, h: 13 });
+    R.box('lbl', { parent: inbox, x: 2, y: 1.5, html: 'your DMs' });
+    const cnt = R.box('term', { parent: inbox, x: 2, y: 6.5, html: '0 new' });
+    const pk = [0, 1, 2].map(i => R.box('tag pk h', { parent: B, x: 16, y: 16, html: 'link' }));
+    pk.forEach((p, i) => {
+      const t = SEND + i * 0.18;
+      R.show(p, t); R.path(p, [[t, 16, 16], [t + 0.36, 52, 7]]); R.hide(p, t + 0.38);
+      R.sfx('blip', t, { vol: -12, freq: 600 + i * 200, layer: 'send' });
+      R.text(cnt, t + 0.38, `${i + 1} new`);
+    });
+    R.text(cnt, FREE, '3 links · $0'); R.sfx('coin', FREE, { vol: -9, layer: 'send' });
+    const fol = R.box('btn h', { parent: B, x: 46, y: 19, html: 'FOLLOW +' });
+    R.show(fol, AND2); R.sfx('pop', AND2, { vol: -9, layer: 'send' });
+    R.press(fol, FOLLOW, { vol: -6 }); R.text(fol, FOLLOW + 0.07, 'following ✓');
+    const tips = R.box('term type', { parent: B, x: 19, y: 29, html: 'more tips on building with AI ▶▶▶' });
+    R.type(tips, MORE, 30, { sfx: false });
+    R.sfx('oneup', BUILD + 0.1, { vol: -9, layer: 'send' });
+    R.done(END);
+  </script>
+</body>
+</html>

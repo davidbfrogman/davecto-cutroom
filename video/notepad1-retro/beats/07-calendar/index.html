@@ -1,0 +1,55 @@
+<!doctype html>
+<!-- 07-calendar: "of my tasks have a single calendar view."
+     card  FULL SCREEN (one layer, ink). MY TASKS: eight task chips land in a pile on "tasks", then fly into a
+           JAN 2027 calendar on "single calendar"; the heading becomes ONE CALENDAR, JAN 2027 lights pink on "view" -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>07-calendar</title>
+  <link rel="stylesheet" href="retro.css" />
+  <link rel="stylesheet" href="np.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="chewie.js"></script>
+  <script src="sw.js"></script>
+  <script src="rebels.js"></script>
+  <script src="sd.js"></script>
+  <script src="np.js"></script>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+R.START = R.w('of my tasks', 21);
+    const END = 25.00, W = p => R.w(p, R.START - 0.1);
+    const TA = W('tasks'), SI = W('single'), CA = W('calendar'), VI = W('view');
+    const P = NP.card('tasks → one calendar');
+    const hd = R.box('cap', { parent: P, x: 11, y: 33, html: 'MY TASKS', style: { fontSize: R.u(7) } });
+    R.text(hd, SI, 'ONE CALENDAR'); R.tl.set(hd, { color: '#F386A1' }, R.T(SI));
+    const mo = R.box('lbl', { parent: P, x: 11, y: 43, html: 'JAN 2027' });
+    const cellsXY = [];
+    ['MON 4', 'TUE 5', 'WED 6', 'THU 7', 'FRI 8', 'SAT 9', 'SUN 10', 'MON 11'].forEach((d, i) => {
+      const x = 11 + (i % 4) * 19.6, y = 48 + Math.floor(i / 4) * 21;
+      R.box('', { parent: P, x, y, w: 18.4, h: 19.4, style: { border: 'var(--hair) solid var(--paper)', opacity: .9 } });
+      R.box('mono2', { parent: P, x: x + 1.2, y: y + 1.3, html: d });
+      cellsXY.push([x + 1.4, y + 9.5]);
+    });
+    R.seed(4);
+    const tasks = ['gym', 'taxes', '1:1', 'edit', 'ship', 'mom', 'dentist', 'shop'].map((s, i) => {
+      const el = R.box('tag h', { parent: P, x: 0, y: 0, html: s });
+      const sx = 12 + R.rnd() * 60, sy = 96 + R.rnd() * 30;
+      const t0 = TA + i * 0.045, t1 = SI + i * 0.055;
+      R.show(el, t0);
+      R.path(el, [[t0, sx, sy], [t1, sx, sy], [t1 + 0.35, ...cellsXY[i]]]);
+      return el;
+    });
+    R.sfx('pop', TA, { vol: -9, layer: 'card' }); R.sfx('sweep', SI, { vol: -11, layer: 'card' });
+    for (let i = 0; i < 8; i += 2) R.sfx('tick', SI + i * 0.055 + 0.35, { vol: -7, layer: 'card' });
+    R.tl.set(mo, { color: '#F386A1' }, R.T(VI)); R.sfx('success', VI, { vol: -10, layer: 'card' });
+    R.open(P, R.START + 0.05, { from: { x: 38, y: 78 }, sfx: 'sweep' });
+    R.done(END);
+  </script>
+</body>
+</html>

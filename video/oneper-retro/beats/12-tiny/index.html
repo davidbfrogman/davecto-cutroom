@@ -1,0 +1,87 @@
+<!doctype html>
+<!-- 12-tiny: "they're tiny applications that solve one problem really well."
+     card  FULL SCREEN (one layer, ink). The Falcon zips in small on "tiny"; on "one problem" pink brackets lock onto one
+           exhaust port; on "really" it fires, on "well" the port blows and "✓ solved 1/1" lands -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>12-tiny</title>
+  <link rel="stylesheet" href="retro.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="chewie.js"></script>
+  <script src="falcon.js"></script>
+  <script src="sw.js"></script>
+  <style>
+    .plate { overflow: hidden; }
+    .ink { background: var(--ink); color: var(--paper); }
+    .greyc { background: var(--grey); color: var(--paper); }
+    .pinkc { background: var(--accent); color: var(--ink); }
+    .dg { position: absolute; background-image: radial-gradient(var(--paper) 30%, transparent 34%); background-size: calc(var(--u) * 2.2) calc(var(--u) * 2.2); opacity: .09; }
+    .big { position: absolute; font-family: var(--f-display); font-weight: 700; letter-spacing: -0.06em; line-height: .82; white-space: nowrap; }
+    .cap { position: absolute; font: calc(var(--u) * 5.4)/1 var(--f-pixel); white-space: nowrap; }
+    .mono2 { position: absolute; font: 400 calc(var(--u) * 2.5)/1 var(--f-mono); letter-spacing: .05em; opacity: .7; white-space: nowrap; }
+    .lbl { position: absolute; font: calc(var(--u) * 3.4)/1 var(--f-pixel); white-space: nowrap; }
+    .mono { position: absolute; font: 400 calc(var(--u) * 2.6)/1.45 var(--f-mono); white-space: pre; }
+    .chipx { font-size: calc(var(--u) * 4.6); }
+    .stamp { font-size: calc(var(--u) * 5); border: var(--hair) solid var(--ink); background: var(--accent); color: var(--ink); box-shadow: calc(var(--u) * .5) calc(var(--u) * .5) 0 var(--ink-55); }
+    .bolt { position: absolute; background: var(--accent); border: calc(var(--u) * .2) solid var(--paper); }
+    .frame { position: absolute; border: var(--hair) solid var(--ink); }
+    .port { position: absolute; background: var(--win-2); border: var(--hair) solid var(--paper); }
+    .port i { position: absolute; left: 30%; top: 30%; width: 40%; height: 40%; background: var(--ink); }
+    .br { position: absolute; width: calc(var(--u) * 4); height: calc(var(--u) * 4); border: 0 solid var(--accent); }
+    .boom { position: absolute; }
+    .ok { position: absolute; font: calc(var(--u) * 4.6)/1 var(--f-pixel); background: var(--accent); color: var(--ink); padding: calc(var(--u) * .4) calc(var(--u) * 1.2); white-space: nowrap; }
+  </style>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = R.w("they're tiny", 30);
+    const END = 33.98, W = p => R.w(p, R.START - 0.1);
+    const TINY = W('tiny'), APPS = W('applications'), ONE = W('one'), PROB = W('problem'), REALLY = W('really'), WELL = W('well');
+    const P = R.box('plate ink h', { x: 0, y: 0, w: 100, h: 177.78, layer: 'card' });
+    R.box('dg', { parent: P, x: 0, y: 0, w: 100, h: 177.78 });
+    R.box('crop', { parent: P, x: 8, y: 24, w: 84, h: 114, html: '<b></b>'.repeat(4) });
+    R.box('mono2', { parent: P, x: 11, y: 27.5, html: 'mission brief · 1 target' });
+    const ti = R.box('cap h', { parent: P, x: 11, y: 34, html: 'tiny', style: { fontSize: R.u(4) } });
+    const ap = R.box('cap h', { parent: P, x: 20, y: 34, html: 'applications that solve' });
+    const on = R.box('big h', { parent: P, x: 10, y: 92, html: 'ONE<br>PROBLEM', style: { fontSize: R.u(17) } });
+    const rw = R.box('big h', { parent: P, x: 10, y: 122, html: 'really well.', style: { fontSize: R.u(11), color: 'var(--accent)' } });
+    // the lane
+    const lane = R.box('', { parent: P, x: 9, y: 46, w: 82, h: 36, style: { overflow: 'hidden' } });
+    const fal = R.box('', { parent: lane, x: -30, y: 9, html: R.pix(TK.falcon(), .32) });
+    R.path(fal, [[TINY, -30, 9], [APPS + 0.4, 4, 9]]);
+    R.every(APPS + 0.4, END, t => { fal.style.marginTop = R.u(Math.floor((t - APPS) * 4) % 2 ? -0.4 : 0); });
+    const port = R.box('port', { parent: lane, x: 62, y: 14, w: 8, h: 8, html: '<i></i>' });
+    R.box('mono2', { parent: lane, x: 59.5, y: 25, html: 'exhaust port' });
+    const brs = [[0, 0, 'Top', 'Left'], [1, 0, 'Top', 'Right'], [0, 1, 'Bottom', 'Left'], [1, 1, 'Bottom', 'Right']].map(([i, j, v, h]) => {
+      const b = R.box('br h', { parent: lane, x: 0, y: 0, style: { ['border' + v + 'Width']: R.u(.8), ['border' + h + 'Width']: R.u(.8) } });
+      R.every(ONE, END, t => { const k = 1 - R.clamp((t - ONE) / (PROB + 0.2 - ONE)), d = 1.5 + k * 9; b.style.left = R.u((66 + (i ? d : -d) - (i ? 4 : 0)).toFixed(1)); b.style.top = R.u((18 + (j ? d : -d) - (j ? 4 : 0)).toFixed(1)); });
+      return b;
+    });
+    brs.forEach(b => R.show(b, ONE));
+    const lk = R.box('mono2 h', { parent: lane, x: 72, y: 3, html: 'LOCKED', style: { color: 'var(--accent)', opacity: 1 } });
+    R.show(lk, PROB + 0.2); R.sfx('lock', PROB + 0.2, { vol: -5, layer: 'card' });
+    const bolt = R.box('bolt h', { parent: lane, x: 24, y: 17.6, w: 6, h: 1 });
+    R.show(bolt, REALLY); R.path(bolt, [[REALLY, 24, 17.6], [REALLY + 0.3, 60, 17.6]]); R.hide(bolt, REALLY + 0.32);
+    R.sfx('zap', REALLY, { vol: -5, layer: 'card' });
+    const BOOM = ['...n..n...', '.n.nnnn.n.', '..nnppnn..', '.nnppppnn.', 'nnppppppnn', 'nnppppppnn', '.nnppppnn.', '..nnppnn..', '.n.nnnn.n.', '...n..n...'];
+    const bm = R.box('boom h', { parent: lane, x: 60.5, y: 12.5, html: R.pix(BOOM, 1.1), style: {} });
+    bm.dataset.lowres = '1';
+    R.show(bm, WELL); R.hide(port, WELL); brs.forEach(b => R.hide(b, WELL)); R.hide(lk, WELL);
+    R.sfx('explode', WELL, { vol: -6, layer: 'card' });
+    const ok = R.box('ok h', { parent: lane, x: 52, y: 29.5, html: '✓ solved · 1/1' });
+    R.show(ok, WELL + 0.2); R.sfx('success', WELL + 0.25, { vol: -9, layer: 'card' });
+
+    R.open(P, R.START + 0.05, { from: { x: 50, y: 88 }, sfx: 'sweep' });
+    R.show(ti, TINY); R.show(ap, APPS); R.sfx('turbo', TINY, { vol: -10, layer: 'card' });
+    R.show(on, ONE); R.sfx('stab', ONE, { vol: -10, layer: 'card' });
+    R.show(rw, REALLY);
+    R.done(END);
+  </script>
+</body>
+</html>

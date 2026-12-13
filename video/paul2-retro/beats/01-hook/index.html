@@ -1,0 +1,165 @@
+<!doctype html>
+<!-- 01-hook: "What skills should you steal from Paul Atreides to make you extremely valuable in the age of AI?"
+     arrakis  0.00 window Arrakis.sys (below the chest, there from frame 0): paper sky, a striped pink sun, Arrakis'
+              two moons, three ridges of grey dunes, DUNE landing letter by letter (orchhit); wormsign, a hump of sand
+              running along the ridge → "Paul" the sandworm bursts out in front of the sun, sand flying (dungeon) →
+              "Atreides" its mouth opens, a ring of teeth (bossdoor); title bar ● 10191 → ● WORMSIGN ▲
+     name     "Paul" → chip ✣ PAUL ATREIDES under the title
+     tag      "valuable" → chip 3 skills · AI-proof ▶ with a block cursor -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>01-hook</title>
+  <link rel="stylesheet" href="retro.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <style>
+    .scene { position: relative; width: 100%; height: calc(var(--u) * 37); overflow: hidden; background: var(--paper); }
+    .scene canvas { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; display: block; }
+    .ttl { position: absolute; left: calc(var(--u) * 3); top: calc(var(--u) * 2); display: flex; gap: calc(var(--u) * 1.4); }
+    .ttl span { font: 800 calc(var(--u) * 15)/1 var(--f-display); color: var(--ink); }
+    .nm .chip-inv, .tg .chip-inv { font-size: calc(var(--u) * 3.8); }
+  </style>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = R.w("What skills", 0);
+    const END = 4.50, W = p => R.w(p, R.START - 0.1);
+    const PAUL = W('Paul'), ATR = W('Atreides'), V = W('valuable');
+    const CW = 200, CH = 92;                          // the scene canvases: .4u pixels
+    const C = { ink: '#1E1E1E', paper: '#FEFEFE', win: '#DEDEDE', win2: '#C4C4C4', grey: '#858585', pink: '#F386A1' };
+
+    // ---- arrakis: the window, below the chest, there from the first frame ----
+    const A = R.win({ title: 'Arrakis.sys', right: '● 10191', variant: 'paper', x: 9, y: 95, w: 82, h: 'auto', layer: 'arrakis',
+      body: `<div class="scene"><canvas class="sky" width="${CW}" height="${CH}"></canvas><canvas class="wm" width="${CW}" height="${CH}"></canvas>
+             <div class="ttl">${'DUNE'.split('').map(c => `<span class="h">${c}</span>`).join('')}</div></div>` });
+    R.show(A, R.START);
+    A.querySelectorAll('.ttl span').forEach((s, i) => R.show(s, R.START + i / 15));
+    R.sfx('orchhit', R.START + 0.03, { vol: -8, layer: 'arrakis' });
+    const right = A.querySelector('.win__bar .r');
+    R.text(right, PAUL, '● WORMSIGN ▲');
+
+    const disc = (g, cx, cy, rx, ry, col) => {
+      g.fillStyle = col;
+      for (let y = Math.ceil(cy - ry); y <= cy + ry; y++) {
+        const k = 1 - ((y - cy) / ry) ** 2; if (k < 0) continue;
+        const hw = rx * Math.sqrt(k);
+        g.fillRect(Math.round(cx - hw), y, Math.max(1, Math.round(2 * hw)), 1);
+      }
+    };
+    const BAYER = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]];
+    const RIDGES = [                                   // far, mid, near: a stepped ink line, slip faces dithered
+      { y: x => 52 + 2.5 * Math.sin(x * 0.06 + 0.4) + 1.5 * Math.sin(x * 0.15 + 1), fill: C.win, shade: C.win2 },
+      { y: x => 63 + 4 * Math.sin(x * 0.04 + 2) + 2 * Math.sin(x * 0.1 + 0.5), fill: C.win2, shade: C.grey },
+      { y: x => 78 + 5 * Math.sin(x * 0.03 + 4.2) + 2 * Math.sin(x * 0.12 + 2), fill: C.grey, shade: C.ink },
+    ];
+    const MID = RIDGES[1].y;
+
+    // the sky and the dunes: drawn once
+    {
+      const g = A.querySelector('canvas.sky').getContext('2d');
+      g.fillStyle = C.paper; g.fillRect(0, 0, CW, CH);
+      for (let y = 34; y < 54; y++) for (let x = 0; x < CW; x++)      // heat haze toward the horizon
+        if (BAYER[y & 3][x & 3] < ((y - 34) / 20) * 9) { g.fillStyle = C.win; g.fillRect(x, y, 1, 1); }
+      const SX = 163, SY = 33, SR = 25;                                // the sun, striped in its lower half
+      disc(g, SX, SY, SR, SR, C.pink);
+      g.fillStyle = C.paper;
+      for (let i = 0, y = SY + 3; y < SY + SR; i++, y += 5 - Math.min(3, i)) g.fillRect(SX - SR - 1, y, 2 * SR + 2, 1 + (i > 2 ? 1 : 0));
+      disc(g, 192, 10, 4, 4, C.grey); disc(g, 194, 8.8, 3.6, 3.6, C.paper);   // two moons
+      disc(g, 131, 6, 2, 2, C.win2);
+      RIDGES.forEach(({ y: ry, fill, shade }) => {
+        for (let x = 0; x < CW; x++) {
+          const top = Math.round(ry(x)), slope = ry(x + 1) - ry(x);
+          g.fillStyle = fill; g.fillRect(x, top, 1, CH - top);
+          if (slope > 0.03) for (let y = top + 1; y < top + 8; y++)
+            if (BAYER[y & 3][x & 3] < 8 - (y - top) * 1.1) { g.fillStyle = shade; g.fillRect(x, y, 1, 1); }
+          g.fillStyle = C.ink; g.fillRect(x, top, 1, 1);
+          const pt = Math.round(ry(x - 1)); if (Math.abs(pt - top) > 1) g.fillRect(x, Math.min(pt, top), 1, Math.abs(pt - top));
+        }
+      });
+    }
+
+    // the worm: wormsign along the ridge, then it bursts out in front of the sun on "Paul"
+    const UP0 = PAUL, UP1 = PAUL + 0.66, OPEN0 = ATR + 0.1, OPEN1 = ATR + 0.5;
+    const bez = (s, a, c, b) => (1 - s) ** 2 * a + 2 * (1 - s) * s * c + s * s * b;
+    const BASE = [174, 124], CTRL = [188, 72], HEAD = [162, 34];        // at full height
+    R.seed(1910);
+    const GRAINS = Array.from({ length: 70 }, () => ({
+      x: 146 + R.rnd() * 46, vx: (R.rnd() - 0.5) * 34, vy: 25 + R.rnd() * 50, t0: R.rnd() * 0.5, c: [C.win2, C.grey, C.ink][Math.floor(R.rnd() * 3)],
+    }));
+    const DUST = Array.from({ length: 12 }, () => ({ dx: (R.rnd() - 0.5) * 12, vy: 5 + R.rnd() * 9, p: R.rnd() }));
+    const g = A.querySelector('canvas.wm').getContext('2d');
+    R.every(R.START, END, t => {
+      g.clearRect(0, 0, CW, CH);
+      if (t < UP0 + 0.1) {                                             // the hump, and dust kicked up behind it
+        const hx = R.lerp(214, 174, R.clamp((t - R.START) / (UP0 - R.START), 0, 1));
+        for (let x = Math.floor(hx - 11); x <= hx + 11; x++) {
+          const top = Math.round(MID(x)), lift = Math.round(4 * Math.cos(((x - hx) / 11) * Math.PI / 2) ** 2);
+          if (lift < 1) continue;
+          g.fillStyle = C.win2; g.fillRect(x, top - lift, 1, lift);
+          g.fillStyle = C.ink; g.fillRect(x, top - lift, 1, 1);
+        }
+        DUST.forEach(d => {
+          const k = ((t - R.START) * 1.6 + d.p) % 1;
+          g.fillStyle = C.grey; g.fillRect(Math.round(hx + d.dx + 10 * k), Math.round(MID(hx) - 5 - d.vy * k), 1, 1);
+        });
+      }
+      if (t < UP0) return;
+      const k = R.clamp((t - UP0) / (UP1 - UP0), 0, 1), dy = (1 - k) * 100;
+      const sway = t > UP1 ? Math.round(1.5 * Math.sin((t - UP1) * 2.4)) : 0;
+      const open = R.lerp(0.55, 1, R.clamp((t - OPEN0) / (OPEN1 - OPEN0), 0, 1));
+      g.save(); g.beginPath(); g.moveTo(0, 0); g.lineTo(CW, 0);        // only what's above the sand
+      for (let x = CW; x >= 0; x--) g.lineTo(x, Math.round(MID(x)) + 1);
+      g.closePath(); g.clip();
+      const pts = [];
+      for (let s = 0; s <= 1.0001; s += 0.008) pts.push([bez(s, BASE[0], CTRL[0], HEAD[0]) + sway * s, bez(s, BASE[1], CTRL[1], HEAD[1]) + dy, 15 - 2 * s]);
+      pts.forEach(([x, y, r]) => disc(g, x, y, r + 1, r + 1, C.ink));
+      pts.forEach(([x, y, r]) => disc(g, x, y, r, r, C.grey));
+      pts.forEach(([x, y, r], i) => {                                  // rim light on the sun side, a ring every few px
+        g.fillStyle = C.win2; g.fillRect(Math.round(x + r * 0.45), Math.round(y), 2, 1);
+        if (i % 7 === 0 && i < pts.length - 8) { g.fillStyle = C.ink; g.fillRect(Math.round(x - r), Math.round(y), Math.round(2 * r) + 1, 1); }
+      });
+      // the mouth, head-on: ink lip, pink flesh, a ring of paper teeth, a dark throat with a second ring
+      const hx = HEAD[0] + sway, hy = HEAD[1] + dy, RX = 21 * open, RY = 17 * open;
+      disc(g, hx, hy, RX + 1.5, RY + 1.5, C.ink);
+      disc(g, hx, hy, RX, RY, C.pink);
+      const ring = (n, rx, ry, len) => {
+        for (let i = 0; i < n; i++) {
+          const a = (i / n) * Math.PI * 2;
+          for (let j = 0; j < len; j++) {
+            const f = 1 - j / (len + 1.5);
+            g.fillStyle = C.paper; g.fillRect(Math.round(hx + Math.cos(a) * rx * f), Math.round(hy + Math.sin(a) * ry * f), 1, 1);
+          }
+        }
+      };
+      ring(28, RX - 0.5, RY - 0.5, 5);
+      disc(g, hx, hy, RX * 0.5, RY * 0.5, C.ink);
+      ring(14, RX * 0.46, RY * 0.46, 2);
+      g.restore();
+      GRAINS.forEach(p => {                                            // sand thrown up where it broke through
+        const d = t - UP0 - p.t0; if (d < 0) return;
+        const gy = MID(p.x), y = gy - (p.vy * d - 75 * d * d), x = p.x + p.vx * d;
+        if (y > gy + 1) return;
+        g.fillStyle = p.c; g.fillRect(Math.round(x), Math.round(y), 1, 1);
+      });
+    });
+    R.sfx('dungeon', UP0, { vol: -6, layer: 'arrakis' });
+    R.sfx('bossdoor', OPEN0, { vol: -12, layer: 'arrakis' });
+
+    // ---- name: under the title ----
+    const nm = R.box('nm h', { x: 12.5, y: 120, w: 40, h: 5, layer: 'name', html: '<span class="chip-inv">✣ PAUL ATREIDES</span>' });
+    R.show(nm, PAUL); R.sfx('pop', PAUL, { vol: -6, layer: 'name' });
+
+    // ---- tag: over the near dune ----
+    const tg = R.box('tg h', { x: 12.5, y: 131.5, w: 56, h: 5, layer: 'tag', html: '<span class="chip-inv">3 skills · AI-proof ▶</span>' });
+    R.show(tg, V); R.sfx('gated', V, { vol: -9, layer: 'tag' });
+    R.blink(tg.firstChild.appendChild(Object.assign(document.createElement('span'), { textContent: '█' })), V, END, 0.6);
+
+    R.done(END);
+  </script>
+</body>
+</html>

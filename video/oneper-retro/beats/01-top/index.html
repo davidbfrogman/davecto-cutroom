@@ -1,0 +1,76 @@
+<!doctype html>
+<!-- 01-top: "If you want to be in the top 1% of your field,"
+     rank  Galactic Rankings: 100 pilots in a grid, Han beside them; on "top" they drop out fast (the counter runs
+           top 100% → top 1%) until one pink square is left on "1%"; on "field" Han draws and fires
+     chip  "TOP 1% ✦ SOLO" lands on "field" -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>01-top</title>
+  <link rel="stylesheet" href="retro.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="chewie.js"></script>
+  <script src="falcon.js"></script>
+  <script src="sw.js"></script>
+  <style>
+    .plate { overflow: hidden; }
+    .ink { background: var(--ink); color: var(--paper); }
+    .greyc { background: var(--grey); color: var(--paper); }
+    .pinkc { background: var(--accent); color: var(--ink); }
+    .dg { position: absolute; background-image: radial-gradient(var(--paper) 30%, transparent 34%); background-size: calc(var(--u) * 2.2) calc(var(--u) * 2.2); opacity: .09; }
+    .big { position: absolute; font-family: var(--f-display); font-weight: 700; letter-spacing: -0.06em; line-height: .82; white-space: nowrap; }
+    .cap { position: absolute; font: calc(var(--u) * 5.4)/1 var(--f-pixel); white-space: nowrap; }
+    .mono2 { position: absolute; font: 400 calc(var(--u) * 2.5)/1 var(--f-mono); letter-spacing: .05em; opacity: .7; white-space: nowrap; }
+    .lbl { position: absolute; font: calc(var(--u) * 3.4)/1 var(--f-pixel); white-space: nowrap; }
+    .mono { position: absolute; font: 400 calc(var(--u) * 2.6)/1.45 var(--f-mono); white-space: pre; }
+    .chipx { font-size: calc(var(--u) * 4.6); }
+    .stamp { font-size: calc(var(--u) * 5); border: var(--hair) solid var(--ink); background: var(--accent); color: var(--ink); box-shadow: calc(var(--u) * .5) calc(var(--u) * .5) 0 var(--ink-55); }
+    .bolt { position: absolute; background: var(--accent); border: calc(var(--u) * .2) solid var(--paper); }
+    .frame { position: absolute; border: var(--hair) solid var(--ink); }
+    .cell { position: absolute; width: calc(var(--u) * 3); height: calc(var(--u) * 3); border: var(--hair) solid var(--ink); background: var(--win); }
+    .pct { position: absolute; font-family: var(--f-display); font-weight: 700; letter-spacing: -0.05em; font-size: calc(var(--u) * 7); line-height: 1; white-space: nowrap; }
+  </style>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = R.w("If you want", 0);
+    const END = 2.70, W = p => R.w(p, R.START - 0.1);
+    const TOP = W('top'), ONE = W('1'), PCT = W('%'), FIELD = W('field');
+
+    const A = R.win({ title: 'Galactic Rankings · pilots', right: '100 ranked', variant: 'paper', x: 9, y: 21, w: 82, h: 44, layer: 'rank' });
+    const B = A.querySelector('.win__body');
+    R.open(A, R.START + 0.15, { from: { x: 50, y: 80 } });
+    // 100 pilots, 10 × 10
+    const cells = [];
+    for (let i = 0; i < 100; i++) cells.push(R.box('cell', { parent: B, x: 2 + (i % 10) * 3.6, y: 1.8 + Math.floor(i / 10) * 3.6 }));
+    R.seed(7);
+    const KEEP = 23, order = cells.map((c, i) => [i, R.rnd()]).filter(([i]) => i !== KEEP).sort((a, b) => a[1] - b[1]).map(([i]) => i);
+    const a = TOP, b = PCT + 0.1;
+    R.every(R.START, END, t => {
+      const k = Math.round(R.clamp((t - a) / (b - a)) * order.length);
+      order.forEach((i, j) => { cells[i].style.opacity = j < k ? .18 : 1; });
+      cells[KEEP].style.background = t >= b ? 'var(--accent)' : '';
+    });
+    for (let t = a; t < b; t += 0.12) R.sfx('blip', t, { vol: -14, freq: 1400 - (t - a) * 900, layer: 'rank' });
+    R.sfx('coin', b, { vol: -8, layer: 'rank' });
+    R.box('lbl', { parent: B, x: 42, y: 2, html: 'your field' });
+    const pct = R.box('pct', { parent: B, x: 42, y: 6, html: 'top 100%', style: { fontSize: R.u(6) } });
+    R.count(pct, a, b - a, 100, 1, v => `top ${Math.round(v)}%`);
+    // Han, drawing on "field"
+    const han = TK.box(['stand', 'blast'], { parent: B, x: 50, y: 14.6, cell: .27, fn: TK.han });
+    TK.pose(han, [[R.START, 'stand'], [FIELD, 'blast']], END);
+    const bolt = R.box('bolt h', { parent: B, x: 61.5, y: 19.4, w: 5, h: .9 });
+    R.show(bolt, FIELD + 0.07); R.path(bolt, [[FIELD + 0.07, 61.5, 19.4], [FIELD + 0.27, 74, 19.4]]); R.hide(bolt, FIELD + 0.3);
+    R.sfx('zap', FIELD + 0.07, { vol: -7, layer: 'rank' });
+
+    const chip = R.box('chip-inv stamp h', { x: 54, y: 60.5, html: 'TOP 1% ✦ SOLO', layer: 'chip' });
+    R.show(chip, FIELD + 0.2); R.sfx('pop', FIELD + 0.2, { vol: -5, layer: 'chip' });
+    R.done(END);
+  </script>
+</body>
+</html>

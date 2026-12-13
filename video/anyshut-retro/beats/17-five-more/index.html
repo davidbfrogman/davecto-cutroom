@@ -1,0 +1,69 @@
+<!doctype html>
+<!-- 17-five-more: "If you want five more things to think through, if you're moving off one of these platforms…"
+     card  FULL SCREEN (one layer, grey). "+5 more" on "five"; five rows (redacted: they're in the caption) tick in on
+           "things to think through"; on "moving off" a pink moving box slides out of a platform frame -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>17-five-more</title>
+  <link rel="stylesheet" href="retro.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <style>
+    .plate { background: var(--grey); color: var(--ink); overflow: hidden; }
+    .big { position: absolute; font-family: var(--f-display); font-weight: 700; letter-spacing: -0.06em; line-height: .82; white-space: nowrap; }
+    .cap { position: absolute; font: calc(var(--u) * 5.4)/1 var(--f-pixel); white-space: nowrap; }
+    .micro2 { position: absolute; font: 400 calc(var(--u) * 2.5)/1 var(--f-mono); letter-spacing: .05em; color: var(--ink-86); white-space: nowrap; }
+    .row { position: absolute; display: flex; align-items: center; gap: calc(var(--u) * 2); }
+    .row .n { font: calc(var(--u) * 4.6)/1 var(--f-pixel); color: var(--paper); width: calc(var(--u) * 6); }
+    .row .bx { width: calc(var(--u) * 4); height: calc(var(--u) * 4); border: var(--hair) solid var(--ink); background: var(--paper); }
+    .row .bar { height: calc(var(--u) * 2.4); background: var(--ink); }
+    .frame { position: absolute; border: var(--hair) solid var(--ink); background: var(--win-2); }
+    .frame span { position: absolute; left: calc(var(--u) * 1); top: calc(var(--u) * 1); font: calc(var(--u) * 3.4)/1 var(--f-pixel); }
+  </style>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = R.w("If you want", 49);
+    const END = 53.50, W = p => R.w(p, R.START - 0.1);
+    const P = R.box('plate h', { x: 0, y: 0, w: 100, h: 177.78, layer: 'card' });
+    R.box('crop', { parent: P, x: 8, y: 24, w: 84, h: 114, html: '<b></b>'.repeat(4) });
+    R.box('micro2', { parent: P, x: 11, y: 27.5, html: 'more · in the caption' });
+    const five = R.box('big h', { parent: P, x: 10, y: 34, html: '+<span style="color:var(--accent)">5</span> more', style: { fontSize: R.u(20) } });
+    const thr = R.box('cap h', { parent: P, x: 11, y: 54, html: 'things to think through', style: { color: 'var(--paper)' } });
+    const W0 = [48, 36, 54, 42, 30];
+    const rows = W0.map((w, i) => R.box('row h', { parent: P, x: 11, y: 63 + i * 6.6, html: `<span class="n">0${i + 1}</span><i class="bx"></i><i class="bar" style="width:calc(var(--u) * ${w})"></i>` }));
+
+    const mv = R.box('big h', { parent: P, x: 10.5, y: 99, html: 'moving off?', style: { fontSize: R.u(10.5), color: 'var(--paper)' } });
+    const fr = R.box('frame h', { parent: P, x: 11, y: 112, w: 30, h: 22, html: '<span>platform</span>' });
+    const BOX = [
+      'kkkkkkkkkkkk',
+      'kwwwwnnwwwwk',
+      'kwwwwnnwwwwk',
+      'kkkkkkkkkkkk',
+      'kwwwwwwwwwwk',
+      'kwwwwwwwwwwk',
+      'kwwkkkkkwwwk',
+      'kwwwwwwwwwwk',
+      'kwwwwwwwwwwk',
+      'kkkkkkkkkkkk',
+    ];
+    const box = R.box('h', { parent: P, x: 19, y: 119, html: R.pix(BOX, 1.15) });
+
+    R.open(P, R.START + 0.05, { from: { x: 50, y: 90 }, sfx: 'sweep' });
+    const FIVE = W('five');
+    R.show(five, FIVE); R.sfx('stab', FIVE, { vol: -7, layer: 'card' });
+    R.show(thr, W('things'));
+    R.stagger(rows, W('things'), W('through') + 0.1, { sfx: 'tick', vol: -5 });
+    const MOV = W('moving');
+    R.show(mv, MOV); R.show(fr, MOV); R.show(box, MOV);
+    R.path(box, [[MOV + 0.15, 19, 119], [W('platforms') + 0.1, 68, 119]]);
+    R.sfx('pushblock', MOV + 0.15, { vol: -6, layer: 'card' });
+    R.done(END);
+  </script>
+</body>
+</html>

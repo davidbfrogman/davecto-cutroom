@@ -1,0 +1,55 @@
+<!doctype html>
+<!-- 05-claude: "…to go into Claude Code, build an application"
+     walk  Chewie strides over to the terminal on "go into" and hops inside it on "code" (warp)
+     term  Claude Code: Chewie, now tiny, stands in its corner; "> build me an app for my job" types on "build";
+           "● building… ▮▮▮" on "application" -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>05-claude</title>
+  <link rel="stylesheet" href="retro.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="tinker.js"></script>
+  <script src="chewie.js"></script>
+  <script src="falcon.js"></script>
+  <style>
+    .term { position: absolute; font: 400 calc(var(--u) * 3.1)/1.5 var(--f-mono); white-space: pre; }
+    .term .ac { color: var(--accent); }
+    .hello { position: absolute; font: calc(var(--u) * 4.4)/1 var(--f-pixel); white-space: nowrap; }
+    .hello em { font-style: normal; color: var(--accent); }
+  </style>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = R.w("to go into", 14);
+    const END = 17.38, W = p => R.w(p, R.START - 0.1);
+    const GO = W('go'), CODE = W('code'), BUILD = W('build'), APP = W('application');
+
+    const T = R.win({ title: 'Claude Code', right: '~/my-tools', variant: 'paper', x: 32, y: 22, w: 59, h: 38, layer: 'term' });
+    const B = T.querySelector('.win__body');
+    R.open(T, R.START + 0.15, { from: { x: 50, y: 80 } });
+    R.box('hello', { parent: B, x: 1.5, y: 1.5, html: '<em>✻</em> Welcome to Claude Code' });
+    const cmd = R.box('term type', { parent: B, x: 1.5, y: 9, html: '> build me an app for my job' });
+    const bld = R.box('term h', { parent: B, x: 1.5, y: 14, html: '<span class="ac">●</span> building… ▮▮▮' });
+    const mini = R.box('h', { parent: B, x: 44, y: 14.5, html: R.pix(TK.chewie({ arm: 'up' }), .15) });
+    R.show(mini, CODE + 0.1);
+    R.type(cmd, BUILD - 0.05, 28 / (APP + 0.1 - BUILD));
+    R.show(bld, APP + 0.2);
+    R.sfx('boot', APP + 0.2, { vol: -10, layer: 'term' });
+
+    // Chewie walks over and hops in
+    const inv = R.box('', { x: 6, y: 32.3, layer: 'walk', html: R.pix(TK.chewie({ arm: 'down' }), .3) });
+    R.path(inv, [[GO, 6, 32.3], [CODE, 21, 32.3]]);
+    R.every(GO, CODE, t => { inv.style.marginTop = R.u(Math.floor((t - GO) * 7.5) % 2 ? -0.6 : 0); });
+    R.hide(inv, CODE + 0.1);
+    [0, .27, .53].forEach(d => R.sfx('select', GO + d, { vol: -9, layer: 'walk' }));
+    R.sfx('warp', CODE + 0.05, { vol: -5, layer: 'walk' });
+    R.done(END);
+  </script>
+</body>
+</html>

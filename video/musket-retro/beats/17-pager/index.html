@@ -1,0 +1,78 @@
+<!doctype html>
+<!-- 17-pager: If you want a quick one pager with all the prompts that I'd suggest using for these,
+     card  ink card: "a quick" / ONE PAGER; a paper sheet: THE THREE MUSKETEERS with each musketeer's hat and his
+           prompt, lines writing in on "all the prompts"; "prompts: 8" counts up on "suggest" -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>17-pager</title>
+  <link rel="stylesheet" href="retro.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="musk.js"></script>
+  <style>
+    .plate { overflow: hidden; }
+    .ink { background: var(--ink); color: var(--paper); }
+    .dg { position: absolute; background-image: radial-gradient(var(--paper) 30%, transparent 34%); background-size: calc(var(--u) * 2.2) calc(var(--u) * 2.2); opacity: .09; }
+    .big { position: absolute; font-family: var(--f-display); font-weight: 700; letter-spacing: -0.06em; line-height: .82; white-space: nowrap; }
+    .cap { position: absolute; font: calc(var(--u) * 5.4)/1 var(--f-pixel); white-space: nowrap; }
+    .mono2 { position: absolute; font: 400 calc(var(--u) * 2.5)/1 var(--f-mono); letter-spacing: .05em; opacity: .7; white-space: nowrap; }
+    .lbl { position: absolute; font: calc(var(--u) * 4.6)/1 var(--f-pixel); white-space: nowrap; }
+    .sm { position: absolute; font: calc(var(--u) * 3.6)/1 var(--f-pixel); white-space: nowrap; }
+    .mono { position: absolute; font: 400 calc(var(--u) * 2.3)/1.5 var(--f-mono); white-space: pre; }
+    .abs { position: absolute; }
+    .chipx { position: absolute; font-size: calc(var(--u) * 4.6); }
+    .stamp { position: absolute; font: calc(var(--u) * 5)/1 var(--f-pixel); padding: calc(var(--u) * .5) calc(var(--u) * 1); border: var(--hair) solid var(--ink); background: var(--accent); color: var(--ink); box-shadow: calc(var(--u) * .5) calc(var(--u) * .5) 0 var(--ink-55); white-space: nowrap; }
+    .portrait { position: absolute; background: var(--win); border: var(--hair) solid var(--paper); }
+    .fchip { position: absolute; font: calc(var(--u) * 3.6)/1 var(--f-pixel); color: var(--ink); padding: calc(var(--u) * .4) calc(var(--u) * .8); white-space: nowrap; }
+    .bar { position: absolute; background: var(--accent); height: calc(var(--u) * .6); }
+
+    .sheet { position: absolute; background: var(--paper); color: var(--ink); border: var(--hair) solid var(--paper); box-shadow: calc(var(--u) * .9) calc(var(--u) * .9) 0 var(--accent); }
+    .ln2 { position: absolute; height: calc(var(--u) * 1.1); background: var(--win-2); }
+    .ttl { position: absolute; font: calc(var(--u) * 5.2)/1 var(--f-pixel); white-space: nowrap; }
+
+  </style>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+
+    R.START = R.w('if you want a quick', 45.8);
+    const END = 50.04, W = p => R.w(p, R.START - 0.1);
+    const QUICK = W('quick'), ONE = W('one'), PAGER = W('pager'), ALL = W('all'), PROMPTS = W('prompts'), SUG = W('suggest'), THESE = W('these');
+    const P = R.box('plate ink h', { x: 0, y: 0, w: 100, h: 177.78, layer: 'card' });
+    R.box('dg', { parent: P, x: 0, y: 0, w: 100, h: 177.78 });
+    R.box('crop', { parent: P, x: 8, y: 23, w: 84, h: 114, html: '<b></b>'.repeat(4) });
+    R.box('mono2', { parent: P, x: 11, y: 26.5, html: 'three_musketeers.pdf · 1 page' });
+    const q = R.box('cap type', { parent: P, x: 11, y: 32, html: 'a quick' });
+    const big = R.box('big h', { parent: P, x: 10, y: 39, html: 'ONE PAGER', style: { fontSize: R.u(15.5), color: 'var(--accent)' } });
+    const S = R.box('sheet h', { parent: P, x: 15, y: 56, w: 70, h: 66 });
+    R.box('ttl', { parent: S, x: 3, y: 2.5, html: 'THE THREE MUSKETEERS' });
+    R.box('mono2', { parent: S, x: 3, y: 8.6, html: 'of software engineering' });
+    const rows = [[1, '01 review prompt', [36, 28, 32]], [2, '02 journey tests', [34, 38, 22]], [3, '03 security review', [38, 26, 30]]].map(([v, label, ws], i) => {
+      const y = 13.5 + i * 17;
+      const r = R.box('abs h', { parent: S, x: 0, y, w: 70, h: 16 });
+      R.box(`mus-${v}`, { parent: r, x: 1.5, y: 1, html: R.pix(MK.hat({ v }), .3) });
+      R.box('sm', { parent: r, x: 17.5, y: 1.5, html: label });
+      const ls = ws.map((w, j) => R.box('ln2', { parent: r, x: 17.5, y: 6.6 + j * 2.6, w: 0, h: 1.1 }));
+      return { r, ls, ws };
+    });
+    const cnt = R.box('chip-inv chipx h', { parent: P, x: 11, y: 127, html: 'prompts: <span class="c">0</span> · copy-paste' });
+    R.open(P, R.START + 0.05, { from: { x: 44, y: 90 }, sfx: 'sweep' });
+    R.type(q, QUICK, 7 / (ONE - QUICK + 0.1));
+    R.show(big, ONE); R.sfx('stab', ONE, { vol: -10, layer: 'card' });
+    R.show(S, PAGER); R.sfx('pop', PAGER, { vol: -6, layer: 'card' });
+    const rt = [ALL, PROMPTS, SUG];
+    rows.forEach(({ r, ls, ws }, i) => {
+      R.show(r, rt[i]); R.sfx('jump', rt[i], { vol: -12, layer: 'card' });
+      R.every(rt[i], END, t => ls.forEach((l, j) => { l.style.width = R.u((ws[j] * R.clamp((t - rt[i] - j * 0.12) / 0.3)).toFixed(1)); }));
+    });
+    R.show(cnt, SUG); R.count(cnt.querySelector('.c'), SUG, THESE - SUG, 0, 8);
+    R.sfx('coin', THESE + 0.05, { vol: -10, layer: 'card' });
+    R.done(END);
+  </script>
+</body>
+</html>

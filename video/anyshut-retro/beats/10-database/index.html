@@ -1,0 +1,92 @@
+<!doctype html>
+<!-- 10-database: "Two, if you think you're going to get your database back up out of a dying company…"
+     card  FULL SCREEN (one layer, ink). "2 / 4"; "your database" with a pink database icon; "back?" lands;
+           export_db.sql starts downloading on "back", stalls at 38% on "dying" (STALLED blinks);
+           the company's heartbeat monitor runs the whole beat and goes flat on "dying" -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>10-database</title>
+  <link rel="stylesheet" href="retro.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <style>
+    .plate { background: var(--ink); color: var(--paper); overflow: hidden; }
+    .big { position: absolute; font-family: var(--f-display); font-weight: 700; letter-spacing: -0.06em; line-height: .82; white-space: nowrap; }
+    .cap { position: absolute; font: calc(var(--u) * 5)/1 var(--f-pixel); white-space: nowrap; }
+    .micro2 { position: absolute; font: 400 calc(var(--u) * 2.5)/1 var(--f-mono); letter-spacing: .05em; color: rgba(254, 254, 254, .6); white-space: nowrap; }
+    .dl .seg i { height: calc(var(--u) * 3.4); border-color: var(--paper); }
+    .ekg { position: absolute; border: var(--hair) solid rgba(254, 254, 254, .5); overflow: hidden; }
+    .ekg .rv { position: absolute; left: 0; top: 0; bottom: 0; overflow: hidden; }
+    .ekg svg { position: absolute; left: 0; top: 0; }
+    .stall { position: absolute; font-size: calc(var(--u) * 4.4); background: var(--accent); color: var(--ink); }
+  </style>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = R.w("Two, if", 27);
+    const END = 31.64, W = p => R.w(p, R.START - 0.1);
+    const P = R.box('plate h', { x: 0, y: 0, w: 100, h: 177.78, layer: 'card' });
+    R.box('crop', { parent: P, x: 8, y: 24, w: 84, h: 114, html: '<b></b>'.repeat(4) });
+    R.box('micro2', { parent: P, x: 11, y: 27.5, html: 'two · your data' });
+    R.box('chip-inv', { parent: P, x: 11, y: 31.5, html: '2 / 4', style: { background: 'var(--accent)', color: 'var(--ink)', fontSize: R.u(5) } });
+    const DB = [
+      '..ppppppp..',
+      '.pnnnnnnnp.',
+      'pppnnnnnppp',
+      'pnpppppppnp',
+      'pnnnnnnnnnp',
+      'pppnnnnnppp',
+      'pnpppppppnp',
+      'pnnnnnnnnnp',
+      'pppnnnnnppp',
+      'pnpppppppnp',
+      'pnnnnnnnnnp',
+      '.pnnnnnnnp.',
+      '..ppppppp..',
+    ];
+    R.box('', { parent: P, x: 72, y: 31, html: R.pix(DB, 1.45) });
+    const q = R.box('cap type', { parent: P, x: 11, y: 42, html: "think you'll get" });
+    const db = R.box('big h', { parent: P, x: 10.5, y: 51, html: 'your database', style: { fontSize: R.u(11.5) } });
+    const bk = R.box('big h', { parent: P, x: 10.5, y: 62, html: 'back<span style="color:var(--accent)">?</span>', style: { fontSize: R.u(16) } });
+
+    R.box('micro2', { parent: P, x: 11, y: 82, html: 'export_db.sql' });
+    const pct = R.box('micro2', { parent: P, x: 80, y: 82, html: '0%' });
+    const dl = R.box('dl', { parent: P, x: 11, y: 85.5, w: 78, html: R.seg(16) });
+    const stall = R.box('chip-inv stall h', { parent: P, x: 11, y: 91.5, html: '✕ STALLED' });
+
+    R.box('micro2', { parent: P, x: 11, y: 101, html: 'company vitals' });
+    const bpm = R.box('micro2', { parent: P, x: 70, y: 101, html: '♥ 72 bpm' });
+    const ek = R.box('ekg', { parent: P, x: 11, y: 104.5, w: 78, h: 20 });
+    // the trace: beats until x 58, two weak ones, then flat
+    let d = 'M0 12';
+    [3, 12, 21, 30, 39, 48, 57].forEach(x => { d += ` L${x} 12 L${x + 1} 12 L${x + 1.6} 3 L${x + 2.3} 18 L${x + 3} 12`; });
+    [66, 74].forEach((x, i) => { const a = i ? 2 : 4; d += ` L${x} 12 L${x + 1.6} ${12 - a} L${x + 2.3} ${12 + a / 2} L${x + 3} 12`; });
+    d += ' L100 12';
+    const rv = R.box('rv', { parent: ek, x: 0, y: 0, w: 0 });
+    rv.innerHTML = `<svg viewBox="0 0 100 20" preserveAspectRatio="none" style="width:calc(var(--u) * 77.6);height:calc(var(--u) * 19.6)"><path d="${d}" fill="none" stroke="#F386A1" stroke-width="5" vector-effect="non-scaling-stroke" stroke-linejoin="miter"/></svg>`;
+
+    R.open(P, R.START + 0.05, { from: { x: 50, y: 90 }, sfx: 'sweep' });
+    const DYING = W('dying'), BACK = W('back'), COMP = W('company');
+    // trace reaches x 62 (the last strong beat) at "dying", flat by the end
+    const ka = R.START + 0.15;
+    R.every(ka, END, t => { const k = t < DYING ? 62 * (t - ka) / (DYING - ka) : 62 + 38 * (t - DYING) / (END - DYING); rv.style.width = R.u(R.clamp(k / 100) * 77.6); });
+    R.count(bpm, DYING, END - 0.15 - DYING, 72, 0, v => '♥ ' + Math.round(v) + ' bpm');
+
+    R.type(q, W('you'), 16 / (W('database') - W('you')));
+    R.show(db, W('your database')); R.sfx('pop', W('your database'), { vol: -6, layer: 'card' });
+    R.show(bk, BACK); R.sfx('pop', BACK, { vol: -3, layer: 'card' });
+    const cells = [...dl.querySelectorAll('i')].slice(0, 6);
+    cells.forEach((c, i) => R.tl.set(c, { background: 'var(--paper)' }, R.T(BACK + (DYING - BACK) * (i + 1) / 6)));
+    R.count(pct, BACK, DYING - BACK, 0, 38, v => Math.round(v) + '%');
+    R.show(stall, COMP); R.blink(stall, COMP + 0.2, END, 0.3);
+    R.sfx('lowhealth', DYING, { vol: -8, layer: 'card' });
+    R.sfx('error', COMP + 0.1, { vol: -6, layer: 'card' });
+    R.done(END);
+  </script>
+</body>
+</html>

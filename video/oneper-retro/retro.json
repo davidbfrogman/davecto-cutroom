@@ -1,0 +1,123 @@
+{
+  "video": "../oneper.mov",
+  "size": "1440x2560",
+  "sfxGain": 0,
+  "zoom": "auto",
+  "beats": {
+    "01-top": {
+      "on": true
+    },
+    "02-skill": {
+      "on": true,
+      "allow": [
+        "face",
+        "safe"
+      ]
+    },
+    "03-not-prompt": {
+      "on": true
+    },
+    "04-arsenal": {
+      "on": true,
+      "allow": [
+        "face",
+        "safe"
+      ]
+    },
+    "05-what": {
+      "on": true
+    },
+    "06-dave": {
+      "on": true
+    },
+    "07-excel": {
+      "on": true,
+      "move": {
+        "vader": [
+          -3.5,
+          -2
+        ]
+      },
+      "ltime": {
+        "vader": {
+          "retime": [
+            16.047,
+            17.479
+          ],
+          "crop": [
+            16.047,
+            17.844
+          ]
+        }
+      },
+      "scale": {
+        "vader": 0.75
+      }
+    },
+    "08-pricing": {
+      "on": true
+    },
+    "09-dashboard": {
+      "on": true
+    },
+    "10-click": {
+      "on": true,
+      "allow": [
+        "face",
+        "safe"
+      ]
+    },
+    "11-massive": {
+      "on": true
+    },
+    "12-tiny": {
+      "on": true,
+      "allow": [
+        "face",
+        "safe"
+      ]
+    },
+    "13-seeing": {
+      "on": true
+    },
+    "14-carbonite": {
+      "on": true
+    },
+    "15-compete": {
+      "on": true,
+      "allow": [
+        "face",
+        "safe"
+      ]
+    },
+    "16-showoff": {
+      "on": true
+    },
+    "17-engineer": {
+      "on": true,
+      "allow": [
+        "face",
+        "safe"
+      ]
+    },
+    "18-prompt": {
+      "on": true
+    },
+    "19-build": {
+      "on": true,
+      "allow": [
+        "face",
+        "safe"
+      ]
+    },
+    "20-guide": {
+      "on": true
+    },
+    "21-comment": {
+      "on": true
+    },
+    "22-follow": {
+      "on": true
+    }
+  }
+}

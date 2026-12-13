@@ -1,0 +1,54 @@
+<!doctype html>
+<!-- 06-dave: "By the way, I'm Dave, your CTO on…, trying to help you build cool stuff with AI."
+     about  About This CTO: "Dave" lands on his name, "role: your CTO" on "CTO", then
+            "> build cool stuff with AI" types with a block cursor
+     build  a small build.cool window: a segmented bar fills on "build cool stuff", "ok ✓" on "AI" -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>06-dave</title>
+  <link rel="stylesheet" href="retro.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <style>
+    .nm { font: 700 calc(var(--u) * 17)/1 var(--f-display); letter-spacing: -0.06em; height: calc(var(--u) * 16); }
+    .nm em { font-style: normal; color: var(--accent); }
+    .kv { font: calc(var(--u) * 4.4)/1 var(--f-pixel); margin-top: calc(var(--u) * 2); height: calc(var(--u) * 4.4); }
+    .kv b { font-weight: 400; color: var(--ink-55); }
+    .cmd { font: calc(var(--u) * 4.4)/1 var(--f-pixel); margin-top: calc(var(--u) * 1.6); height: calc(var(--u) * 4.4); white-space: nowrap; }
+    .cur { display: inline-block; width: calc(var(--u) * 2.2); height: calc(var(--u) * 3.6); background: var(--ink); vertical-align: bottom; }
+    .seg i { height: calc(var(--u) * 3.4); }
+    .st { font: calc(var(--u) * 3.8)/1 var(--f-pixel); margin-top: calc(var(--u) * 1.4); display: flex; justify-content: space-between; }
+  </style>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = R.w('By the way', 15);
+    const END = 19.2, W = p => R.w(p, R.START - 0.1);
+    const A = R.win({ title: 'About This CTO', right: 'v1.0', variant: 'paper', x: 9, y: 22, w: 82, h: 'auto', layer: 'about',
+      body: `<div class="nm"><span class="h n1">Dave</span><em class="h n2">.</em></div>
+             <div class="kv"><span class="h k1"><b>role:</b> your CTO</span></div>
+             <div class="cmd"><span class="type c1">&gt; build cool stuff with AI</span><span class="cur h"></span></div>` });
+    const q = s => A.querySelector(s);
+    R.open(A, W("I'm"), { from: { x: 44, y: 100 } });
+    R.show(q('.n1'), W('Dave')); R.sfx('stab', W('Dave'), { vol: -10, layer: 'about' });
+    R.show(q('.n2'), W('Dave') + 0.2);
+    R.show(q('.k1'), W('CTO')); R.sfx('blip', W('CTO'), { vol: -8, layer: 'about' });
+    R.type(q('.c1'), W('trying'), 24);
+    R.show(q('.cur'), W('trying')); R.blink(q('.cur'), W('trying') + 1.2, END, 0.5);
+
+    const B = R.win({ title: 'build.cool', right: '0%', variant: 'grey', x: 51, y: 63, w: 40, h: 'auto', layer: 'build',
+      body: `${R.seg(6)}<div class="st"><span>stuff</span><span class="ok h">ok ✓</span></div>` });
+    const cells = B.querySelectorAll('.seg i'), pr = B.querySelector('.win__bar .r');
+    R.open(B, W('build'), { from: { x: 50, y: 50 }, sfx: false });
+    const a = W('build') + 0.1, b = W('AI', W('with', W('build')));
+    cells.forEach((c, i) => { const t = a + (b - a) * (i + 1) / 6; R.tl.set(c, { background: i === 5 ? '#F386A1' : '#1E1E1E' }, R.T(t)); R.text(pr, t, `${Math.round((i + 1) / 6 * 100)}%`); });
+    R.show(B.querySelector('.ok'), b); R.sfx('success', b, { vol: -6, layer: 'build' });
+    R.done(END);
+  </script>
+</body>
+</html>

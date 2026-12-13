@@ -1,0 +1,65 @@
+<!doctype html>
+<!-- 10-click: "lets you research them at the click of a button."
+     card  FULL SCREEN (one layer, grey). "research them" types; a cursor glides to the big RESEARCH ▶ button and
+           presses it on "click"; the results land on "button" -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>10-click</title>
+  <link rel="stylesheet" href="retro.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="chewie.js"></script>
+  <script src="falcon.js"></script>
+  <script src="sw.js"></script>
+  <style>
+    .plate { overflow: hidden; }
+    .ink { background: var(--ink); color: var(--paper); }
+    .greyc { background: var(--grey); color: var(--paper); }
+    .pinkc { background: var(--accent); color: var(--ink); }
+    .dg { position: absolute; background-image: radial-gradient(var(--paper) 30%, transparent 34%); background-size: calc(var(--u) * 2.2) calc(var(--u) * 2.2); opacity: .09; }
+    .big { position: absolute; font-family: var(--f-display); font-weight: 700; letter-spacing: -0.06em; line-height: .82; white-space: nowrap; }
+    .cap { position: absolute; font: calc(var(--u) * 5.4)/1 var(--f-pixel); white-space: nowrap; }
+    .mono2 { position: absolute; font: 400 calc(var(--u) * 2.5)/1 var(--f-mono); letter-spacing: .05em; opacity: .7; white-space: nowrap; }
+    .lbl { position: absolute; font: calc(var(--u) * 3.4)/1 var(--f-pixel); white-space: nowrap; }
+    .mono { position: absolute; font: 400 calc(var(--u) * 2.6)/1.45 var(--f-mono); white-space: pre; }
+    .chipx { font-size: calc(var(--u) * 4.6); }
+    .stamp { font-size: calc(var(--u) * 5); border: var(--hair) solid var(--ink); background: var(--accent); color: var(--ink); box-shadow: calc(var(--u) * .5) calc(var(--u) * .5) 0 var(--ink-55); }
+    .bolt { position: absolute; background: var(--accent); border: calc(var(--u) * .2) solid var(--paper); }
+    .frame { position: absolute; border: var(--hair) solid var(--ink); }
+    .btn { position: absolute; background: var(--paper); color: var(--ink); border: var(--hair) solid var(--ink); box-shadow: calc(var(--u) * 1) calc(var(--u) * 1) 0 var(--ink); font-family: var(--f-display); font-weight: 700; letter-spacing: -0.04em; font-size: calc(var(--u) * 9); line-height: calc(var(--u) * 19); text-align: center; }
+    .res { position: absolute; font: 400 calc(var(--u) * 3.1)/1.6 var(--f-mono); white-space: pre; color: var(--paper); }
+    .res em { font-style: normal; color: var(--ink); background: var(--accent); padding: 0 calc(var(--u) * .6); }
+  </style>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = R.w("lets you research", 25.7);
+    const END = 28.00, W = p => R.w(p, R.START - 0.1);
+    const RES = W('research'), CLICK = W('click'), BUTTON = W('button');
+    const P = R.box('plate greyc h', { x: 0, y: 0, w: 100, h: 177.78, layer: 'card' });
+    R.box('dg', { parent: P, x: 0, y: 0, w: 100, h: 177.78 });
+    R.box('crop', { parent: P, x: 8, y: 24, w: 84, h: 114, html: '<b></b>'.repeat(4) });
+    R.box('mono2', { parent: P, x: 11, y: 27.5, html: 'trend radar · one button' });
+    const rs = R.box('cap type', { parent: P, x: 11, y: 36, html: 'research them at', style: { fontSize: R.u(7) } });
+    const cl = R.box('big h', { parent: P, x: 10, y: 46, html: 'the click', style: { fontSize: R.u(17) } });
+    const btn = R.box('btn', { parent: P, x: 16, y: 72, w: 66, h: 19, html: 'RESEARCH ▶' });
+    const ARROW = ['k.........', 'kk........', 'kpk.......', 'kppk......', 'kpppk.....', 'kppppk....', 'kpppppk...', 'kppppppk..', 'kpppppppk.', 'kppppkkkkk', 'kppkpk....', 'kpk.kpk...', 'kk..kpk...', 'k....kpk..', '.....kk...'];
+    const cur = R.box('', { parent: P, x: 80, y: 128, html: R.pix(ARROW, .7) });
+    cur.dataset.lowres = '';
+    const res = R.box('res h', { parent: P, x: 12, y: 102, html: '<em>✓ 14 sources</em>  0.114 s\n▲ pocket apps: 312% · rising\n→ brief ready to send' });
+
+    R.open(P, R.START + 0.05, { from: { x: 50, y: 88 }, sfx: 'sweep' });
+    R.type(rs, RES - 0.05, 16 / (CLICK - 0.1 - RES));
+    R.show(cl, CLICK); R.sfx('stab', CLICK, { vol: -10, layer: 'card' });
+    R.path(cur, [[RES, 80, 128], [CLICK, 52, 84]]);
+    R.press(btn, CLICK + 0.04);
+    R.show(res, BUTTON); R.sfx('success', BUTTON, { vol: -7, layer: 'card' });
+    R.done(END);
+  </script>
+</body>
+</html>

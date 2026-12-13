@@ -1,0 +1,151 @@
+{
+  "video": "../notepad1.mov",
+  "size": "1440x2560",
+  "sfxGain": 0,
+  "zoom": "auto",
+  "beats": {
+    "01-pen": {
+      "on": true,
+      "behind": [
+        "race",
+        "ships"
+      ]
+    },
+    "02-resolution": {
+      "on": true,
+      "allow": [
+        "face",
+        "safe"
+      ]
+    },
+    "03-four": {
+      "on": true,
+      "behind": [
+        "holo",
+        "r2"
+      ]
+    },
+    "04-filled": {
+      "on": true,
+      "behind": [
+        "plans",
+        "leia",
+        "r2"
+      ]
+    },
+    "05-eyes": {
+      "on": true,
+      "allow": [
+        "face",
+        "safe"
+      ]
+    },
+    "06-planner": {
+      "on": true,
+      "behind": [
+        "brief",
+        "leia"
+      ]
+    },
+    "07-calendar": {
+      "on": true,
+      "allow": [
+        "face",
+        "safe"
+      ]
+    },
+    "08-ops": {
+      "on": true,
+      "behind": [
+        "ops",
+        "leia"
+      ]
+    },
+    "09-todo": {
+      "on": true,
+      "allow": [
+        "face",
+        "safe"
+      ]
+    },
+    "10-ideas": {
+      "on": true,
+      "behind": [
+        "log",
+        "r2"
+      ]
+    },
+    "11-journal": {
+      "on": true,
+      "behind": [
+        "journal",
+        "c3po"
+      ]
+    },
+    "12-dump": {
+      "on": true,
+      "allow": [
+        "face",
+        "safe"
+      ]
+    },
+    "13-anxiety": {
+      "on": true,
+      "behind": [
+        "meter",
+        "c3po"
+      ]
+    },
+    "14-research": {
+      "on": true,
+      "behind": [
+        "proof",
+        "stamp"
+      ]
+    },
+    "15-scratch": {
+      "on": true,
+      "behind": [
+        "pad",
+        "stamp",
+        "chewie"
+      ]
+    },
+    "16-mess": {
+      "on": true,
+      "allow": [
+        "face",
+        "safe"
+      ]
+    },
+    "17-tear": {
+      "on": true,
+      "behind": [
+        "pad",
+        "chewie",
+        "han"
+      ]
+    },
+    "18-cheap": {
+      "on": true,
+      "allow": [
+        "face",
+        "safe"
+      ]
+    },
+    "19-out": {
+      "on": true,
+      "behind": [
+        "store",
+        "leia"
+      ]
+    },
+    "20-caption": {
+      "on": true,
+      "behind": [
+        "holo",
+        "r2"
+      ]
+    }
+  }
+}

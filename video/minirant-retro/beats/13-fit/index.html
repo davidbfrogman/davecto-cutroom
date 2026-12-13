@@ -1,0 +1,63 @@
+<!doctype html>
+<!-- 13-fit: "that fit your process, workflow and team"
+     card  FULL SCREEN (one layer, grey). "that fit your" lands; three odd-shaped holes (a star, a puzzle piece, a bolt);
+           a pink piece drops into each one, exactly, on "process", "workflow" and "team", its name under it -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>13-fit</title>
+  <link rel="stylesheet" href="retro.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <style>
+    .plate { background: var(--grey); color: var(--ink); overflow: hidden; }
+    .big { position: absolute; font-family: var(--f-display); font-weight: 700; letter-spacing: -0.06em; line-height: .82; white-space: nowrap; }
+    .micro2 { position: absolute; font: 400 calc(var(--u) * 2.5)/1 var(--f-mono); letter-spacing: .05em; color: var(--ink-86); white-space: nowrap; }
+    .nm { position: absolute; font: calc(var(--u) * 5)/1 var(--f-pixel); white-space: nowrap; color: var(--paper); }
+    .ok { position: absolute; font: calc(var(--u) * 5.4)/1 var(--f-pixel); background: var(--ink); color: var(--accent); padding: calc(var(--u) * .4) calc(var(--u) * 1.2) calc(var(--u) * .8); }
+  </style>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = R.w("that fit", 37);
+    const END = 41.06, W = p => R.w(p, R.START - 0.1);
+    const P = R.box('plate h', { x: 0, y: 0, w: 100, h: 177.78, layer: 'card' });
+    R.box('crop', { parent: P, x: 8, y: 24, w: 84, h: 114, html: '<b></b>'.repeat(4) });
+    R.box('micro2', { parent: P, x: 11, y: 27.5, html: 'custom tools · made to fit' });
+    const t1 = R.box('big h', { parent: P, x: 10.5, y: 35, html: 'that fit', style: { fontSize: R.u(17) } });
+    const t2 = R.box('big h', { parent: P, x: 10.5, y: 50, html: 'your…', style: { fontSize: R.u(17), color: 'var(--paper)' } });
+    const SH = {
+      star: ['....x....', '...xxx...', 'xxxxxxxxx', '.xxxxxxx.', '..xxxxx..', '.xxxxxxx.', '.xx...xx.', 'x.......x'],
+      puz: ['...xxx...', '..xxxxx..', 'xxxxxxxxx', 'xxxxxxxxx', 'xxxx.xxxx', 'xxx...xxx', 'xxxxxxxxx', 'xxxxxxxxx'],
+      bolt: ['....xxxxx', '...xxxxx.', '..xxxxx..', '.xxxxxxxx', '....xxxx.', '...xxxx..', '..xxxx...', '.xxx.....'],
+    };
+    const COLS = [['star', 'process'], ['puz', 'workflow'], ['bolt', 'team']];
+    const cell = 2.1, y0 = 80;
+    const items = COLS.map(([sh, word], i) => {
+      const x = 11 + i * 27;
+      R.box('', { parent: P, x, y: y0, html: R.pix(SH[sh].map(r => r.replace(/x/g, 'k')), cell), style: { opacity: .85 } });
+      const pc = R.box('h', { parent: P, x, y: y0 - 14, html: R.pix(SH[sh].map(r => r.replace(/x/g, 'n')), cell) });
+      const nm = R.box('nm h', { parent: P, x, y: y0 + 20, html: word });
+      return [pc, nm, word, x];
+    });
+    const ok = R.box('ok h', { parent: P, x: 11, y: 112, html: '✓ fits. exactly.' });
+
+    R.open(P, R.START + 0.05, { from: { x: 50, y: 85 }, sfx: 'sweep' });
+    R.show(t1, R.START + 0.1); R.show(t2, W('your'));
+    items.forEach(([pc, nm, word, x]) => {
+      const t = W(word);
+      R.show(pc, t - 0.2); R.path(pc, [[t - 0.2, x, y0 - 14], [t, x, y0]]);
+      R.show(nm, t);
+      R.sfx('pushblock', t - 0.2, { vol: -8, layer: 'card' });
+      R.sfx('fmbass', t, { vol: -6, layer: 'card' });
+    });
+    const LAST = W('team') + 0.2;
+    R.show(ok, LAST); R.sfx('solved', LAST, { vol: -8, layer: 'card' });
+    R.done(END);
+  </script>
+</body>
+</html>

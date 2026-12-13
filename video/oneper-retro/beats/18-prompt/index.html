@@ -1,0 +1,63 @@
+<!doctype html>
+<!-- 18-prompt: "but 2026 was all about learning how to prompt."
+     year  "2026 ▸ the year of the prompt" chip on "2026"
+     term  Holonet terminal: the goofy prompts of 2026 type out one by one ("make it better", "no. BETTER.",
+           "pls. vader is watching"), and on "learning" Vader leans into frame, watching -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>18-prompt</title>
+  <link rel="stylesheet" href="retro.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="chewie.js"></script>
+  <script src="falcon.js"></script>
+  <script src="sw.js"></script>
+  <style>
+    .plate { overflow: hidden; }
+    .ink { background: var(--ink); color: var(--paper); }
+    .greyc { background: var(--grey); color: var(--paper); }
+    .pinkc { background: var(--accent); color: var(--ink); }
+    .dg { position: absolute; background-image: radial-gradient(var(--paper) 30%, transparent 34%); background-size: calc(var(--u) * 2.2) calc(var(--u) * 2.2); opacity: .09; }
+    .big { position: absolute; font-family: var(--f-display); font-weight: 700; letter-spacing: -0.06em; line-height: .82; white-space: nowrap; }
+    .cap { position: absolute; font: calc(var(--u) * 5.4)/1 var(--f-pixel); white-space: nowrap; }
+    .mono2 { position: absolute; font: 400 calc(var(--u) * 2.5)/1 var(--f-mono); letter-spacing: .05em; opacity: .7; white-space: nowrap; }
+    .lbl { position: absolute; font: calc(var(--u) * 3.4)/1 var(--f-pixel); white-space: nowrap; }
+    .mono { position: absolute; font: 400 calc(var(--u) * 2.6)/1.45 var(--f-mono); white-space: pre; }
+    .chipx { font-size: calc(var(--u) * 4.6); }
+    .stamp { font-size: calc(var(--u) * 5); border: var(--hair) solid var(--ink); background: var(--accent); color: var(--ink); box-shadow: calc(var(--u) * .5) calc(var(--u) * .5) 0 var(--ink-55); }
+    .bolt { position: absolute; background: var(--accent); border: calc(var(--u) * .2) solid var(--paper); }
+    .frame { position: absolute; border: var(--hair) solid var(--ink); }
+    .term { position: absolute; font: 400 calc(var(--u) * 3.3)/1.6 var(--f-mono); white-space: pre; }
+    .term .ac { color: var(--accent); }
+  </style>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = R.w("but 2026", 47.8);
+    const END = 51.08, W = p => R.w(p, R.START - 0.1);
+    const Y26 = W('2026'), WAS = W('was'), ABOUT = W('about'), LEARN = W('learning'), PROMPT = W('prompt');
+    const yr = R.box('chip-inv chipx h', { x: 9, y: 20.5, html: '2026 ▸ the year of the prompt', layer: 'year' });
+    R.show(yr, Y26); R.sfx('neon', Y26, { vol: -10, layer: 'year' });
+
+    const A = R.win({ title: 'Holonet terminal · 2026', right: 'prompting…', variant: 'paper', x: 9, y: 28, w: 82, h: 38, layer: 'term' });
+    const B = A.querySelector('.win__body');
+    R.open(A, R.START + 0.12, { from: { x: 50, y: 80 } });
+    const LINES = [[WAS, '> make it better'], [ABOUT, '> no. BETTER.'], [LEARN, '> pls. vader is watching'], [PROMPT, '<span class="ac">● thinking… ▮▮▮</span>']];
+    LINES.forEach(([t, s], i) => {
+      const el = R.box('term' + (i < 3 ? ' type' : ' h'), { parent: B, x: 2, y: 2 + i * 6, html: s });
+      if (i < 3) R.type(el, t, 30); else { R.show(el, t); R.sfx('boot', t, { vol: -12, layer: 'term' }); }
+    });
+    const pk = R.box('', { parent: B, x: 58, y: 0, w: 21, h: 30.5, style: { overflow: 'hidden' } });
+    const v = R.box('h', { parent: pk, x: 22, y: 4.2, html: R.pix(TK.vader({ pose: 'stand' }), .28) });
+    R.show(v, LEARN + 0.15);
+    R.path(v, [[LEARN + 0.15, 22, 4.2], [LEARN + 0.5, 5, 4.2]]);
+    R.sfx('bossdoor', LEARN + 0.2, { vol: -12, layer: 'term' });
+    R.done(END);
+  </script>
+</body>
+</html>

@@ -112,6 +112,7 @@ describe('final render', () => {
       await page.waitForFunction(() => window.__retroChimes?.length, null, { timeout: 150000 });
       assert.deepEqual(await page.evaluate(() => window.__retroChimes), ['done']);
       assert.deepEqual(readFileSync(log, 'utf8').trim().split('\n'), [join(root, 'rf-retro', 'out', 'clip-retro.mp4')]);
+      assert.deepEqual(readFileSync(join(root, 'finals', 'rf-retro.mp4')), readFileSync(join(root, 'rf-retro', 'out', 'clip-retro.mp4')));   // kept safe
       await page.waitForFunction(() => /shown in Finder/.test(document.body.innerText));
       assert.deepEqual(errors, []);
     } finally { await page.close(); await s.stop(); }
@@ -127,6 +128,7 @@ describe('final render', () => {
       await page.locator('#renderMenu [data-a="play"]').waitFor({ timeout: 150000 });   // ▶ Play draft: it's done
       assert.equal(await page.evaluate(() => window.__retroChimes), undefined);
       assert.ok(!existsSync(join(root, '.revealed.log')));
+      assert.ok(!existsSync(join(root, 'finals')));   // only finals are kept
     } finally { await page.close(); await s.stop(); }
   });
 });

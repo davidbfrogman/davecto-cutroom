@@ -1,0 +1,122 @@
+{
+  "video": "../notebook2.mov",
+  "size": "1440x2560",
+  "sfxGain": 0,
+  "zoom": "auto",
+  "beats": {
+    "01-pen": {
+      "on": true,
+      "behind": [
+        "race",
+        "ships"
+      ]
+    },
+    "02-resolution": {
+      "on": true,
+      "allow": [
+        "face",
+        "safe"
+      ]
+    },
+    "03-four": {
+      "on": true,
+      "behind": [
+        "holo",
+        "r2"
+      ]
+    },
+    "04-planner": {
+      "on": true,
+      "behind": [
+        "brief",
+        "leia"
+      ]
+    },
+    "05-calendar": {
+      "on": true,
+      "allow": [
+        "face",
+        "safe"
+      ]
+    },
+    "06-ops": {
+      "on": true,
+      "behind": [
+        "leia",
+        "ops"
+      ]
+    },
+    "07-todo": {
+      "on": true,
+      "allow": [
+        "face",
+        "safe"
+      ]
+    },
+    "08-ideas": {
+      "on": true,
+      "behind": [
+        "log",
+        "r2"
+      ]
+    },
+    "09-journal": {
+      "on": true,
+      "behind": [
+        "c3po",
+        "journal"
+      ]
+    },
+    "10-dump": {
+      "on": true,
+      "allow": [
+        "face",
+        "safe"
+      ]
+    },
+    "11-anxiety": {
+      "on": true,
+      "behind": [
+        "c3po",
+        "meter"
+      ]
+    },
+    "12-research": {
+      "on": true,
+      "behind": [
+        "proof",
+        "stamp"
+      ]
+    },
+    "13-scratch": {
+      "on": true,
+      "behind": [
+        "chewie",
+        "pad",
+        "stamp"
+      ]
+    },
+    "14-mess": {
+      "on": true,
+      "allow": [
+        "face",
+        "safe"
+      ]
+    },
+    "15-tear": {
+      "on": true,
+      "behind": [
+        "chewie",
+        "han",
+        "pad"
+      ]
+    },
+    "16-caption": {
+      "on": true,
+      "behind": [
+        "holo",
+        "r2"
+      ]
+    }
+  }
+}

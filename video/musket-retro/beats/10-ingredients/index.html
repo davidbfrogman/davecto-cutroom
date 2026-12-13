@@ -1,0 +1,61 @@
+<!doctype html>
+<!-- 10-ingredients: Tasting every ingredient in a recipe…
+     kitchen  Musketeer 02 with a tasting spoon, a sip per ingredient
+     units    "unit tests": ✓ flour, eggs, butter, sugar land on "every", "ingredient", "in a", "recipe"; 4/4 -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>10-ingredients</title>
+  <link rel="stylesheet" href="retro.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="musk.js"></script>
+  <style>
+    .plate { overflow: hidden; }
+    .ink { background: var(--ink); color: var(--paper); }
+    .dg { position: absolute; background-image: radial-gradient(var(--paper) 30%, transparent 34%); background-size: calc(var(--u) * 2.2) calc(var(--u) * 2.2); opacity: .09; }
+    .big { position: absolute; font-family: var(--f-display); font-weight: 700; letter-spacing: -0.06em; line-height: .82; white-space: nowrap; }
+    .cap { position: absolute; font: calc(var(--u) * 5.4)/1 var(--f-pixel); white-space: nowrap; }
+    .mono2 { position: absolute; font: 400 calc(var(--u) * 2.5)/1 var(--f-mono); letter-spacing: .05em; opacity: .7; white-space: nowrap; }
+    .lbl { position: absolute; font: calc(var(--u) * 4.6)/1 var(--f-pixel); white-space: nowrap; }
+    .sm { position: absolute; font: calc(var(--u) * 3.6)/1 var(--f-pixel); white-space: nowrap; }
+    .mono { position: absolute; font: 400 calc(var(--u) * 2.3)/1.5 var(--f-mono); white-space: pre; }
+    .abs { position: absolute; }
+    .chipx { position: absolute; font-size: calc(var(--u) * 4.6); }
+    .stamp { position: absolute; font: calc(var(--u) * 5)/1 var(--f-pixel); padding: calc(var(--u) * .5) calc(var(--u) * 1); border: var(--hair) solid var(--ink); background: var(--accent); color: var(--ink); box-shadow: calc(var(--u) * .5) calc(var(--u) * .5) 0 var(--ink-55); white-space: nowrap; }
+    .portrait { position: absolute; background: var(--win); border: var(--hair) solid var(--paper); }
+    .fchip { position: absolute; font: calc(var(--u) * 3.6)/1 var(--f-pixel); color: var(--ink); padding: calc(var(--u) * .4) calc(var(--u) * .8); white-space: nowrap; }
+    .bar { position: absolute; background: var(--accent); height: calc(var(--u) * .6); }
+
+    .ing { position: absolute; left: 0; font: calc(var(--u) * 4.8)/1 var(--f-pixel); white-space: pre; }
+    .ing .ms { font: 400 calc(var(--u) * 2.4)/1 var(--f-mono); opacity: .55; }
+
+  </style>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+
+    R.START = R.w('tasting every', 25);
+    const END = 27.22, W = p => R.w(p, R.START - 0.1);
+    const ts = [W('every'), W('ingredient'), W('in'), W('recipe')];
+    const K = R.win({ title: 'Kitchen', right: 'taste', variant: 'grey', x: 9, y: 21, w: 32, h: 47, layer: 'kitchen' });
+    const KB = K.querySelector('.win__body');
+    const m = MK.box(['stand', 'taste'], { v: 2, parent: KB, x: 5, y: 7.5, cell: .3 });
+    MK.pose(m, [[R.START, 'stand'], ...ts.flatMap(t => [[t, 'taste'], [t + 0.22, 'stand']])], END);
+    R.open(K, R.START + 0.08, { from: { x: 44, y: 80 } });
+    const U = R.win({ title: 'unit tests', right: '0/4', variant: 'paper', x: 43, y: 21, w: 48, h: 47, layer: 'units' });
+    const UB = U.querySelector('.win__body');
+    const rr = U.querySelector('.win__bar .r');
+    ['flour', 'eggs', 'butter', 'sugar'].forEach((name, i) => {
+      const el = R.box('ing h', { parent: UB, x: 1.5, y: 2 + i * 8, html: `✓ ${name.padEnd(7, ' ')}<span class="ms">${[3, 2, 4, 1][i]}ms</span>` });
+      R.show(el, ts[i]); R.sfx('confirm', ts[i], { vol: -9, layer: 'units' }); R.text(rr, ts[i], `${i + 1}/4`);
+    });
+    R.open(U, R.START + 0.2, { from: { x: 30, y: 45 } });
+    R.done(END);
+  </script>
+</body>
+</html>

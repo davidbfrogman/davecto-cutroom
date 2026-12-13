@@ -1,0 +1,53 @@
+<!doctype html>
+<!-- 01-hook: "What skills can you steal from Paul Atreides and Dune to make you extremely valuable in the age of AI?"
+     Green screen: the speaker is cut out and stands in front of Dune: Part Two posters, cut on his words.
+     plate  (behind me) 0.00 the Dune character poster: PAUL, DUNE · IT BEGINS → "Atreides" Paul's stillsuit profile →
+            "Dune" the worm + DUNE PART TWO wordmark → "extremely" Paul and Chani under the sun, wordmark at the top
+     name   "Paul Atreides" → chip: Paul Atreides · Arrakis, gone on "Dune"
+     tag    "valuable" → chip: 3 skills · AI-proof -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>01-hook</title>
+  <link rel="stylesheet" href="retro.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <style>
+    .plate { overflow: hidden; background: var(--ink); }
+    .plate img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  </style>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = R.w("What skills", 0);
+    const END = 5.00, W = p => R.w(p, R.START - 0.1);
+    // ---- plate: full-frame posters behind the speaker, hard cuts on the words ----
+    const FULL = { x: 0, y: 0, w: 100, h: 177.78, layer: 'plate' };
+    const A = W('Atreides'), D = W('Dune'), X = W('extremely');
+    const p0 = R.box('plate', { ...FULL, html: '<img src="poster-paul.jpg">' });
+    const p1 = R.box('plate h', { ...FULL, html: '<img src="poster19.jpg">' });
+    const p2 = R.box('plate h', { ...FULL, html: '<img src="poster4.jpg">' });
+    const p3 = R.box('plate h', { ...FULL, html: '<img src="poster54.jpg">' });
+    R.show(p1, A); R.hide(p0, A);
+    R.show(p2, D); R.hide(p1, D);
+    R.show(p3, X); R.hide(p2, X);
+    R.sfx('echostab', R.START + 0.03, { vol: -8, layer: 'plate' });
+    R.sfx('gated', A, { vol: -7, layer: 'plate' });
+    R.sfx('orchhit', D, { vol: -9, layer: 'plate' });
+    R.sfx('gated', X, { vol: -9, layer: 'plate' });
+    // ---- name: who that is ----
+    const nm = R.box('chip-inv h', { x: 9, y: 22, html: '✣ PAUL ATREIDES', layer: 'name' });
+    R.show(nm, W('Atreides')); R.hide(nm, D);
+    R.sfx('pop', W('Atreides'), { vol: -5, layer: 'name' });
+    // ---- tag: what you get ----
+    const tg = R.box('chip-inv h', { x: 9, y: 135, html: '3 skills · AI-proof ▶', layer: 'tag' });
+    R.show(tg, W('valuable')); R.sfx('pop', W('valuable'), { vol: -4, layer: 'tag' });
+    R.blink(tg.appendChild(Object.assign(document.createElement('span'), { textContent: '█' })), W('valuable'), END, 0.6);
+    R.done(END);
+  </script>
+</body>
+</html>

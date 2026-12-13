@@ -1,0 +1,54 @@
+<!doctype html>
+<!-- 03-four: "let me show you my four notebook system that I've spent the last decade refining."
+     holo  Holo · notebook.system window above the head: a hologram panel; a big 4 on "four", NOTEBOOKS types and four
+           notebooks flicker in on "notebook system", 10 YEARS counts up on "decade", v10.0 on "refining"
+     r2    R2-D2 beside it, dome lights blinking, projecting the hologram (pink beam) -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>03-four</title>
+  <link rel="stylesheet" href="retro.css" />
+  <link rel="stylesheet" href="np.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="chewie.js"></script>
+  <script src="sw.js"></script>
+  <script src="rebels.js"></script>
+  <script src="sd.js"></script>
+  <script src="np.js"></script>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+R.START = R.w('let me show', 7);
+    const END = 10.88, W = p => R.w(p, R.START - 0.1);
+    const FOUR = W('four'), NB = W('notebook'), SYS = W('system'), DEC = W('decade'), REF = W('refining');
+    const { A, B, R: RT, ox, oy } = NP.win({ title: 'Holo · notebook.system', right: 'v1.0', variant: 'paper', x: 9, y: 21, w: 82, h: 41, layer: 'holo' });
+    const land = R.open(A, R.START + 0.1, { from: { x: 38, y: 74 } });
+    R.box('', { parent: B, x: 24, y: 1, w: 54, h: 31, style: { background: 'var(--ink)' } });
+    const S = NP.holo(B, { x: 24, y: 1, w: 54, h: 31, a: land, b: END, cone: false }).stage;
+    S.classList.add('holo-nb');
+    const four = R.box('big h', { parent: S, x: 3, y: 2, html: '4', style: { fontSize: R.u(12), color: 'var(--accent)' } });
+    const nm = R.box('cap type', { parent: S, x: 13, y: 4, html: 'NOTEBOOKS', style: { color: 'var(--paper)' } });
+    const books = [1, 2, 3, 4].map(n => NP.nb(S, n, { x: 3 + (n - 1) * 12.5, y: 12, w: 10, h: 11, cls: 'h' }));
+    const yrs = R.box('cap h', { parent: S, x: 3, y: 25, html: '0 YEARS', style: { color: 'var(--paper)' } });
+    R.show(four, FOUR); R.sfx('stab', FOUR, { vol: -11, layer: 'holo' });
+    R.type(nm, NB, 24);
+    R.stagger(books, NB + 0.1, SYS + 0.35, { sfx: 'pop', vol: -10, layer: 'holo' });
+    R.show(yrs, DEC); R.count(yrs, DEC, REF - DEC + 0.2, 0, 10, v => `${Math.round(v)} YEARS`);
+    R.text(RT, REF + 0.2, 'v10.0'); R.sfx('fanfare', REF + 0.2, { vol: -12, layer: 'holo' });
+    // R2 and his beam
+    const beam = R.box('h', { x: ox + 10, y: oy + 1, w: 14, h: 31, layer: 'r2' });
+    R.box('cone', { parent: beam, x: 0, y: 0, w: 14, h: 31, style: { clipPath: 'polygon(0% 42%, 0% 46%, 100% 100%, 100% 0%)' } });
+    const r2 = TK.box([0, 1, 2, 'holo'].map(l => TK.r2({ light: l })), { x: ox + 2, y: oy + 11, cell: .48, layer: 'r2' });
+    r2.classList.add('h'); R.show(r2, land); R.show(beam, land + 0.2);
+    TK.pose(r2, [[R.START, '0|1|2'], [land + 0.2, '3']], END);
+    [0, 1, 2, 3].forEach(i => R.sfx('blip', land + 0.03 + i * 0.07, { freq: 900 * 2 ** (i / 4), vol: -12, layer: 'r2' }));
+    R.sfx('magic', land + 0.2, { vol: -15, layer: 'r2' });
+    R.done(END);
+  </script>
+</body>
+</html>

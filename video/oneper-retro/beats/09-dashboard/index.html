@@ -1,0 +1,81 @@
+<!doctype html>
+<!-- 09-dashboard: "Or building your marketing team a dashboard that ranks emerging trends and"
+     radar  Trend Radar · Rebel Comms: a targeting scope with its pink sweep turning; trends blip in as it passes on
+            "dashboard"; on "ranks" the ranked list lands row by row, bars growing on "emerging trends"
+     team   "▶ for MARKETING" chip on "marketing" -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>09-dashboard</title>
+  <link rel="stylesheet" href="retro.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="chewie.js"></script>
+  <script src="falcon.js"></script>
+  <script src="sw.js"></script>
+  <style>
+    .plate { overflow: hidden; }
+    .ink { background: var(--ink); color: var(--paper); }
+    .greyc { background: var(--grey); color: var(--paper); }
+    .pinkc { background: var(--accent); color: var(--ink); }
+    .dg { position: absolute; background-image: radial-gradient(var(--paper) 30%, transparent 34%); background-size: calc(var(--u) * 2.2) calc(var(--u) * 2.2); opacity: .09; }
+    .big { position: absolute; font-family: var(--f-display); font-weight: 700; letter-spacing: -0.06em; line-height: .82; white-space: nowrap; }
+    .cap { position: absolute; font: calc(var(--u) * 5.4)/1 var(--f-pixel); white-space: nowrap; }
+    .mono2 { position: absolute; font: 400 calc(var(--u) * 2.5)/1 var(--f-mono); letter-spacing: .05em; opacity: .7; white-space: nowrap; }
+    .lbl { position: absolute; font: calc(var(--u) * 3.4)/1 var(--f-pixel); white-space: nowrap; }
+    .mono { position: absolute; font: 400 calc(var(--u) * 2.6)/1.45 var(--f-mono); white-space: pre; }
+    .chipx { font-size: calc(var(--u) * 4.6); }
+    .stamp { font-size: calc(var(--u) * 5); border: var(--hair) solid var(--ink); background: var(--accent); color: var(--ink); box-shadow: calc(var(--u) * .5) calc(var(--u) * .5) 0 var(--ink-55); }
+    .bolt { position: absolute; background: var(--accent); border: calc(var(--u) * .2) solid var(--paper); }
+    .frame { position: absolute; border: var(--hair) solid var(--ink); }
+    .scope { position: absolute; background: var(--ink); overflow: hidden; }
+    .gl { position: absolute; background: rgba(254, 254, 254, .16); }
+    .sw { position: absolute; height: calc(var(--u) * .7); background: var(--accent); transform-origin: 0 50%; }
+    .bl { position: absolute; width: calc(var(--u) * 2); height: calc(var(--u) * 2); background: var(--accent); border: calc(var(--u) * .3) solid var(--paper); }
+    .bt { position: absolute; font: calc(var(--u) * 2.4)/1 var(--f-pixel); color: var(--paper); white-space: nowrap; }
+    .row { position: absolute; font: calc(var(--u) * 3.3)/1 var(--f-pixel); white-space: nowrap; }
+    .row em { font-style: normal; color: var(--ink-55); }
+    .rb { position: absolute; height: calc(var(--u) * 1.2); background: var(--ink); }
+    .rb.top { background: var(--accent); }
+  </style>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = R.w("Or building your marketing", 22);
+    const END = 25.82, W = p => R.w(p, R.START - 0.1);
+    const MKT = W('marketing'), DASH = W('dashboard'), RANKS = W('ranks'), EMER = W('emerging'), TRENDS = W('trends');
+
+    const A = R.win({ title: 'Trend Radar · Rebel Comms', right: 'scanning…', variant: 'paper', x: 9, y: 21, w: 82, h: 44, layer: 'radar' });
+    const B = A.querySelector('.win__body');
+    R.open(A, R.START + 0.12, { from: { x: 50, y: 80 } });
+    const S = R.box('scope', { parent: B, x: 1.5, y: 1.5, w: 34, h: 34 });
+    [8.5, 17, 25.5].forEach(p => { R.box('gl', { parent: S, x: p, y: 0, w: .25, h: 34 }); R.box('gl', { parent: S, x: 0, y: p, w: 34, h: .25 }); });
+    const sw = R.box('sw', { parent: S, x: 17, y: 16.65, w: 17 });
+    R.every(R.START, END, t => { sw.style.transform = `rotate(${(((t - R.START) * 300) % 360).toFixed(0)}deg)`; });
+    const BL = [[6, 7, 'pocket apps'], [23, 9, 'AI agents'], [9, 24, 'holo-ads'], [25, 25, 'droid repair']];
+    BL.forEach(([x, y, s], i) => {
+      const b = R.box('bl h', { parent: S, x, y }); const l = R.box('bt h', { parent: S, x: x - 1, y: y + 2.6, html: s });
+      const t = DASH + i * 0.17; R.show(b, t); R.show(l, t); R.sfx('blip', t, { vol: -9, freq: 900 + i * 180, layer: 'radar' });
+    });
+    R.box('lbl', { parent: B, x: 39, y: 1.6, html: 'EMERGING · ranked', style: { fontSize: R.u(3) } });
+    const ROWS = [['pocket apps', '▲312%', 26], ['AI agents', '▲188%', 17], ['holo-ads', '▲74%', 9], ['droid repair', '▲41%', 5]];
+    const rows = ROWS.map(([n, d, w], i) => {
+      const y = 7 + i * 7.2;
+      const r = R.box('row h', { parent: B, x: 39, y, html: `${i + 1} ${n} <em>${d}</em>` });
+      const b = R.box('rb h' + (i === 0 ? ' top' : ''), { parent: B, x: 39, y: y + 3.8, w: 0 });
+      R.every(R.START, END, t => { b.style.width = R.u((R.clamp((t - EMER - i * 0.1) / 0.5) * w * 1.3).toFixed(2)); });
+      return [r, b];
+    });
+    R.stagger(rows.map(r => r[0]), RANKS, EMER + 0.1, { sfx: 'tick', vol: -7 });
+    rows.forEach(([, b], i) => R.show(b, EMER + i * 0.1));
+    R.sfx('success', TRENDS + 0.2, { vol: -10, layer: 'radar' });
+    const ch = R.box('chip-inv stamp h', { x: 52.5, y: 60.5, html: '▶ for MARKETING', layer: 'team' });
+    R.show(ch, MKT); R.sfx('pop', MKT, { vol: -5, layer: 'team' });
+    R.done(END);
+  </script>
+</body>
+</html>

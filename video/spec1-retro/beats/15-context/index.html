@@ -1,0 +1,57 @@
+<!doctype html>
+<!-- 15-context: "is the cleanest with the best context."
+     ctx   context.window: turn 01's bar is almost empty and clean ("4% used · 0 stale") on "cleanest"; turn 12's
+           bar fills with stale grey and pink junk to 97%
+     best  "✣ best context" chip stamps next to turn 01 on "best context" -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>15-context</title>
+  <link rel="stylesheet" href="retro.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <style>
+    .rw { margin-bottom: calc(var(--u) * 2.6); }
+    .rw:last-child { margin-bottom: 0; }
+    .hd { display: flex; justify-content: space-between; font: calc(var(--u) * 4.4)/1 var(--f-pixel); margin-bottom: calc(var(--u) * 1.2); white-space: nowrap; }
+    .hd .v { color: var(--ink-55); }
+    .meter { display: grid; grid-template-columns: repeat(20, 1fr); gap: calc(var(--u) * .35); height: calc(var(--u) * 6); border: var(--hair) solid var(--ink); padding: calc(var(--u) * .5); background: var(--paper); }
+    .meter i { display: block; }
+    .meter i.c { background: var(--ink); }
+    .meter i.s { background: var(--win-2); }
+    .meter i.j { background: var(--accent); }
+    .best { font: 700 calc(var(--u) * 5.6)/1 var(--f-display); letter-spacing: -0.03em; background: var(--ink); color: var(--accent);
+      padding: calc(var(--u) * 1.2) calc(var(--u) * 2) calc(var(--u) * 1.5); white-space: nowrap; box-shadow: calc(var(--u) * .55) calc(var(--u) * .55) 0 var(--ink-55); }
+  </style>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = R.w('is the cleanest', 44);
+    const END = 48.06, W = p => R.w(p, R.START - 0.1);
+    const A = R.win({ title: 'context.window', right: '200k tokens', variant: 'paper', x: 9, y: 22, w: 82, h: 'auto', layer: 'ctx',
+      body: `<div class="rw"><div class="hd"><span>turn 01</span><span class="v v1">—</span></div><div class="meter m1">${'<i></i>'.repeat(20)}</div></div>
+             <div class="rw"><div class="hd"><span>turn 12</span><span class="v v2">—</span></div><div class="meter m2">${'<i></i>'.repeat(20)}</div></div>` });
+    const m1 = A.querySelectorAll('.m1 i'), m2 = A.querySelectorAll('.m2 i');
+    R.open(A, R.START + 0.05, { from: { x: 44, y: 100 } });
+    const c = W('cleanest');
+    R.tl.set(m1[0], { background: '#1E1E1E' }, R.T(c));
+    R.text(A.querySelector('.v1'), c, '4% used · 0 stale'); R.sfx('sparkle', c, { vol: -10, layer: 'ctx' });
+    // turn 12 fills with stale context, seeded so every render matches
+    R.seed(7);
+    const kinds = Array.from({ length: 20 }, (_, i) => i < 2 ? 'c' : R.rnd() < 0.3 ? 'j' : i < 19 ? 's' : '');
+    const a = W('with'), b = W('best') - 0.05;
+    R.every(a, b, t => { const k = Math.round(R.clamp((t - a) / (b - a)) * 20); m2.forEach((el, i) => { el.className = i < k ? kinds[i] : ''; }); });
+    R.every(b, END, () => m2.forEach((el, i) => { el.className = kinds[i]; }));
+    R.count(A.querySelector('.v2'), a, b - a, 4, 97, v => `${Math.round(v)}% used · ${Math.round((v - 4) * 0.66)} stale`);
+    R.sfx('lowhealth', b - 0.3, { vol: -12, layer: 'ctx' });
+
+    const B = R.box('best h', { x: 9, y: 66, html: '✣ turn 01 = best context', layer: 'best' });
+    R.show(B, W('best')); R.flash(B, W('best'), 1); R.sfx('chordhit', W('best'), { vol: -10, layer: 'best' });
+    R.done(END);
+  </script>
+</body>
+</html>

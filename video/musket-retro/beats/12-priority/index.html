@@ -1,0 +1,78 @@
+<!doctype html>
+<!-- 12-priority: In the age of AI, prioritize integration tests over unit tests.
+     plan  Test plan · AI era: unit tests on top (8/10), integration below (3/10); on "prioritize" they swap; on
+           "integration tests" its bar fills pink to 10/10 with a "priority ▲" chip; on "over unit tests" unit drops
+     musk  Musketeer 02 pointing at the top row -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>12-priority</title>
+  <link rel="stylesheet" href="retro.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="musk.js"></script>
+  <style>
+    .plate { overflow: hidden; }
+    .ink { background: var(--ink); color: var(--paper); }
+    .dg { position: absolute; background-image: radial-gradient(var(--paper) 30%, transparent 34%); background-size: calc(var(--u) * 2.2) calc(var(--u) * 2.2); opacity: .09; }
+    .big { position: absolute; font-family: var(--f-display); font-weight: 700; letter-spacing: -0.06em; line-height: .82; white-space: nowrap; }
+    .cap { position: absolute; font: calc(var(--u) * 5.4)/1 var(--f-pixel); white-space: nowrap; }
+    .mono2 { position: absolute; font: 400 calc(var(--u) * 2.5)/1 var(--f-mono); letter-spacing: .05em; opacity: .7; white-space: nowrap; }
+    .lbl { position: absolute; font: calc(var(--u) * 4.6)/1 var(--f-pixel); white-space: nowrap; }
+    .sm { position: absolute; font: calc(var(--u) * 3.6)/1 var(--f-pixel); white-space: nowrap; }
+    .mono { position: absolute; font: 400 calc(var(--u) * 2.3)/1.5 var(--f-mono); white-space: pre; }
+    .abs { position: absolute; }
+    .chipx { position: absolute; font-size: calc(var(--u) * 4.6); }
+    .stamp { position: absolute; font: calc(var(--u) * 5)/1 var(--f-pixel); padding: calc(var(--u) * .5) calc(var(--u) * 1); border: var(--hair) solid var(--ink); background: var(--accent); color: var(--ink); box-shadow: calc(var(--u) * .5) calc(var(--u) * .5) 0 var(--ink-55); white-space: nowrap; }
+    .portrait { position: absolute; background: var(--win); border: var(--hair) solid var(--paper); }
+    .fchip { position: absolute; font: calc(var(--u) * 3.6)/1 var(--f-pixel); color: var(--ink); padding: calc(var(--u) * .4) calc(var(--u) * .8); white-space: nowrap; }
+    .bar { position: absolute; background: var(--accent); height: calc(var(--u) * .6); }
+
+    .trow { position: absolute; left: 0; right: 0; }
+    .trow .lab { position: absolute; left: calc(var(--u) * 1.5); top: 0; font: calc(var(--u) * 4.8)/1 var(--f-pixel); white-space: nowrap; }
+    .trow .seg { position: absolute; left: calc(var(--u) * 1.5); right: calc(var(--u) * 1.5); top: calc(var(--u) * 6); }
+    .trow .seg i { height: calc(var(--u) * 3.4); }
+    .trow .pri { position: absolute; right: calc(var(--u) * 1.5); top: calc(var(--u) * -.3); }
+
+  </style>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+
+    R.START = R.w('in the age', 30.4);
+    const END = 34.84, W = p => R.w(p, R.START - 0.1);
+    const AGE = W('age'), PRI = W('prioritize'), INT = W('integration'), OVER = W('over'), UNIT = W('unit');
+    const A = R.win({ title: 'Test plan', right: '', variant: 'paper', x: 30, y: 21, w: 61, h: 46, layer: 'plan' });
+    const AB = A.querySelector('.win__body');
+    const rr = A.querySelector('.win__bar .r');
+    const mk = (label) => R.box('trow', { parent: AB, x: 0, y: 0, h: 11, html: `<span class="lab">${label}</span>${R.seg(10)}` });
+    const un = mk('unit tests'), it = mk('integration tests');
+    const pri = R.box('chip-inv chipx pri h', { parent: it, html: 'priority ▲' });
+    const Y1 = 3, Y2 = 18;
+    R.path(un, [[R.START, 0, Y1], [PRI, 0, Y1], [PRI + 0.27, 0, Y2]], { move: 0.27 });
+    R.path(it, [[R.START, 0, Y2], [PRI, 0, Y2], [PRI + 0.27, 0, Y1]], { move: 0.27 });
+    const su = [...un.querySelectorAll('.seg i')], si = [...it.querySelectorAll('.seg i')];
+    R.every(R.START, END, t => {
+      const fi = Math.round(3 + 7 * R.clamp((t - INT) / 0.7)), fu = Math.round(8 - 5 * R.clamp((t - UNIT) / 0.4));
+      si.forEach((s, i) => { s.style.background = i < fi ? (t >= INT ? 'var(--accent)' : 'var(--ink)') : ''; });
+      su.forEach((s, i) => { s.style.background = i < fu ? (t >= OVER ? 'var(--win-2)' : 'var(--ink)') : ''; });
+    });
+    const era = R.box('mono type', { parent: AB, x: 1.5, y: 33, html: '// in the age of AI: test the journey' });
+    R.open(A, R.START + 0.1, { from: { x: 44, y: 80 } });
+    R.type(era, AGE, 36 / (PRI - AGE));
+    R.text(rr, AGE, 'AI era');
+    R.sfx('pushblock', PRI, { vol: -12, layer: 'plan' });
+    R.show(pri, INT); R.sfx('powerup', INT, { vol: -10, layer: 'plan' });
+    for (let k = 0; k < 7; k++) R.sfx('tick', INT + k * 0.1, { vol: -8, layer: 'plan' });
+    R.sfx('shrink', UNIT, { vol: -10, layer: 'plan' });
+    const m = MK.box(['stand', 'point'], { v: 2, x: 10, y: 40.5, cell: .3, layer: 'musk' });
+    MK.pose(m, [[R.START, 'stand'], [PRI, 'point']], END);
+    R.open(m, R.START + 0.2, { from: { x: 44, y: 80 }, sfx: false });
+    R.done(END);
+  </script>
+</body>
+</html>

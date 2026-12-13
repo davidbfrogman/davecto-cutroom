@@ -1,0 +1,53 @@
+<!doctype html>
+<!-- 08-ideas: "and random creative ideas I think of throughout the day."
+     log  ideas.log · today window above the head: a day timeline 06:00 → 22:00 with a pink cursor running along it;
+          a lightbulb pops where the cursor is on "random", "creative", "ideas", "think", "throughout", "day"; the bar
+          counts them
+     r2   R2-D2 at the left catching each one with a beep -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>08-ideas</title>
+  <link rel="stylesheet" href="retro.css" />
+  <link rel="stylesheet" href="np.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="chewie.js"></script>
+  <script src="sw.js"></script>
+  <script src="rebels.js"></script>
+  <script src="sd.js"></script>
+  <script src="np.js"></script>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+R.START = R.w('and random creative', 24);
+    const END = 27.62, W = p => R.w(p, R.START - 0.1);
+    const ts = ['random', 'creative', 'ideas', 'think', 'throughout', 'day'].map(w => W(w));
+    const { A, B, R: RT, ox, oy } = NP.win({ title: 'ideas.log · today', right: '0 ideas', variant: 'paper', x: 9, y: 21, w: 82, h: 39, layer: 'log' });
+    const land = R.open(A, R.START + 0.1, { from: { x: 38, y: 74 } });
+    const X0 = 18, X1 = 77, Y = 24;
+    R.box('', { parent: B, x: X0, y: Y, w: X1 - X0, h: .6, style: { background: 'var(--ink)' } });
+    ['06', '10', '14', '18', '22'].forEach((h, i) => {
+      const x = X0 + (X1 - X0) * i / 4;
+      R.box('', { parent: B, x, y: Y - 1, w: .5, h: 2.6, style: { background: 'var(--ink)' } });
+      R.box('mono2', { parent: B, x: x - 1.6, y: Y + 3, html: h });
+    });
+    const t0 = R.START, t1 = END - 0.1, xAt = t => X0 + (X1 - X0) * R.clamp((t - t0) / (t1 - t0));
+    const cur = R.box('', { parent: B, x: X0, y: 2, w: .6, h: Y - 1, style: { background: 'var(--accent)' } });
+    R.every(R.START, END, t => { cur.style.left = R.u(xAt(t).toFixed(2)); RT.textContent = `${ts.filter(u => t >= u).length} ideas`; });
+    ts.forEach((t, i) => {
+      const x = xAt(t), b = NP.spr(NP.BULB, { parent: B, x: x - 3, y: i % 2 ? 12 : 3.5, cell: .6, lowres: true, cls: 'h' });
+      R.show(b, t); R.sfx('gem', t, { vol: -10, layer: 'log' });
+    });
+    const r2 = TK.box([0, 1, 2].map(l => TK.r2({ light: l })), { x: ox + 1, y: oy + 11, cell: .44, layer: 'r2' });
+    r2.classList.add('h'); R.show(r2, land);
+    TK.pose(r2, [[R.START, '0|1|2']], END);
+    ts.forEach((t, i) => R.sfx('blip', t + 0.08, { freq: 1200 + (i % 3) * 300, vol: -15, layer: 'r2' }));
+    R.done(END);
+  </script>
+</body>
+</html>

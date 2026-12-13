@@ -1,0 +1,52 @@
+<!doctype html>
+<!-- 14-ship: "So I'm stoked to see a open source alternative that you can run yourself."
+     ship  "We could almost build our own ship for that." types at the top; Chewie builds the Falcon plate by plate
+           from "see"; OPEN SOURCE on "open"; on "run" the stars stretch and the Falcon jumps to lightspeed, Chewie's
+           spanner up -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>14-ship</title>
+  <link rel="stylesheet" href="retro.css" />
+  <link rel="stylesheet" href="sd.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="chewie.js"></script>
+  <script src="falcon.js"></script>
+  <script src="sw.js"></script>
+  <script src="sd.js"></script>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = R.w('So I\'m stoked', 41.7);
+    const END = 46.20, W = p => R.w(p, R.START - 0.1);
+    const SEE = W('see'), OPEN = W('open'), ALT = W('alternative'), RUN = W('run'), YOU = W('yourself');
+    const A = R.win({ title: 'Build your own ship', right: 'self-hosted', variant: 'paper', x: 9, y: 21, w: 82, h: 48, layer: 'ship' });
+    const B = A.querySelector('.win__body');
+    R.open(A, R.START + 0.1, { from: { x: 53, y: 89 } });
+    const q = R.box('term type', { parent: B, x: 2, y: 1, html: '“we could almost build our own ship for that.”' });
+    R.type(q, R.START + 0.2, 34, { sfx: false });
+    const ch = TK.chewieBox({ parent: B, x: 0, y: 6.5, cell: .3 });
+    TK.act(ch, [[R.START, 'down'], [SEE, 'work'], [RUN, 'up']], END, { layer: 'ship' });
+    const lane = R.box('ink', { parent: B, x: 19, y: 7, w: 59, h: 28, style: { overflow: 'hidden' } });
+    R.seed(12);
+    const stars = Array.from({ length: 26 }, () => R.box('star', { parent: lane, x: +(R.rnd() * 58).toFixed(1), y: +(R.rnd() * 27).toFixed(1) }));
+    R.every(R.START, END, t => {
+      const k = R.clamp((t - RUN) / 0.5);
+      stars.forEach(s => { s.style.width = R.u((0.45 + k * 9).toFixed(2)); });
+    });
+    const fal = R.box('', { parent: lane, x: 16, y: 2.5, html: R.pix(TK.falcon(), .37) });
+    TK.assemble(fal, R.START, SEE, ALT + 0.4, END, { ghost: .22 });
+    R.path(fal, [[RUN + 0.1, 16, 2.5], [YOU + 0.15, 22, 2.5], [YOU + 0.35, 72, 2.5]]);
+    const os = R.box('tag pk h', { parent: B, x: 19, y: 36.5, html: 'open source' });
+    R.show(os, OPEN); R.sfx('pop', OPEN, { vol: -8, layer: 'ship' });
+    const ry = R.box('tag inv h', { parent: B, x: 43, y: 36.5, html: '▶ run it yourself' });
+    R.show(ry, RUN); R.sfx('warp', YOU + 0.1, { vol: -9, layer: 'ship' });
+    R.done(END);
+  </script>
+</body>
+</html>

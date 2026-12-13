@@ -1,0 +1,236 @@
+{
+  "video": "../paul2.mov",
+  "size": "1440x2560",
+  "sfxGain": 0,
+  "zoom": "auto",
+  "beats": {
+    "01-hook": {
+      "on": true,
+      "scale": {
+        "arrakis": 0.65
+      },
+      "move": {
+        "arrakis": [
+          0,
+          16.5
+        ],
+        "tag": [
+          0,
+          12
+        ]
+      },
+      "hide": [
+        "name"
+      ],
+      "zoom": {
+        "kind": "pop",
+        "to": 1.25
+      }
+    },
+    "02-facets": {
+      "on": true,
+      "ltime": {
+        "facets": {
+          "retime": [
+            4.57,
+            13.2333334
+          ]
+        }
+      },
+      "zoom": {
+        "kind": "auto",
+        "to": 1.25,
+        "punch": [
+          {
+            "t": 5.54,
+            "dur": 1.5,
+            "by": 1.15
+          }
+        ]
+      }
+    },
+    "03-visionary": {
+      "on": true,
+      "ltime": {
+        "status": {
+          "crop": [
+            14.356,
+            15.504
+          ],
+          "retime": [
+            14.356,
+            14.556
+          ]
+        }
+      },
+      "zoom": {
+        "kind": "auto",
+        "to": 1.25,
+        "punch": [
+          {
+            "t": 13.52,
+            "dur": 1.2,
+            "by": 1.15
+          }
+        ]
+      }
+    },
+    "04-caladan": {
+      "on": true,
+      "ltime": {
+        "move": {
+          "retime": [
+            16.208,
+            24.3667
+          ]
+        }
+      },
+      "zoom": {
+        "kind": "auto",
+        "to": 1.25,
+        "punch": [
+          {
+            "t": 17.16,
+            "dur": 1.5,
+            "by": 1.15
+          }
+        ]
+      }
+    },
+    "05-desert": {
+      "on": true,
+      "allow": [
+        "face",
+        "safe"
+      ],
+      "zoom": {
+        "kind": "auto",
+        "to": 1.25,
+        "punch": [
+          {
+            "t": 26.88,
+            "dur": 1.2,
+            "by": 1.15
+          }
+        ]
+      }
+    },
+    "06-tools": {
+      "on": true,
+      "behind": [
+        "kit"
+      ]
+    },
+    "07-gray": {
+      "on": true,
+      "behind": [
+        "moral"
+      ],
+      "zoom": {
+        "kind": "auto",
+        "to": 1.25,
+        "punch": [
+          {
+            "t": 34.66,
+            "dur": 1.5,
+            "by": 1.15
+          }
+        ]
+      }
+    },
+    "08-one-planet": {
+      "on": true,
+      "behind": [
+        "map"
+      ],
+      "scale": {
+        "spice": 0.75
+      },
+      "move": {
+        "spice": [
+          0,
+          13
+        ]
+      },
+      "zoom": {
+        "kind": "auto",
+        "to": 1.25,
+        "punch": [
+          {
+            "t": 39.08,
+            "dur": 1.2,
+            "by": 1.15
+          }
+        ]
+      }
+    },
+    "09-cheaper": {
+      "on": true,
+      "behind": [
+        "chart"
+      ],
+      "scale": {
+        "chart": 0.85
+      },
+      "move": {
+        "chart": [
+          0,
+          -5
+        ]
+      },
+      "zoom": {
+        "kind": "auto",
+        "to": 1.25,
+        "punch": [
+          {
+            "t": 48.02,
+            "dur": 1.2,
+            "by": 1.15
+          }
+        ]
+      }
+    },
+    "10-house": {
+      "on": true,
+      "scale": {
+        "card": 0.7
+      },
+      "move": {
+        "card": [
+          0,
+          21
+        ]
+      },
+      "zoom": {
+        "kind": "auto",
+        "to": 1.25,
+        "punch": [
+          {
+            "t": 54.44,
+            "dur": 1.2,
+            "by": 1.15
+          },
+          {
+            "t": 56.7,
+            "dur": 1.2,
+            "by": 1.15
+          }
+        ]
+      },
+      "ltime": {
+        "card": {
+          "crop": [
+            51.3033333,
+            58.267
+          ]
+        }
+      },
+      "time": {
+        "retime": [
+          51.07,
+          58.267
+        ]
+      }
+    }
+  }
+}

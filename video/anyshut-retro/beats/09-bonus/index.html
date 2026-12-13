@@ -1,0 +1,54 @@
+<!doctype html>
+<!-- 09-bonus: "…and bonus points if you can run it somewhere else."
+     score  an arcade score: "BONUS" on "bonus", +1000 floats up and the score counts on "points"
+     term   Terminal · another host: git clone + npm start type on "run it", "▶ running ✓" on "else" -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>09-bonus</title>
+  <link rel="stylesheet" href="retro.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <style>
+    .score { font-size: calc(var(--u) * 5.4); }
+    .bon { position: absolute; font-size: calc(var(--u) * 5.4); }
+    .plus { position: absolute; font: calc(var(--u) * 7)/1 var(--f-pixel); color: var(--ink); background: var(--accent); padding: 0 calc(var(--u) * 1) calc(var(--u) * .4); border: var(--hair) solid var(--ink); }
+    .term { font: 400 calc(var(--u) * 3.3)/1.5 var(--f-mono); white-space: pre; }
+    .term .ok { background: var(--ink); color: var(--accent); padding: 0 calc(var(--u) * .6); }
+  </style>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = R.w("and bonus", 25);
+    const END = 28.04, W = p => R.w(p, R.START - 0.1);
+    const BON = W('bonus'), PTS = W('points'), RUN = W('run'), ELSE = W('else');
+
+    // score
+    const sc = R.box('chip-inv score h', { x: 9, y: 21, html: 'SCORE 004000', layer: 'score' });
+    R.show(sc, R.START);
+    const bon = R.box('chip chip--pink bon h', { x: 45, y: 21, html: '★ BONUS ×2', layer: 'score' });
+    R.show(bon, BON); R.blink(bon, BON + 0.3, END, 0.4);
+    R.sfx('oneup', BON, { vol: -6, layer: 'score' });
+    const plus = R.box('plus h', { x: 70, y: 21, html: '+1000', layer: 'score' });
+    R.show(plus, PTS);
+    R.path(plus, [[PTS, 70, 21], [PTS + 0.6, 70, 15.5]]);
+    R.hide(plus, PTS + 0.8);
+    R.count(sc, PTS, 0.5, 4000, 5000, v => 'SCORE ' + String(Math.round(v)).padStart(6, '0'));
+    R.sfx('coin', PTS, { vol: -6, layer: 'score' });
+
+    // somewhere else
+    const T = R.win({ title: 'Terminal — another host', right: 'not the platform', variant: 'paper', x: 9, y: 31, w: 82, h: 'auto', layer: 'term',
+      body: '<div class="term"><span class="type" id="c1">$ git clone you/my-app</span>\n<span class="type" id="c2">$ npm start</span>\n<span class="ok h" id="ok">▶ running on any host ✓</span></div>' });
+    R.open(T, W('if'), { from: { x: 50, y: 30 } });
+    R.type(R.$('#c1'), RUN - 0.15, 45);
+    R.type(R.$('#c2'), RUN + 0.35, 40);
+    R.show(R.$('#ok'), ELSE);
+    R.sfx('success', ELSE, { vol: -5, layer: 'term' });
+    R.done(END);
+  </script>
+</body>
+</html>

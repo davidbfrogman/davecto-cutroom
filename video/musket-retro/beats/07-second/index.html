@@ -1,0 +1,69 @@
+<!doctype html>
+<!-- 07-second: Have a second AI model review all your code.
+     a  Model 1 · "built it": the code it wrote, line numbers, 412 lines
+     b  Model 2 · "reviews" opens on "second", Musketeer 01 inside with his glass; on "review all your code" a pink
+        scan line sweeps Model 1's code and his "lines read" counter runs to 412 -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>07-second</title>
+  <link rel="stylesheet" href="retro.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="musk.js"></script>
+  <style>
+    .plate { overflow: hidden; }
+    .ink { background: var(--ink); color: var(--paper); }
+    .dg { position: absolute; background-image: radial-gradient(var(--paper) 30%, transparent 34%); background-size: calc(var(--u) * 2.2) calc(var(--u) * 2.2); opacity: .09; }
+    .big { position: absolute; font-family: var(--f-display); font-weight: 700; letter-spacing: -0.06em; line-height: .82; white-space: nowrap; }
+    .cap { position: absolute; font: calc(var(--u) * 5.4)/1 var(--f-pixel); white-space: nowrap; }
+    .mono2 { position: absolute; font: 400 calc(var(--u) * 2.5)/1 var(--f-mono); letter-spacing: .05em; opacity: .7; white-space: nowrap; }
+    .lbl { position: absolute; font: calc(var(--u) * 4.6)/1 var(--f-pixel); white-space: nowrap; }
+    .sm { position: absolute; font: calc(var(--u) * 3.6)/1 var(--f-pixel); white-space: nowrap; }
+    .mono { position: absolute; font: 400 calc(var(--u) * 2.3)/1.5 var(--f-mono); white-space: pre; }
+    .abs { position: absolute; }
+    .chipx { position: absolute; font-size: calc(var(--u) * 4.6); }
+    .stamp { position: absolute; font: calc(var(--u) * 5)/1 var(--f-pixel); padding: calc(var(--u) * .5) calc(var(--u) * 1); border: var(--hair) solid var(--ink); background: var(--accent); color: var(--ink); box-shadow: calc(var(--u) * .5) calc(var(--u) * .5) 0 var(--ink-55); white-space: nowrap; }
+    .portrait { position: absolute; background: var(--win); border: var(--hair) solid var(--paper); }
+    .fchip { position: absolute; font: calc(var(--u) * 3.6)/1 var(--f-pixel); color: var(--ink); padding: calc(var(--u) * .4) calc(var(--u) * .8); white-space: nowrap; }
+    .bar { position: absolute; background: var(--accent); height: calc(var(--u) * .6); }
+
+    .code { position: absolute; font: 400 calc(var(--u) * 2.2)/1.5 var(--f-mono); white-space: pre; }
+    .code .ln { opacity: .4; }
+    .scan { position: absolute; left: 0; right: 0; height: calc(var(--u) * 3.2); background: var(--accent); opacity: .45; }
+
+  </style>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+
+    R.START = R.w('have a second', 17.2);
+    const END = 20.3, W = p => R.w(p, R.START - 0.1);
+    const SEC = W('second'), AI = W('ai'), MODEL = W('model'), REV = W('review'), CODE = W('code');
+    const A = R.win({ title: 'Model 1', right: 'built it', variant: 'paper', x: 9, y: 21, w: 40, h: 50, layer: 'a' });
+    const AB = A.querySelector('.win__body');
+    const src = ['export async function', '  checkout(cart, user) {', '  const total =', '    sum(cart.items)', '  await charge(user,', '    total)', '  await db.orders', '    .insert(cart)', '  return { ok: true }', '}', '', '// 412 lines · 9 files'];
+    R.box('code', { parent: AB, x: 1, y: .8, html: src.map((l, i) => `<span class="ln">${String(i + 1).padStart(2, ' ')}</span> ${l}`).join('\n') });
+    const scan = R.box('scan h', { parent: AB, x: 0, y: 0 });
+    R.open(A, R.START + 0.1, { from: { x: 44, y: 80 } });
+    const Bw = R.win({ title: 'Model 2', right: 'reviews', variant: 'grey', x: 51, y: 21, w: 40, h: 50, layer: 'b' });
+    const BB = Bw.querySelector('.win__body');
+    const diff = R.box('sm type', { parent: BB, x: 1.2, y: 1.2, html: 'a different model' });
+    const rd = R.box('sm h', { parent: BB, x: 1.2, y: 6.5, html: 'lines read: <span class="c">0</span>' });
+    const m = MK.box(['stand', 'spy'], { v: 1, parent: BB, x: 9, y: 12.8, cell: .3 });
+    R.open(Bw, SEC, { from: { x: 30, y: 45 } });
+    R.type(diff, AI, 17 / (MODEL - AI + 0.3));
+    MK.pose(m, [[R.START, 'stand'], [REV, 'spy']], END);
+    R.show(rd, REV); R.count(rd.querySelector('.c'), REV, CODE + 0.25 - REV, 0, 412);
+    R.show(scan, REV);
+    R.every(REV, END, t => { const k = R.clamp((t - REV) / (CODE + 0.25 - REV)); scan.style.top = R.u((k * 36).toFixed(1)); scan.style.opacity = k >= 1 ? 0 : .45; });
+    for (let t = REV; t < CODE + 0.25; t += 0.1) R.sfx('tick', t, { vol: -10, layer: 'b' });
+    R.sfx('success', CODE + 0.3, { vol: -10, layer: 'b' });
+    R.done(END);
+  </script>
+</body>
+</html>

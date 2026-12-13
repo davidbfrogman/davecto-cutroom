@@ -1,0 +1,63 @@
+<!doctype html>
+<!-- 03-three: "Here's three examples of software that's going to absolutely crush their expensive rivals."
+     card  FULL SCREEN (one layer, ink). Rebel briefing: a big 3 on "three"; three TIE fighters labelled ADOBE,
+           SALESFORCE, DOCUSIGN with their prices; the three free rebels ($0) line up under them on "software"; a pink
+           bolt from each blows up its TIE on "crush", "expensive", "rivals", while CRUSH. lands -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>03-three</title>
+  <link rel="stylesheet" href="retro.css" />
+  <link rel="stylesheet" href="sd.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="chewie.js"></script>
+  <script src="falcon.js"></script>
+  <script src="sw.js"></script>
+  <script src="sd.js"></script>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = R.w("Here's three", 5);
+    const END = 9.47, W = p => R.w(p, R.START - 0.1);
+    const THREE = W('three'), EX = W('examples'), SOFT = W('software'), CRUSH = W('crush'), EXP = W('expensive'), RIV = W('rivals');
+    const P = R.box('plate ink h', { x: 0, y: 0, w: 100, h: 177.78, layer: 'card' });
+    R.box('dg', { parent: P, x: 0, y: 0, w: 100, h: 177.78 });
+    R.box('crop', { parent: P, x: 8, y: 24, w: 84, h: 114, html: '<b></b>'.repeat(4) });
+    R.box('mono2', { parent: P, x: 11, y: 27.5, html: 'rebel briefing · 3 targets' });
+    const n3 = R.box('big h', { parent: P, x: 10, y: 32, html: '3', style: { fontSize: R.u(22), color: 'var(--accent)' } });
+    const ex = R.box('cap h', { parent: P, x: 26, y: 35, html: 'free apps' });
+    const ex2 = R.box('cap h', { parent: P, x: 26, y: 41, html: 'vs. the Empire' });
+    const XS = [11, 41, 71], NAMES = ['ADOBE', 'SALESFORCE', 'DOCUSIGN'], PRICES = ['$69.99/mo', 'per seat', '$40/seat'];
+    const REB = ['ArtCraft $0', 'Twenty $0', 'SignuDoc $0'], HITS = [CRUSH, EXP, RIV];
+    const ties = XS.map(x => R.box('', { parent: P, x, y: 54, html: R.pix(TK.tie().map(s => s.replace(/k/g, 'p')), .38) }));
+    const labels = XS.map((x, i) => R.box('lbl', { parent: P, x, y: 70, w: 17.5, html: NAMES[i], style: { textAlign: 'center' } }));
+    const prices = XS.map((x, i) => R.box('tag', { parent: P, x: x + 1, y: 75, html: PRICES[i] }));
+    const rebels = XS.map((x, i) => R.box('tag pk h', { parent: P, x: x - 1, y: 100, html: REB[i] }));
+    R.stagger(rebels, SOFT, SOFT + 0.5, { sfx: 'pop', vol: -8, layer: 'card' });
+    HITS.forEach((t, i) => {
+      const cx = XS[i] + 8.7, cy = 60.8;
+      const bolt = R.box('bolt h', { parent: P, x: cx - 0.5, y: 96, w: 1, h: 5 });
+      R.show(bolt, t - 0.24); R.path(bolt, [[t - 0.24, cx - 0.5, 96], [t - 0.02, cx - 0.5, cy]]); R.hide(bolt, t);
+      R.sfx('zap', t - 0.24, { vol: -9, layer: 'card' });
+      const bm = R.box('h', { parent: P, x: cx - 8, y: cy - 8, html: R.pix(SD.BOOM, 1.6) }); bm.dataset.lowres = '1';
+      R.show(bm, t); R.hide(bm, t + 0.4); R.hide(ties[i], t + 0.1);
+      R.sfx('explode', t, { vol: -10, layer: 'card' });
+      R.text(prices[i], t + 0.1, '✕ crushed');
+    });
+    const cr = R.box('big h', { parent: P, x: 10, y: 110, html: 'CRUSH.', style: { fontSize: R.u(16) } });
+    const cr2 = R.box('cap h', { parent: P, x: 65, y: 114, html: 'expensive', style: { color: 'var(--accent)' } });
+    const cr3 = R.box('cap h', { parent: P, x: 65, y: 120, html: 'rivals', style: { color: 'var(--accent)' } });
+
+    R.open(P, R.START + 0.05, { from: { x: 49, y: 88 }, sfx: 'sweep' });
+    R.show(n3, THREE); R.sfx('stab', THREE, { vol: -10, layer: 'card' });
+    R.show(ex, EX); R.show(ex2, EX + 0.25);
+    R.show(cr, CRUSH); R.show(cr2, EXP); R.show(cr3, RIV);
+    R.done(END);
+  </script>
+</body>
+</html>

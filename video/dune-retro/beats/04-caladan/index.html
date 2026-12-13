@@ -1,0 +1,75 @@
+<!doctype html>
+<!-- 04-caladan: "Two, become valuable in an unfamiliar environment. Paul goes from living in a palace on an ocean
+     planet to surviving in the desert without any water."
+     move   "Two" → relocate.exe opens; "unfamiliar" → Unfamiliar environment; "palace" → Caladan clip (Paul on the
+            cliffs over the ocean); "desert" → Arrakis clip (Paul walking, wormsign); H2O bar full → drains to 0.0%
+     world  (behind me) "palace" → the room behind the speaker becomes Caladan (blurred), "desert" → Arrakis -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>04-caladan</title>
+  <link rel="stylesheet" href="retro.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="film.js"></script>
+  <style>
+    .win__body:has(> .pane) { padding: 0; overflow: hidden; }
+    .pane { background: var(--win-2); border-bottom: var(--hair) solid var(--ink); display: flex; align-items: center; justify-content: center; }
+    .pane .disp { font-size: calc(var(--u) * 6.4); line-height: 1.02; text-align: center; color: var(--ink); }
+    .where { position: absolute; left: 0; bottom: 0; font-size: calc(var(--u) * 3.6); }
+    .lbl { font: calc(var(--u) * 4)/1 var(--f-pixel); white-space: nowrap; color: var(--ink); }
+    .cells { display: flex; gap: calc(var(--u) * .6); }
+    .cells i { display: block; width: calc(var(--u) * 4.4); height: calc(var(--u) * 3); border: var(--hair) solid var(--ink); background: var(--paper); }
+    .bg { overflow: hidden; }
+    .bg img { filter: brightness(.82); }
+  </style>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = 16;
+    const END = 24.87, W = p => R.w(p, R.START - 0.1);
+    const PAL = W('palace'), DES = W('desert'), DRY = W('without any water');
+    // ---- world: the room behind the speaker turns into Caladan, then Arrakis ----
+    const FULL = { x: 0, y: 0, w: 100, h: 177.78, layer: 'world' };
+    const cbg = R.film('calbg', 46, PAL, DES, { ...FULL, cls: 'bg h' });
+    const abg = R.film('arrbg', 20, DES, END, { ...FULL, cls: 'bg h' });
+    R.show(cbg, PAL); R.hide(cbg, DES); R.show(abg, DES);
+    R.sfx('warp', PAL - 0.04, { vol: -7, layer: 'world' });
+    R.sfx('gatetom', DES, { vol: -9, layer: 'world' });
+    // ---- move: relocate.exe ----
+    const A = R.win({ title: 'relocate.exe', right: 'Caladan ▸ ???', variant: 'paper', x: 9, y: 21, w: 82, h: 39, body: '', layer: 'move' });
+    const ab = A.querySelector('.win__body'), PH = 27;
+    const pane = R.box('pane', { parent: ab, x: 0, y: 0, w: 80.6, h: PH });
+    const msg = R.box('disp h', { parent: pane, x: 4, y: 7, w: 72.6, html: 'Unfamiliar<br>environment' });
+    const cal = R.film('cal', 46, PAL, DES, { parent: ab, x: 0, y: 0, w: 80.6, h: PH, cls: 'h' });
+    R.box('chip-inv where', { parent: cal, html: 'CALADAN · ocean planet' });
+    const arr = R.film('arr', 20, DES, END, { parent: ab, x: 0, y: 0, w: 80.6, h: PH, cls: 'h' });
+    R.box('chip-inv where', { parent: arr, html: 'ARRAKIS · desert' });
+    R.box('lbl', { parent: ab, x: 1.4, y: PH + 1.6, html: 'H₂O' });
+    const cells = R.box('cells', { parent: ab, x: 9, y: PH + 1.2, html: '<i></i>'.repeat(10) });
+    const pct = R.box('lbl', { parent: ab, x: 64, y: PH + 1.6, w: 15, style: { textAlign: 'right' }, html: '—' });
+    const bar = A.querySelector('.win__bar .r');
+    R.open(A, W('Two,'), { from: { x: 51, y: 74 } });
+    R.show(msg, W('unfamiliar')); R.sfx('pop', W('unfamiliar'), { vol: -5, layer: 'move' });
+    // Caladan: water everywhere
+    R.show(cal, PAL); R.text(bar, PAL, 'Caladan ▸ Arrakis');
+    const cs = [...cells.children];
+    cs.forEach((c, i) => {
+      R.tl.set(c, { background: 'var(--accent)' }, R.T(PAL + i * 0.067));
+      if (i % 2 === 0) R.sfx('blip', PAL + i * 0.067, { vol: -10, freq: 500 * 2 ** (i / 8), layer: 'move' });
+    });
+    R.text(pct, PAL, '71.0%');
+    // Arrakis: none
+    R.hide(cal, DES); R.show(arr, DES);
+    const dry = [...cs].reverse();
+    dry.forEach((c, i) => R.tl.set(c, { background: 'var(--paper)' }, R.T(DRY + i * 0.06)));
+    R.count(pct, DRY, 0.6, 71, 0, v => v.toFixed(1) + '%');
+    R.sfx('lowhealth', DRY, { vol: -9, layer: 'move' });
+    R.done(END);
+  </script>
+</body>
+</html>

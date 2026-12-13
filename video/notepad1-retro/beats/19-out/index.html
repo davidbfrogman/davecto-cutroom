@@ -1,0 +1,58 @@
+<!doctype html>
+<!-- 19-out: "where you can get your creative ideas out so you can make space for new ones"
+     store  brain.storage window above the head: IN MY HEAD holds six idea chips, USED bar 90% full; on "ideas" they
+            fly into the IDEAS notebook; the bar drains on "make space" (free 4% → 68%); a new bulb lights on "new ones"
+     leia   Leia at the left, pen in hand, writing -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>19-out</title>
+  <link rel="stylesheet" href="retro.css" />
+  <link rel="stylesheet" href="np.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="chewie.js"></script>
+  <script src="sw.js"></script>
+  <script src="rebels.js"></script>
+  <script src="sd.js"></script>
+  <script src="np.js"></script>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+R.START = R.w('where you can get', 55);
+    const END = 58.86, W = p => R.w(p, R.START - 0.1);
+    const ID = W('ideas'), OU = W('out'), SP = W('space'), NE = W('new');
+    const { A, B, R: RT, ox, oy } = NP.win({ title: 'brain.storage', right: 'free: 4%', variant: 'paper', x: 9, y: 21, w: 82, h: 41.5, layer: 'store' });
+    const land = R.open(A, R.START + 0.1, { from: { x: 38, y: 74 } });
+    const hb = R.box('', { parent: B, x: 18, y: 2, w: 34, h: 22, style: { background: 'var(--win-2)', border: 'var(--hair) solid var(--ink)' } });
+    R.box('mono2', { parent: hb, x: 1.4, y: 1.2, html: 'IN MY HEAD', style: { opacity: .8 } });
+    const nb = NP.nb(B, 1, { x: 58, y: 3, w: 18, h: 24, label: 'IDEAS' });
+    ['app', 'video 4', 'gifts', 'a song', 'pitch', 'names'].forEach((s, i) => {
+      const x = 19.5 + (i % 2) * 16, y = 6.5 + Math.floor(i / 2) * 5.6;
+      const el = R.box('tag', { parent: B, x, y, html: s });
+      const t = ID + i * ((OU + 0.3 - ID) / 6);
+      R.path(el, [[t, x, y], [t + 0.3, 61 + (i % 2) * 3, 12 + Math.floor(i / 2) * 3]]);
+      R.hide(el, t + 0.32); R.sfx('tick', t + 0.3, { vol: -7, layer: 'store' });
+    });
+    R.sfx('sweep', ID, { vol: -12, layer: 'store' });
+    R.box('lbl', { parent: B, x: 18, y: 26, html: 'USED' });
+    const seg = R.box('segbar', { parent: B, x: 28, y: 26.2, w: 24, h: 3.2, html: '<i></i>'.repeat(10) });
+    const cells = [...seg.children];
+    R.every(R.START, END, t => {
+      const k = R.clamp((t - SP + 0.15) / 0.5), n = Math.round(R.lerp(9.6, 3.2, k));
+      cells.forEach((c, i) => c.classList.toggle('on', i < n));
+      RT.textContent = `free: ${Math.round(R.lerp(4, 68, Math.round(k * 6) / 6))}%`;
+    });
+    R.sfx('container', SP - 0.15, { vol: -13, layer: 'store' });
+    const bulb = NP.spr(NP.BULB, { parent: B, x: 31.5, y: 9, cell: .6, lowres: true, cls: 'h' });
+    R.show(bulb, NE); R.sfx('bell', NE, { vol: -11, layer: 'store' });
+    const leia = TK.box(['write'], { x: ox + 0.5, y: oy + 0.5, cell: .4, fn: TK.leia, layer: 'leia' });
+    leia.classList.add('h'); R.show(leia, land);
+    R.done(END);
+  </script>
+</body>
+</html>

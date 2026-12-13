@@ -1,0 +1,79 @@
+<!doctype html>
+<!-- 06-house: There's a reason the guy who builds your house is not the same guy inspecting it.
+     house      House.app: "built by: the builder" types, the house goes up row by row on "builds your house"
+     inspector  Inspector window opens on "not the same guy" with Musketeer 01; "≠ builder" on "same guy"; he raises
+                his magnifying glass on "inspecting"
+     stamp      "2ND OPINION ✓" lands on the house on "it" -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>06-house</title>
+  <link rel="stylesheet" href="retro.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="musk.js"></script>
+  <style>
+    .plate { overflow: hidden; }
+    .ink { background: var(--ink); color: var(--paper); }
+    .dg { position: absolute; background-image: radial-gradient(var(--paper) 30%, transparent 34%); background-size: calc(var(--u) * 2.2) calc(var(--u) * 2.2); opacity: .09; }
+    .big { position: absolute; font-family: var(--f-display); font-weight: 700; letter-spacing: -0.06em; line-height: .82; white-space: nowrap; }
+    .cap { position: absolute; font: calc(var(--u) * 5.4)/1 var(--f-pixel); white-space: nowrap; }
+    .mono2 { position: absolute; font: 400 calc(var(--u) * 2.5)/1 var(--f-mono); letter-spacing: .05em; opacity: .7; white-space: nowrap; }
+    .lbl { position: absolute; font: calc(var(--u) * 4.6)/1 var(--f-pixel); white-space: nowrap; }
+    .sm { position: absolute; font: calc(var(--u) * 3.6)/1 var(--f-pixel); white-space: nowrap; }
+    .mono { position: absolute; font: 400 calc(var(--u) * 2.3)/1.5 var(--f-mono); white-space: pre; }
+    .abs { position: absolute; }
+    .chipx { position: absolute; font-size: calc(var(--u) * 4.6); }
+    .stamp { position: absolute; font: calc(var(--u) * 5)/1 var(--f-pixel); padding: calc(var(--u) * .5) calc(var(--u) * 1); border: var(--hair) solid var(--ink); background: var(--accent); color: var(--ink); box-shadow: calc(var(--u) * .5) calc(var(--u) * .5) 0 var(--ink-55); white-space: nowrap; }
+    .portrait { position: absolute; background: var(--win); border: var(--hair) solid var(--paper); }
+    .fchip { position: absolute; font: calc(var(--u) * 3.6)/1 var(--f-pixel); color: var(--ink); padding: calc(var(--u) * .4) calc(var(--u) * .8); white-space: nowrap; }
+    .bar { position: absolute; background: var(--accent); height: calc(var(--u) * .6); }
+
+    .hammer { position: absolute; font: calc(var(--u) * 4)/1 var(--f-pixel); }
+
+  </style>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+
+    R.START = R.w("there's a reason", 13.5);
+    const END = 17.4, W = p => R.w(p, R.START - 0.1);
+    const GUY = W('guy'), BUILDS = W('builds'), HOUSE = W('house'), NOT = W('not'), SAME = W('same'), INSP = W('inspecting'), IT = R.w('it', W('inspecting'));
+    const A = R.win({ title: 'House.app', right: 'build 1.0', variant: 'paper', x: 9, y: 21, w: 52, h: 50, layer: 'house' });
+    const AB = A.querySelector('.win__body');
+    const by = R.box('sm type', { parent: AB, x: 1.5, y: 1.2, html: 'built by: the builder' });
+    // the house: roof, chimney, walls, door, windows, a pink door
+    const G = MK.grid(40, 36), { rect, put, outline } = G;
+    for (let r = 0; r < 14; r++) rect(r + 2, 19 - r - 2, r + 2, 20 + r + 2, r % 3 === 2 ? 'O' : 'Q');
+    rect(1, 28, 9, 31, 'w'); rect(0, 27, 0, 32, 'H');
+    rect(16, 4, 34, 35, 'w');
+    for (let r = 18; r <= 33; r += 3) for (let c = 5 + (r % 2) * 2; c <= 34; c += 5) put(r, c, 'H');
+    rect(22, 16, 34, 23, 'n'); put(28, 21, 'k');
+    [[20, 7], [20, 27]].forEach(([r, c]) => { rect(r, c, r + 6, c + 5, 'k'); rect(r + 1, c + 1, r + 5, c + 4, 'I'); rect(r + 3, c + 1, r + 3, c + 4, 'k'); rect(r + 1, c + 2, r + 5, c + 3, 'k'); rect(r + 1, c + 1, r + 2, c + 1, 'I'); rect(r + 1, c + 4, r + 2, c + 4, 'I'); rect(r + 4, c + 1, r + 5, c + 1, 'I'); rect(r + 4, c + 4, r + 5, c + 4, 'I'); });
+    rect(35, 0, 35, 39, 'M');
+    const house = R.box('', { parent: AB, x: 4, y: 8, html: R.pix(outline(), .85) });
+    const ham = R.box('hammer h', { parent: AB, x: 38, y: 5.5, html: '⚒ tap tap' });
+    R.open(A, R.START + 0.1, { from: { x: 44, y: 80 } });
+    R.type(by, GUY, 21 / (BUILDS - GUY + 0.1));
+    const H0 = BUILDS, H1 = HOUSE + 0.25;
+    R.every(R.START, END, t => { const k = R.clamp((t - H0) / (H1 - H0)); house.style.clipPath = `inset(${(100 - Math.round(k * 6) / 6 * 100).toFixed(0)}% 0 0 0)`; });
+    for (let i = 0; i < 6; i++) R.sfx('pushblock', H0 + i * (H1 - H0) / 6, { vol: -16, layer: 'house' });
+    R.show(ham, H0); R.hide(ham, H1 + 0.1);
+    const I = R.win({ title: 'Inspector', right: '', variant: 'grey', x: 63, y: 21, w: 28, h: 50, layer: 'inspector' });
+    const IB = I.querySelector('.win__body');
+    const m = MK.box(['stand', 'spy'], { v: 1, parent: IB, x: 3.5, y: 11, cell: .3 });
+    const ne = R.box('chip-inv chipx h', { parent: IB, x: 1, y: 1.2, html: '≠ builder' });
+    R.open(I, NOT, { from: { x: 40, y: 50 } });
+    R.show(ne, SAME); R.sfx('pop', SAME, { vol: -6, layer: 'inspector' });
+    MK.pose(m, [[R.START, 'stand'], [INSP, 'spy']], END);
+    R.sfx('select', INSP, { vol: -6, layer: 'inspector' });
+    const st = R.box('stamp h', { x: 24, y: 58, html: '2ND OPINION ✓', layer: 'stamp' });
+    R.show(st, IT - 0.05); R.sfx('confirm', IT - 0.05, { vol: -6, layer: 'stamp' });
+    R.done(END);
+  </script>
+</body>
+</html>

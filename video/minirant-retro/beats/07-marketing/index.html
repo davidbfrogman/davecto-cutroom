@@ -1,0 +1,72 @@
+<!doctype html>
+<!-- 07-marketing: "If you're in marketing, that's sourcing content and managing ads"
+     role   "▶ MARKETING" chip
+     comms  Falcon · comms mod: Chewie works on the hull; on "sourcing content" articles fly in from the right into the
+            Falcon's dish (it flashes as each lands); on "managing ads" pink AD cards beam back out of it and line up;
+            "ads live" counts -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>07-marketing</title>
+  <link rel="stylesheet" href="retro.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="tinker.js"></script>
+  <script src="chewie.js"></script>
+  <script src="falcon.js"></script>
+  <style>
+    .role { font-size: calc(var(--u) * 5.4); }
+    .doc { position: absolute; width: calc(var(--u) * 5.4); height: calc(var(--u) * 4.4); background: var(--paper); border: var(--hair) solid var(--ink); }
+    .doc::before { content: ''; position: absolute; left: 12%; top: 14%; width: 40%; height: 34%; background: var(--accent); }
+    .doc::after { content: ''; position: absolute; left: 12%; right: 12%; top: 62%; height: 12%; background: var(--ink); }
+    .ad { position: absolute; font: 700 calc(var(--u) * 3.4)/1 var(--f-display); background: var(--accent); border: var(--hair) solid var(--ink); padding: calc(var(--u) * .5) calc(var(--u) * .9); }
+    .ring { position: absolute; border: calc(var(--hair) * 1.5) solid var(--accent); }
+    .lbl { position: absolute; font: calc(var(--u) * 3.6)/1 var(--f-pixel); white-space: nowrap; }
+  </style>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = R.w("If you're in marketing", 19);
+    const END = 24.08, W = p => R.w(p, R.START - 0.1);
+    const MKT = W('marketing'), SRC = W('sourcing'), CONT = W('content'), ADS = W('managing'), ADW = W('ads');
+
+    const role = R.box('chip-inv role h', { x: 9, y: 20.5, html: '▶ MARKETING', layer: 'role' });
+    R.show(role, MKT); R.sfx('pop', MKT, { vol: -5, layer: 'role' });
+
+    const A = R.win({ title: 'Millennium Falcon · comms mod', right: 'dish ●', variant: 'paper', x: 9, y: 28, w: 82, h: 33, layer: 'comms' });
+    const B = A.querySelector('.win__body');
+    R.open(A, R.START + 0.2, { from: { x: 50, y: 80 } });
+    const FC = .4, FX = 14, FY = 1.2;
+    R.box('', { parent: B, x: FX, y: FY, html: R.pix(TK.falcon(), FC) });
+    const DX = FX + 35 * FC, DY = FY + 13 * FC;      // the dish (falcon cell row 13, col 35)
+    const ring = R.box('ring h', { parent: B, x: DX - 2.6, y: DY - 2.6, w: 5.2, h: 5.2 });
+    const ch = TK.chewieBox({ parent: B, x: 0, y: 0, cell: .27 });
+    TK.act(ch, [[R.START, 'down'], [MKT, 'work'], [ADW + 0.3, 'up']], END, { layer: 'comms' });
+    const n = R.box('lbl h', { parent: B, x: 52, y: 1.2, html: 'ads live: 0' });
+    // content in
+    const FROM = [[70, 2], [64, 12], [72, 18], [58, 4]];
+    FROM.forEach(([x, y], i) => {
+      const d = R.box('doc h', { parent: B, x, y });
+      const t = SRC + i * (CONT + 0.35 - SRC) / 4;
+      R.show(d, t); R.path(d, [[t, x, y], [t + 0.33, DX - 2.7, DY - 2.2]]); R.hide(d, t + 0.4);
+      R.show(ring, t + 0.33); R.hide(ring, t + 0.47);
+      R.sfx('gem', t + 0.33, { vol: -8, layer: 'comms' });
+    });
+    // ads out
+    [0, 1, 2].forEach(i => {
+      const a = R.box('ad h', { parent: B, x: DX, y: DY, html: 'AD' });
+      const t = ADS + i * (ADW + 0.25 - ADS) / 2;
+      R.show(a, t); R.path(a, [[t, DX - 1, DY - 1.5], [t + 0.27, 52 + i * 8, 7 + (i % 2) * 7]]);
+      R.text(n, t + 0.27, 'ads live: ' + (i + 1));
+      R.sfx('zap', t, { vol: -6, layer: 'comms' });
+    });
+    R.show(n, ADS);
+    R.sfx('fanfare', ADW + 0.4, { vol: -12, layer: 'comms' });
+    R.done(END);
+  </script>
+</body>
+</html>

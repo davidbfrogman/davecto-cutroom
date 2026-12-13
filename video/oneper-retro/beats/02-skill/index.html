@@ -1,0 +1,72 @@
+<!doctype html>
+<!-- 02-skill: "there's one skill you absolutely need to be working on."
+     card  FULL SCREEN (one layer, ink). "ONE" lands on "one", "SKILL" in pink on "skill"; "absolutely" types with a pink
+           underline drawing under it; "need to be working on." types and a skill-XP bar fills -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>02-skill</title>
+  <link rel="stylesheet" href="retro.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="chewie.js"></script>
+  <script src="falcon.js"></script>
+  <script src="sw.js"></script>
+  <style>
+    .plate { overflow: hidden; }
+    .ink { background: var(--ink); color: var(--paper); }
+    .greyc { background: var(--grey); color: var(--paper); }
+    .pinkc { background: var(--accent); color: var(--ink); }
+    .dg { position: absolute; background-image: radial-gradient(var(--paper) 30%, transparent 34%); background-size: calc(var(--u) * 2.2) calc(var(--u) * 2.2); opacity: .09; }
+    .big { position: absolute; font-family: var(--f-display); font-weight: 700; letter-spacing: -0.06em; line-height: .82; white-space: nowrap; }
+    .cap { position: absolute; font: calc(var(--u) * 5.4)/1 var(--f-pixel); white-space: nowrap; }
+    .mono2 { position: absolute; font: 400 calc(var(--u) * 2.5)/1 var(--f-mono); letter-spacing: .05em; opacity: .7; white-space: nowrap; }
+    .lbl { position: absolute; font: calc(var(--u) * 3.4)/1 var(--f-pixel); white-space: nowrap; }
+    .mono { position: absolute; font: 400 calc(var(--u) * 2.6)/1.45 var(--f-mono); white-space: pre; }
+    .chipx { font-size: calc(var(--u) * 4.6); }
+    .stamp { font-size: calc(var(--u) * 5); border: var(--hair) solid var(--ink); background: var(--accent); color: var(--ink); box-shadow: calc(var(--u) * .5) calc(var(--u) * .5) 0 var(--ink-55); }
+    .bolt { position: absolute; background: var(--accent); border: calc(var(--u) * .2) solid var(--paper); }
+    .frame { position: absolute; border: var(--hair) solid var(--ink); }
+    .bar { position: absolute; height: calc(var(--u) * 1.2); background: var(--accent); }
+    .xp .seg { gap: calc(var(--u) * .6); }
+    .xp .seg i { width: calc(var(--u) * 6.4); height: calc(var(--u) * 4); border: var(--hair) solid var(--paper); }
+  </style>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = R.w("there's one skill", 2);
+    const END = 5.36, W = p => R.w(p, R.START - 0.1);
+    const ONE = W('one'), SKILL = W('skill'), ABS = W('absolutely'), NEED = W('need'), ON = W('on');
+    const P = R.box('plate ink h', { x: 0, y: 0, w: 100, h: 177.78, layer: 'card' });
+    R.box('dg', { parent: P, x: 0, y: 0, w: 100, h: 177.78 });
+    R.box('crop', { parent: P, x: 8, y: 24, w: 84, h: 114, html: '<b></b>'.repeat(4) });
+    R.box('mono2', { parent: P, x: 11, y: 27.5, html: 'skill tree · top 1%' });
+    const th = R.box('cap h', { parent: P, x: 11, y: 34, html: 'there’s' });
+    const one = R.box('big h', { parent: P, x: 10, y: 42, html: 'ONE', style: { fontSize: R.u(30) } });
+    const sk = R.box('big h', { parent: P, x: 10, y: 68, html: 'SKILL', style: { fontSize: R.u(26), color: 'var(--accent)' } });
+    const ab = R.box('cap type', { parent: P, x: 11, y: 96, html: 'you absolutely' });
+    const ul = R.box('bar h', { parent: P, x: 22.5, y: 102.6, w: 0 });
+    const nd = R.box('cap type', { parent: P, x: 11, y: 108, html: 'need to be working on.' });
+    const xp = R.box('xp h', { parent: P, x: 11, y: 121, html: R.seg(10) });
+    const lv = R.box('mono2 h', { parent: P, x: 11, y: 128, html: 'XP · level 1 → ∞' });
+
+    R.open(P, R.START + 0.05, { from: { x: 50, y: 88 }, sfx: 'sweep' });
+    R.show(th, R.START + 0.1);
+    R.show(one, ONE); R.sfx('stab', ONE, { vol: -9, layer: 'card' });
+    R.show(sk, SKILL); R.sfx('gatetom', SKILL, { vol: -10, layer: 'card' });
+    R.type(ab, SKILL + 0.25, 14 / (ABS + 0.45 - SKILL - 0.25));
+    R.show(ul, ABS); R.every(ABS, END, t => { ul.style.width = R.u((R.clamp((t - ABS) / 0.35) * 40).toFixed(1)); });
+    R.sfx('strike', ABS + 0.05, { vol: -6, layer: 'card' });
+    R.type(nd, NEED, 22 / (ON + 0.3 - NEED));
+    R.show(xp, NEED); R.show(lv, NEED);
+    const segs = [...xp.querySelectorAll('.seg i')];
+    R.every(NEED, END, t => { const k = Math.round(R.clamp((t - NEED) / (END - 0.15 - NEED)) * 10); segs.forEach((s, i) => { s.style.background = i < k ? 'var(--accent)' : ''; }); });
+    R.sfx('arpup', NEED, { vol: -14, layer: 'card' });
+    R.done(END);
+  </script>
+</body>
+</html>

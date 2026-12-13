@@ -1,0 +1,55 @@
+<!doctype html>
+<!-- 05-stars: "…154,000 stars on GitHub."
+     card  FULL SCREEN (one layer). A paper card zooms out on "154"; the counter runs 0 → 154,000 while a grid of
+           154 stars fills in pink (each ★ = 1,000); "stars" lands; "on GitHub" chip -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>04-stars</title>
+  <link rel="stylesheet" href="retro.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <style>
+    .plate { background: var(--paper); color: var(--ink); overflow: hidden; }
+    .big { position: absolute; font-family: var(--f-display); font-weight: 700; letter-spacing: -0.06em; line-height: .8; white-space: nowrap; }
+    .cap { position: absolute; font: calc(var(--u) * 5.4)/1 var(--f-pixel); white-space: nowrap; }
+    .micro2 { position: absolute; font: 400 calc(var(--u) * 2.5)/1 var(--f-mono); letter-spacing: .05em; color: var(--ink-55); white-space: nowrap; }
+    .grid { position: absolute; display: grid; grid-template-columns: repeat(14, 1fr); row-gap: calc(var(--u) * .3); }
+    .grid i { font: normal calc(var(--u) * 3.4)/1 var(--f-mono); color: var(--win-2); text-align: center; }
+    .grid i.on { color: var(--accent); }
+  </style>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = R.w('154', 14);
+    const END = 17.86, W = p => R.w(p, R.START - 0.1);
+    const P = R.box('plate h', { x: 0, y: 0, w: 100, h: 177.78, layer: 'card' });
+    R.box('crop', { parent: P, x: 8, y: 24, w: 84, h: 114, html: '<b></b>'.repeat(4) });
+    R.box('micro2', { parent: P, x: 11, y: 27, html: 'stargazers · counted live' });
+    const over = R.box('cap h', { parent: P, x: 11, y: 36, html: "that's got" });
+    const num = R.box('big h', { parent: P, x: 9.5, y: 46, html: '0', style: { fontSize: R.u(21.5) } });
+    const word = R.box('big h', { parent: P, x: 10.5, y: 67, html: 'stars <span style="color:#F386A1">★</span>', style: { fontSize: R.u(14) } });
+    const grid = R.box('grid', { parent: P, x: 11, y: 82, w: 78, html: '<i>★</i>'.repeat(154) });
+    const stars = grid.querySelectorAll('i');
+    R.box('micro2', { parent: P, x: 11, y: 125, html: 'each ★ = 1,000 stars' });
+    const gh = R.box('chip-inv h', { parent: P, x: 11, y: 129.5, html: 'on GitHub', style: { fontSize: R.u(5.4) } });
+
+    R.open(P, R.START, { from: { x: 44, y: 100 }, sfx: 'sweep' });
+    R.show(over, R.START + 0.27);
+    // 0 → 154,000 from "154" to "stars", the grid filling with it
+    const a = R.START + 0.3, b = W('stars') - 0.1;
+    R.show(num, a);
+    R.count(num, a, b - a, 0, 154000);
+    R.every(a, b, t => { const k = Math.round(R.clamp((t - a) / (b - a)) * 154); stars.forEach((s, i) => s.classList.toggle('on', i < k)); });
+    R.every(b, END, () => stars.forEach(s => s.classList.add('on')));
+    R.sfx('riser', a - 0.2, { vol: -12, layer: 'card' });
+    R.show(word, W('stars')); R.sfx('coin', W('stars'), { vol: -6, layer: 'card' });
+    R.show(gh, W('GitHub')); R.sfx('pop', W('GitHub'), { vol: -6, layer: 'card' });
+    R.done(END);
+  </script>
+</body>
+</html>

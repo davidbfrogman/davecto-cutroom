@@ -1,0 +1,48 @@
+<!doctype html>
+<!-- 11-journal: "The journal. This one is absolute word vomit."
+     journal  No.3 The Journal window above the head: a speech bubble streams worried words nonstop, the word count
+              racing in the bar; the No.3 · THE JOURNAL tag on "journal", a WORD VOMIT stamp on "vomit"
+     c3po     C-3PO at the left, arms flapping in a panic -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>11-journal</title>
+  <link rel="stylesheet" href="retro.css" />
+  <link rel="stylesheet" href="np.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="chewie.js"></script>
+  <script src="sw.js"></script>
+  <script src="rebels.js"></script>
+  <script src="sd.js"></script>
+  <script src="np.js"></script>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+R.START = R.w('The journal', 33);
+    const END = 36.54, W = p => R.w(p, R.START - 0.1);
+    const JO = W('journal'), VO = W('vomit');
+    const { A, B, R: RT, ox, oy } = NP.win({ title: 'No.3 · Journal', right: 'words: 0', variant: 'paper', x: 9, y: 21, w: 82, h: 40, layer: 'journal' });
+    const land = R.open(A, R.START + 0.1, { from: { x: 38, y: 74 } });
+    const bub = R.box('', { parent: B, x: 19, y: 2, w: 59, h: 11, style: { background: 'var(--paper)', border: 'var(--hair) solid var(--ink)', boxShadow: 'calc(var(--u) * .5) calc(var(--u) * .5) 0 var(--ink-55)' } });
+    R.box('', { parent: B, x: 17.2, y: 5, w: 2.4, h: 2.4, style: { background: 'var(--ink)' } });
+    const mq = R.box('row', { parent: bub, x: 2, y: 3.2, html: '' });
+    R.marquee(mq, land, END, "oh my · we're doomed · I do believe · how rude · the odds, sir · I've a bad feeling · thank the maker · ", { chars: 25, cps: 20 });
+    [0.15, 0.75, 1.35, 1.95].forEach(d => R.sfx('talk', land + d, { vol: -13, layer: 'journal' }));
+    R.count(RT, land, END - land, 0, 1284, v => `words: ${Math.round(v).toLocaleString('en-US')}`);
+    const tg = R.box('tag pk h', { parent: B, x: 19, y: 16, html: 'No.3 · THE JOURNAL' });
+    R.show(tg, JO + 0.05); R.sfx('stab', JO + 0.05, { vol: -12, layer: 'journal' });
+    NP.nb(B, 3, { x: 61, y: 16.5, w: 15, h: 15, label: 'JRNL' });
+    const st = R.box('stamp h', { parent: B, x: 19, y: 24, html: 'WORD VOMIT', style: { transform: 'rotate(-3deg)' } });
+    R.show(st, VO); R.sfx('tapestop', VO, { vol: -11, layer: 'journal' });
+    const c3 = TK.box(['stand', 'panic'], { x: ox + 1.5, y: oy + 0.5, cell: .38, fn: TK.c3po, layer: 'c3po' });
+    c3.classList.add('h'); R.show(c3, land);
+    TK.pose(c3, [[R.START, 'stand'], [land + 0.2, 'panic|stand']], END);
+    R.done(END);
+  </script>
+</body>
+</html>

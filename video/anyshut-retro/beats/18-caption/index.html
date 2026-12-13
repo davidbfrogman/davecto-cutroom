@@ -1,0 +1,52 @@
+<!doctype html>
+<!-- 18-caption: "…check the caption below and follow along for more tips on building with AI."
+     caption  below the chest on "caption": ▼ more in the caption ▼, the chevrons blinking down
+     follow   above the head: Dave · CTO, FOLLOW pressed on "follow" → FOLLOWING ✓; "tips on building with AI ▶▶▶" types -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>18-caption</title>
+  <link rel="stylesheet" href="retro.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <style>
+    .cap { font: calc(var(--u) * 4.6)/1.2 var(--f-pixel); text-align: center; }
+    .cap .ch { color: var(--ink); font-size: calc(var(--u) * 6); display: block; letter-spacing: .3em; }
+    .f { position: relative; height: calc(var(--u) * 15); }
+    .nm { position: absolute; font: 700 calc(var(--u) * 8)/.85 var(--f-display); letter-spacing: -0.05em; white-space: nowrap; }
+    .fb { position: absolute; background: var(--accent); border: var(--hair) solid var(--ink); box-shadow: calc(var(--u) * .5) calc(var(--u) * .5) 0 var(--ink);
+          font: 700 calc(var(--u) * 4.2)/1 var(--f-display); padding: calc(var(--u) * 1.1) calc(var(--u) * 1.6); white-space: nowrap; }
+    .tips { position: absolute; font: calc(var(--u) * 4.2)/1 var(--f-pixel); }
+  </style>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = R.w("check the caption", 52);
+    const END = 56.68, W = p => R.w(p, R.START - 0.1);
+    const CAP = W('caption'), FOL = W('follow'), TIPS = W('tips');
+
+    const C = R.win({ title: 'Caption', right: '▼', variant: 'pink', x: 25, y: 115, w: 50, h: 'auto', layer: 'caption',
+      body: '<div class="cap">more in the caption<span class="ch" id="ch">▼▼▼</span></div>' });
+    R.open(C, CAP, { from: { x: 50, y: 100 } });
+    R.blink(R.$('#ch'), CAP + 0.3, END, 0.4);
+    R.sfx('pipe', W('below'), { vol: -8, layer: 'caption' });
+
+    const F = R.win({ title: 'Dave · CTO', right: 'follow along', variant: 'paper', x: 9, y: 30, w: 82, h: 'auto', layer: 'follow',
+      body: '<div class="f"></div>' });
+    const FB = F.querySelector('.f');
+    R.open(F, W('and follow'), { from: { x: 50, y: 85 } });
+    R.box('nm', { parent: FB, x: 0, y: 0.6, html: 'Dave' });
+    const fb = R.box('fb', { parent: FB, x: 47, y: 0, w: 28, html: 'FOLLOW +' });
+    R.press(fb, FOL, { vol: -2 });
+    R.tl.set(fb, { textContent: 'FOLLOWING ✓', background: 'var(--ink)', color: 'var(--accent)' }, R.T(FOL + 0.07));
+    R.sfx('confirm', FOL + 0.07, { vol: -4, layer: 'follow' });
+    const tips = R.box('tips type', { parent: FB, x: 0, y: 10, html: 'tips on building with AI ▶▶▶' });
+    R.type(tips, TIPS - 0.1, 28 / (END - 0.15 - TIPS + 0.1));
+    R.done(END);
+  </script>
+</body>
+</html>

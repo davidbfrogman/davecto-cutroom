@@ -1,0 +1,70 @@
+<!doctype html>
+<!-- 08-junior: and tell it to scrutinize it like a junior engineer wrote it.
+     code  diff.patch: on "scrutinize" three findings flag one by one (pink line + tag); "author: a junior engineer"
+           types on "junior engineer"; "3 findings" on "wrote it"
+     musk  Musketeer 01 beside it, lunging at each finding -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>08-junior</title>
+  <link rel="stylesheet" href="retro.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="musk.js"></script>
+  <style>
+    .plate { overflow: hidden; }
+    .ink { background: var(--ink); color: var(--paper); }
+    .dg { position: absolute; background-image: radial-gradient(var(--paper) 30%, transparent 34%); background-size: calc(var(--u) * 2.2) calc(var(--u) * 2.2); opacity: .09; }
+    .big { position: absolute; font-family: var(--f-display); font-weight: 700; letter-spacing: -0.06em; line-height: .82; white-space: nowrap; }
+    .cap { position: absolute; font: calc(var(--u) * 5.4)/1 var(--f-pixel); white-space: nowrap; }
+    .mono2 { position: absolute; font: 400 calc(var(--u) * 2.5)/1 var(--f-mono); letter-spacing: .05em; opacity: .7; white-space: nowrap; }
+    .lbl { position: absolute; font: calc(var(--u) * 4.6)/1 var(--f-pixel); white-space: nowrap; }
+    .sm { position: absolute; font: calc(var(--u) * 3.6)/1 var(--f-pixel); white-space: nowrap; }
+    .mono { position: absolute; font: 400 calc(var(--u) * 2.3)/1.5 var(--f-mono); white-space: pre; }
+    .abs { position: absolute; }
+    .chipx { position: absolute; font-size: calc(var(--u) * 4.6); }
+    .stamp { position: absolute; font: calc(var(--u) * 5)/1 var(--f-pixel); padding: calc(var(--u) * .5) calc(var(--u) * 1); border: var(--hair) solid var(--ink); background: var(--accent); color: var(--ink); box-shadow: calc(var(--u) * .5) calc(var(--u) * .5) 0 var(--ink-55); white-space: nowrap; }
+    .portrait { position: absolute; background: var(--win); border: var(--hair) solid var(--paper); }
+    .fchip { position: absolute; font: calc(var(--u) * 3.6)/1 var(--f-pixel); color: var(--ink); padding: calc(var(--u) * .4) calc(var(--u) * .8); white-space: nowrap; }
+    .bar { position: absolute; background: var(--accent); height: calc(var(--u) * .6); }
+
+    .code { position: absolute; font: 400 calc(var(--u) * 2.5)/1.75 var(--f-mono); white-space: pre; }
+    .code .ln { opacity: .4; }
+    .hl { position: absolute; left: 0; right: 0; height: calc(var(--u) * 3.7); background: var(--accent); opacity: .5; }
+    .tag { position: absolute; right: calc(var(--u) * 1); font: calc(var(--u) * 3.2)/1 var(--f-pixel); background: var(--ink); color: var(--accent); padding: calc(var(--u) * .3) calc(var(--u) * .6); white-space: nowrap; }
+
+  </style>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+
+    R.START = R.w('and tell it', 20.1);
+    const END = 23.32, W = p => R.w(p, R.START - 0.1);
+    const SCR = W('scrutinize'), LIKE = W('like'), JUN = W('junior'), WROTE = W('wrote');
+    const A = R.win({ title: 'diff.patch', right: 'review', variant: 'paper', x: 30, y: 21, w: 61, h: 50, layer: 'code' });
+    const AB = A.querySelector('.win__body');
+    const au = R.box('sm type', { parent: AB, x: 1.2, y: 1.2, html: 'author: a junior engineer' });
+    const src = ['if (user.id = order.userId)', '  return order', 'for (i = 0; i <= items.length;', '  i++) total += items[i]', 'const key = "sk_live_9f2a…"', 'catch (e) { }', 'await db.query(sql + input)', 'return res.json(order)'];
+    R.box('code', { parent: AB, x: 1, y: 6.5, html: src.map((l, i) => `<span class="ln">${String(i + 41)}</span> ${l}`).join('\n') });
+    const LH = 4.375, finds = [[0, 'wrong = '], [2, 'off by one'], [4, 'secret']];
+    const ts = [SCR, SCR + 0.42, LIKE];
+    finds.forEach(([row, label], i) => {
+      const hl = R.box('hl h', { parent: AB, x: 0, y: 6.5 + row * LH + 0.2 });
+      const tg = R.box('tag h', { parent: AB, y: 6.5 + row * LH + 0.55, html: '✗ ' + label });
+      R.show(hl, ts[i]); R.show(tg, ts[i]); R.sfx(i === 2 ? 'hurt' : 'sword', ts[i], { vol: -6, layer: 'code' });
+    });
+    const n = R.box('chip-inv chipx h', { parent: AB, x: 1.2, y: 36, html: '3 findings · most severe first' });
+    R.open(A, R.START + 0.1, { from: { x: 44, y: 80 } });
+    R.type(au, JUN - 0.2, 25 / (WROTE - JUN + 0.2));
+    R.show(n, WROTE); R.sfx('success', WROTE, { vol: -9, layer: 'code' });
+    const m = MK.box(['stand', 'thrust'], { v: 1, x: 10, y: 41, cell: .3, layer: 'musk' });
+    MK.pose(m, [[R.START, 'stand'], [ts[0], 'thrust'], [ts[0] + 0.25, 'stand'], [ts[1], 'thrust'], [ts[1] + 0.25, 'stand'], [ts[2], 'thrust'], [ts[2] + 0.3, 'stand']], END);
+    R.open(m, R.START + 0.15, { from: { x: 44, y: 80 }, sfx: false });
+    R.done(END);
+  </script>
+</body>
+</html>

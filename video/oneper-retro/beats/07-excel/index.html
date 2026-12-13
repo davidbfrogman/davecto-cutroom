@@ -1,0 +1,76 @@
+<!doctype html>
+<!-- 07-excel: "Imagine turning the ugly Excel spreadsheet that your sales team uses into"
+     sheet  pricing_FINAL_v7 (2).xlsx: an empty grid fills with ugly numbers on "ugly Excel", the filename types,
+            and pink #REF! / #N/A errors pop on "sales team uses"
+     vader  Vader leans in on "sales": "I find your spreadsheet disturbing." -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>07-excel</title>
+  <link rel="stylesheet" href="retro.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="chewie.js"></script>
+  <script src="falcon.js"></script>
+  <script src="sw.js"></script>
+  <style>
+    .plate { overflow: hidden; }
+    .ink { background: var(--ink); color: var(--paper); }
+    .greyc { background: var(--grey); color: var(--paper); }
+    .pinkc { background: var(--accent); color: var(--ink); }
+    .dg { position: absolute; background-image: radial-gradient(var(--paper) 30%, transparent 34%); background-size: calc(var(--u) * 2.2) calc(var(--u) * 2.2); opacity: .09; }
+    .big { position: absolute; font-family: var(--f-display); font-weight: 700; letter-spacing: -0.06em; line-height: .82; white-space: nowrap; }
+    .cap { position: absolute; font: calc(var(--u) * 5.4)/1 var(--f-pixel); white-space: nowrap; }
+    .mono2 { position: absolute; font: 400 calc(var(--u) * 2.5)/1 var(--f-mono); letter-spacing: .05em; opacity: .7; white-space: nowrap; }
+    .lbl { position: absolute; font: calc(var(--u) * 3.4)/1 var(--f-pixel); white-space: nowrap; }
+    .mono { position: absolute; font: 400 calc(var(--u) * 2.6)/1.45 var(--f-mono); white-space: pre; }
+    .chipx { font-size: calc(var(--u) * 4.6); }
+    .stamp { font-size: calc(var(--u) * 5); border: var(--hair) solid var(--ink); background: var(--accent); color: var(--ink); box-shadow: calc(var(--u) * .5) calc(var(--u) * .5) 0 var(--ink-55); }
+    .bolt { position: absolute; background: var(--accent); border: calc(var(--u) * .2) solid var(--paper); }
+    .frame { position: absolute; border: var(--hair) solid var(--ink); }
+    .cl { position: absolute; width: calc(var(--u) * 6.2); height: calc(var(--u) * 3.6); border-right: calc(var(--u) * .15) solid var(--ink-55); border-bottom: calc(var(--u) * .15) solid var(--ink-55); font: 400 calc(var(--u) * 1.9)/calc(var(--u) * 3.6) var(--f-mono); text-align: right; padding-right: calc(var(--u) * .4); overflow: hidden; white-space: nowrap; box-sizing: border-box; }
+    .hd { background: var(--win); color: var(--ink-55); text-align: center; padding: 0; }
+    .err { background: var(--accent); color: var(--ink); font-weight: 700; }
+    .bub { position: absolute; background: var(--paper); border: var(--hair) solid var(--ink); padding: calc(var(--u) * 1) calc(var(--u) * 1.4); font: calc(var(--u) * 3.6)/1.05 var(--f-pixel); box-shadow: calc(var(--u) * .5) calc(var(--u) * .5) 0 var(--ink-55); }
+  </style>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = R.w("Imagine turning", 14);
+    const END = 18.04, W = p => R.w(p, R.START - 0.1);
+    const UGLY = W('ugly'), EXCEL = W('Excel'), SALES = W('sales'), TEAM = W('team'), USES = W('uses');
+
+    const A = R.win({ title: '<span class="fn">untitled.xlsx</span>', right: '⚠ 3 errors', variant: 'grey', x: 9, y: 21, w: 82, h: 44, layer: 'sheet' });
+    const B = A.querySelector('.win__body');
+    R.open(A, R.START + 0.12, { from: { x: 50, y: 80 } });
+    const fn = A.querySelector('.fn');
+    R.every(R.START, END, t => { fn.textContent = t < EXCEL ? 'untitled.xlsx' : 'pricing_FINAL_v7 (2).xlsx'.slice(0, Math.max(1, Math.floor((t - EXCEL) * 40))); });
+    const COLS = 8, ROWS = 9, cells = [];
+    for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+      const hd = r === 0;
+      const el = R.box('cl' + (hd ? ' hd' : ''), { parent: B, x: 1 + c * 6.2, y: 1 + r * 3.6, html: hd ? 'ABCDEFGH'[c] : '' });
+      if (!hd) cells.push(el);
+    }
+    R.seed(3);
+    const vals = cells.map(() => { const k = R.rnd(); return k < .2 ? '###' : k < .45 ? (R.rnd() * 9999).toFixed(2) : k < .6 ? '0.1149' : k < .7 ? '=SUM(' : String(Math.round(R.rnd() * 900)); });
+    const ord = cells.map((_, i) => [i, R.rnd()]).sort((a, b) => a[1] - b[1]).map(([i]) => i);
+    R.every(R.START, END, t => { const k = Math.round(R.clamp((t - UGLY) / 1.1) * cells.length); ord.forEach((i, j) => { if (!cells[i].classList.contains('err')) cells[i].textContent = j < k ? vals[i] : ''; }); });
+    for (let t = UGLY; t < UGLY + 1.1; t += 0.1) R.sfx('tick', t, { vol: -10, layer: 'sheet' });
+    [[SALES, 13, '#REF!'], [TEAM, 30, '#N/A'], [USES, 47, '#DIV/0!']].forEach(([t, i, s]) => {
+      R.tl.set(cells[i], { backgroundColor: '#F386A1', color: '#1E1E1E', fontWeight: 700 }, R.T(t));
+      R.every(t, END, () => { cells[i].textContent = s; });
+      R.sfx('error', t, { vol: -12, layer: 'sheet' });
+    });
+
+    const v = R.box('h', { x: 66, y: 28, html: R.pix(TK.vader({ pose: 'stand' }), .27), layer: 'vader' });
+    R.show(v, SALES); R.sfx('bossdoor', SALES, { vol: -12, layer: 'vader' });
+    const bub = R.box('bub type', { x: 54, y: 52.8, w: 25, html: 'I find your spreadsheet disturbing.', layer: 'vader' });
+    R.type(bub, TEAM + 0.05, 35 / (USES + 0.45 - TEAM), { sfx: false }); R.sfx('talk', TEAM + 0.05, { vol: -9, layer: 'vader' });
+    R.done(END);
+  </script>
+</body>
+</html>

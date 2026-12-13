@@ -1,0 +1,74 @@
+<!doctype html>
+<!-- 08-repo: "One, make sure that that code sits in a GitHub repo that's outside of the platform"
+     num       "1 / 4" chip on "One"
+     platform  Platform.app (grey) with the my-app/ folder; "code" lights its label
+     repo      github.com opens on "GitHub"; on "repo" a copy of the folder flies across into it;
+               "✓ pushed · main" types on "outside" -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>08-repo</title>
+  <link rel="stylesheet" href="retro.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <style>
+    .num { font-size: calc(var(--u) * 5.4); }
+    .lbl { position: absolute; font: calc(var(--u) * 3.8)/1 var(--f-pixel); white-space: nowrap; padding: calc(var(--u) * .2) calc(var(--u) * .6) calc(var(--u) * .4); }
+    .lbl.on { background: var(--ink); color: var(--accent); }
+    .empty { position: absolute; font: 400 calc(var(--u) * 2.4)/1.3 var(--f-mono); color: var(--ink-55); }
+    .push { position: absolute; font: 400 calc(var(--u) * 2.7)/1 var(--f-mono); white-space: pre; }
+  </style>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = R.w("One, make", 22);
+    const END = 25.74, W = p => R.w(p, R.START - 0.1);
+    const FOLDER = [
+      'kkkkk.......',
+      'knnnnk......',
+      'knnnnnkkkkkk',
+      'knnnnnnnnnnk',
+      'kkkkkkkkkkkk',
+      'knnnnnnnnnnk',
+      'knnnnnnnnnnk',
+      'knnnnnnnnnnk',
+      'knnnnnnnnnnk',
+      'kkkkkkkkkkkk',
+    ];
+    const num = R.box('chip-inv num h', { x: 9, y: 20.5, html: '1 / 4 · your code', layer: 'num' });
+    R.show(num, R.START); R.sfx('pop', R.START, { vol: -4, layer: 'num' });
+
+    // the platform
+    const A = R.win({ title: 'Platform.app', right: '●', variant: 'grey', x: 9, y: 29, w: 37, h: 27, layer: 'platform' });
+    const AB = A.querySelector('.win__body');
+    R.open(A, W('make'), { from: { x: 50, y: 85 } });
+    R.box('', { parent: AB, x: 10, y: 1.5, html: R.pix(FOLDER, 1.15) });
+    R.box('lbl', { parent: AB, x: 7.5, y: 15, html: 'my-app/ code' });
+    const CODE = W('code');
+    const hi = R.box('lbl on h', { parent: AB, x: 7.5, y: 15, html: 'my-app/ code' });
+    R.show(hi, CODE); R.sfx('select', CODE, { vol: -4, layer: 'platform' });
+
+    // the repo, outside it
+    const G = R.win({ title: 'github.com', right: 'you/my-app', variant: 'paper', x: 54, y: 29, w: 37, h: 27, layer: 'repo' });
+    const GB = G.querySelector('.win__body');
+    const GH = W('GitHub');
+    R.open(G, GH, { from: { x: 30, y: 40 } });
+    const empty = R.box('empty', { parent: GB, x: 1.5, y: 1.5, html: 'this repository<br>is empty' });
+    const REPO = W('repo'), OUT = W('outside');
+    R.hide(empty, REPO + 0.4);
+    // the copy flies across (frame coords: body origin ≈ window x + 1.1, y + 6.3)
+    const fly = R.box('h', { x: 9 + 1.1 + 10, y: 29 + 6.3 + 1.5, html: R.pix(FOLDER, 1.15), layer: 'repo' });
+    R.show(fly, REPO);
+    R.path(fly, [[REPO, 20.1, 36.8], [REPO + 0.4, 65.1, 36.8]]);
+    R.sfx('warp', REPO, { vol: -6, layer: 'repo' });
+    const push = R.box('push type', { parent: GB, x: 1.5, y: 15.4, html: '✓ pushed · main' });
+    R.type(push, OUT, 30);
+    R.sfx('success', OUT + 0.5, { vol: -5, layer: 'repo' });
+    R.done(END);
+  </script>
+</body>
+</html>

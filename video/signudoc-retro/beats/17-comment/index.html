@@ -1,0 +1,53 @@
+<!doctype html>
+<!-- 17-comment: "If you want links to all of these ones, check the caption below or comment free"
+     card  FULL SCREEN (one layer, ink). An incoming transmission (a pink holo panel with a rolling scanline): the three
+           links land on "links", "all", "ones"; "check the caption ▼" on "check"/"below"; COMMENT on "comment" and a
+           huge pink "FREE" on "free" -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>17-comment</title>
+  <link rel="stylesheet" href="retro.css" />
+  <link rel="stylesheet" href="sd.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="chewie.js"></script>
+  <script src="falcon.js"></script>
+  <script src="sw.js"></script>
+  <script src="sd.js"></script>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = R.w('If you want', 52.5);
+    const END = 56.86, W = p => R.w(p, R.START - 0.1);
+    const LINKS = W('links'), ALL = W('all'), ONES = W('ones'), CHECK = W('check'), BELOW = W('below'), COMMENT = W('comment'), FREE = W('free');
+    const P = R.box('plate ink h', { x: 0, y: 0, w: 100, h: 177.78, layer: 'card' });
+    R.box('dg', { parent: P, x: 0, y: 0, w: 100, h: 177.78 });
+    R.box('crop', { parent: P, x: 8, y: 24, w: 84, h: 114, html: '<b></b>'.repeat(4) });
+    R.box('mono2', { parent: P, x: 11, y: 27.5, html: 'incoming transmission · rebel base' });
+    const holo = R.box('', { parent: P, x: 10, y: 34, w: 80, h: 34, style: { border: 'var(--hair) solid var(--accent)', overflow: 'hidden' } });
+    const scan = R.box('', { parent: holo, x: 0, y: 0, w: 80, h: 3, style: { background: 'var(--accent)', opacity: .18 } });
+    R.every(R.START, END, t => { scan.style.top = R.u((((t - R.START) * 22) % 37 - 3).toFixed(1)); holo.style.opacity = Math.floor(t * 7.5) % 9 === 0 ? .8 : 1; });
+    const LK = [['ArtCraft', 'Adobe, for $0'], ['Twenty', 'Salesforce, for $0'], ['SignuDoc', 'DocuSign, for $0']];
+    const links = LK.map(([a, b], i) => R.box('row h', { parent: holo, x: 3, y: 4 + i * 9.5, html: `<span class="ac">▶ ${a}</span>  <span style="opacity:.7">${b}</span>` }));
+    R.show(links[0], LINKS); R.show(links[1], ALL); R.show(links[2], ONES);
+    [LINKS, ALL, ONES].forEach(t => R.sfx('tick', t, { vol: -8, layer: 'card' }));
+    const ck = R.box('cap h', { parent: P, x: 10, y: 74, html: 'check the caption' });
+    const ar = R.box('cap h', { parent: P, x: 64, y: 74, html: '▼', style: { color: 'var(--accent)' } });
+    R.show(ck, CHECK); R.show(ar, BELOW); R.blink(ar, BELOW, COMMENT, 0.4); R.sfx('pop', CHECK, { vol: -9, layer: 'card' });
+    const or = R.box('mono2 h', { parent: P, x: 11, y: 84, html: 'or' });
+    const cm = R.box('big h', { parent: P, x: 10, y: 89, html: 'COMMENT', style: { fontSize: R.u(14) } });
+    const fr = R.box('big h', { parent: P, x: 10, y: 103, html: '“FREE”', style: { fontSize: R.u(24), color: 'var(--accent)' } });
+    R.show(or, COMMENT - 0.3); R.show(cm, COMMENT); R.sfx('stab', COMMENT, { vol: -10, layer: 'card' });
+    R.show(fr, FREE); R.sfx('neon', FREE, { vol: -10, layer: 'card' });
+
+    R.open(P, R.START + 0.05, { from: { x: 52, y: 82 }, sfx: 'sweep' });
+    R.sfx('notify', R.START + 0.3, { vol: -10, layer: 'card' });
+    R.done(END);
+  </script>
+</body>
+</html>

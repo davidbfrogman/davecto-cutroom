@@ -1,0 +1,40 @@
+<!doctype html>
+<!-- 03-visionary: "Be the visionary and you'll be indispensable."
+     eyes    "visionary" → visionary.exe: Paul's blue eyes, slowed to half speed
+     status  "indispensable" → stamp: status: INDISPENSABLE -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>03-visionary</title>
+  <link rel="stylesheet" href="retro.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="film.js"></script>
+  <style>
+    .win__body:has(> .film) { padding: 0; overflow: hidden; }
+    .stamp { font: calc(var(--u) * 4.6)/1 var(--f-pixel); padding: calc(var(--u) * .9) calc(var(--u) * 1.4); white-space: nowrap;
+      background: var(--accent); color: var(--ink); border: var(--hair) solid var(--ink); }
+  </style>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = 13.73;
+    const END = 16.00, W = p => R.w(p, R.START - 0.1);
+    const V = W('visionary');
+    const A = R.win({ title: 'visionary.exe', right: '● sees 3 moves ahead', variant: 'paper', x: 9, y: 21, w: 82, h: 37, body: '', layer: 'eyes' });
+    const ab = A.querySelector('.win__body');
+    R.film('eye', 34, V, END, { parent: ab, x: 0, y: 0, w: 80.6, h: 29.6 });
+    R.open(A, V, { from: { x: 57, y: 74 } });
+    R.sfx('choir', V + 0.05, { vol: -11, layer: 'eyes' });
+    const I = W('indispensable.');
+    const st = R.box('stamp h', { x: 47, y: 52.5, html: 'status: INDISPENSABLE', layer: 'status' });
+    R.show(st, I); R.flash(st, I, 2);
+    R.sfx('keyget', I, { vol: -6, layer: 'status' });
+    R.done(END);
+  </script>
+</body>
+</html>

@@ -1,0 +1,68 @@
+<!doctype html>
+<!-- 20-guide: "If you want my starter guide and a 30-day playbook for building these pocket apps,"
+     guide  Starter Guide.pdf: the guide's cover lands on "starter guide"; on "30-day playbook" a 30-day calendar fills
+            in pink, day by day, while Han points along
+     apps   "✦ pocket apps" chip on "pocket apps" -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>20-guide</title>
+  <link rel="stylesheet" href="retro.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="chewie.js"></script>
+  <script src="falcon.js"></script>
+  <script src="sw.js"></script>
+  <style>
+    .plate { overflow: hidden; }
+    .ink { background: var(--ink); color: var(--paper); }
+    .greyc { background: var(--grey); color: var(--paper); }
+    .pinkc { background: var(--accent); color: var(--ink); }
+    .dg { position: absolute; background-image: radial-gradient(var(--paper) 30%, transparent 34%); background-size: calc(var(--u) * 2.2) calc(var(--u) * 2.2); opacity: .09; }
+    .big { position: absolute; font-family: var(--f-display); font-weight: 700; letter-spacing: -0.06em; line-height: .82; white-space: nowrap; }
+    .cap { position: absolute; font: calc(var(--u) * 5.4)/1 var(--f-pixel); white-space: nowrap; }
+    .mono2 { position: absolute; font: 400 calc(var(--u) * 2.5)/1 var(--f-mono); letter-spacing: .05em; opacity: .7; white-space: nowrap; }
+    .lbl { position: absolute; font: calc(var(--u) * 3.4)/1 var(--f-pixel); white-space: nowrap; }
+    .mono { position: absolute; font: 400 calc(var(--u) * 2.6)/1.45 var(--f-mono); white-space: pre; }
+    .chipx { font-size: calc(var(--u) * 4.6); }
+    .stamp { font-size: calc(var(--u) * 5); border: var(--hair) solid var(--ink); background: var(--accent); color: var(--ink); box-shadow: calc(var(--u) * .5) calc(var(--u) * .5) 0 var(--ink-55); }
+    .bolt { position: absolute; background: var(--accent); border: calc(var(--u) * .2) solid var(--paper); }
+    .frame { position: absolute; border: var(--hair) solid var(--ink); }
+    .doc { position: absolute; background: var(--paper); border: var(--hair) solid var(--ink); box-shadow: calc(var(--u) * .6) calc(var(--u) * .6) 0 var(--ink-55); }
+    .doc .t { position: absolute; left: calc(var(--u) * 1.6); top: calc(var(--u) * 5); font-family: var(--f-display); font-weight: 700; font-size: calc(var(--u) * 4.8); line-height: .9; letter-spacing: -0.04em; }
+    .doc .s { position: absolute; left: calc(var(--u) * 1.6); top: calc(var(--u) * 1.6); font: 400 calc(var(--u) * 2)/1 var(--f-mono); color: var(--ink-55); }
+    .doc .st { position: absolute; left: 0; right: 0; top: calc(var(--u) * 16.5); height: calc(var(--u) * 1.4); background: var(--accent); }
+    .doc .b { position: absolute; left: calc(var(--u) * 1.6); bottom: calc(var(--u) * 1.6); font: calc(var(--u) * 2.6)/1.3 var(--f-pixel); }
+    .day { position: absolute; width: calc(var(--u) * 5.2); height: calc(var(--u) * 4.6); border: var(--hair) solid var(--ink); font: calc(var(--u) * 2.4)/1 var(--f-pixel); padding: calc(var(--u) * .3); box-sizing: border-box; }
+  </style>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = R.w("If you want my", 53.7);
+    const END = 57.64, W = p => R.w(p, R.START - 0.1);
+    const GUIDE = W('starter'), THIRTY = W('30'), PLAY = W('playbook'), POCKET = W('pocket'), APPS = W('apps');
+
+    const A = R.win({ title: 'Starter Guide.pdf · 30-day playbook', right: 'free', variant: 'paper', x: 9, y: 21, w: 82, h: 44, layer: 'guide' });
+    const B = A.querySelector('.win__body');
+    R.open(A, R.START + 0.12, { from: { x: 50, y: 80 } });
+    const doc = R.box('doc h', { parent: B, x: 2, y: 2, w: 24, h: 33, html: '<div class="s">STARTER GUIDE</div><div class="t">POCKET<br>APPS</div><div class="st"></div><div class="b">$ ▲ ◎ ▤<br>by Dave · CTO</div>' });
+    R.show(doc, GUIDE); R.sfx('pop', GUIDE, { vol: -5, layer: 'guide' });
+    R.box('lbl', { parent: B, x: 30, y: 1.6, html: '30-DAY PLAYBOOK', style: { fontSize: R.u(3.2) } });
+    const days = Array.from({ length: 30 }, (_, i) => R.box('day', { parent: B, x: 30 + (i % 6) * 5.6, y: 6 + Math.floor(i / 6) * 5.6, html: String(i + 1) }));
+    const DA = THIRTY, DB = POCKET + 0.1;
+    R.every(R.START, END, t => { const k = Math.round(R.clamp((t - DA) / (DB - DA)) * 30); days.forEach((d, i) => { d.style.background = i < k ? 'var(--accent)' : ''; }); });
+    for (let i = 0; i < 30; i += 2) R.sfx('tick', DA + (DB - DA) * (i + 1) / 30, { vol: -10, layer: 'guide' });
+    R.sfx('success', DB, { vol: -8, layer: 'guide' });
+    const han = TK.box(['stand', 'point'], { parent: B, x: 64, y: 8, cell: .3, fn: TK.han });
+    han.style.transform = 'scaleX(-1)';
+    TK.pose(han, [[R.START, 'stand'], [THIRTY, 'point']], END);
+    const ch = R.box('chip-inv stamp h', { x: 56.5, y: 60.5, html: '✦ pocket apps', layer: 'apps' });
+    R.show(ch, POCKET); R.sfx('pop', POCKET, { vol: -5, layer: 'apps' });
+    R.done(END);
+  </script>
+</body>
+</html>

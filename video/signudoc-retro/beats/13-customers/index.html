@@ -1,0 +1,47 @@
+<!doctype html>
+<!-- 13-customers: "little startup that had three customers at the time."
+     math  Tiny Startup window above the head: "little startup" types on "little"; three customer icons pop on "three",
+           "customers"; the sum runs $12,000 ÷ 3 customers = $4,000 per customer, landing in pink on "time" -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>13-customers</title>
+  <link rel="stylesheet" href="retro.css" />
+  <link rel="stylesheet" href="sd.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="chewie.js"></script>
+  <script src="falcon.js"></script>
+  <script src="sw.js"></script>
+  <script src="sd.js"></script>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = R.w('little startup', 38.9);
+    const END = 41.84, W = p => R.w(p, R.START - 0.1);
+    const THREE = W('three'), CUST = W('customers'), AT = W('at'), TIME = W('time');
+    const A = R.win({ title: 'Tiny Startup 0.1', right: 'customers: 0', variant: 'paper', x: 9, y: 21, w: 82, h: 46, layer: 'math' });
+    const B = A.querySelector('.win__body'), RT = A.querySelector('.win__bar .r');
+    R.open(A, R.START + 0.1, { from: { x: 53, y: 90 } });
+    const ls = R.box('cap type', { parent: B, x: 2, y: 2, html: 'little startup' });
+    R.type(ls, R.START + 0.15, 26);
+    const ppl = [2, 14, 26].map((x, i) => R.box('h', { parent: B, x, y: 10, html: R.pix(SD.person(i === 2 ? 'n' : 'w'), .85) }));
+    ppl.forEach(p => { p.dataset.lowres = '1'; });
+    const ts = R.stagger(ppl, THREE, CUST + 0.15, { sfx: 'pop', vol: -8, layer: 'math' });
+    ts.forEach((t, i) => R.text(RT, t, `customers: ${i + 1}`));
+    R.box('mono2', { parent: B, x: 2, y: 24, html: 'cust_01   cust_02   cust_03' });
+    const m1 = R.box('term', { parent: B, x: 42, y: 4, html: 'quote        $12,000' });
+    const m2 = R.box('term h', { parent: B, x: 42, y: 8.5, html: '÷ customers        3' });
+    R.show(m2, CUST + 0.2); R.sfx('tick', CUST + 0.2, { vol: -8, layer: 'math' });
+    R.box('', { parent: B, x: 42, y: 13.5, w: 34, h: 0, style: { borderTop: 'var(--hair) solid var(--ink)' } });
+    const res = R.box('big h', { parent: B, x: 42, y: 16, html: '$4,000', style: { fontSize: R.u(11), color: 'var(--accent)' } });
+    const per = R.box('term h', { parent: B, x: 42, y: 26.5, html: 'per customer, per year' });
+    R.show(res, TIME); R.show(per, TIME + 0.15); R.sfx('error', TIME, { vol: -10, layer: 'math' });
+    R.done(END);
+  </script>
+</body>
+</html>

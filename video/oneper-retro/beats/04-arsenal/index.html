@@ -1,0 +1,77 @@
+<!doctype html>
+<!-- 04-arsenal: "it's building an arsenal of pocket apps,"
+     card  FULL SCREEN (one layer, pink). "ARSENAL" lands on "arsenal"; a gun belt hangs across with five holster
+           pockets, Han's blaster already in the first; on "pocket apps" the apps drop into the rest, and "POCKET APPS" -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>04-arsenal</title>
+  <link rel="stylesheet" href="retro.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="chewie.js"></script>
+  <script src="falcon.js"></script>
+  <script src="sw.js"></script>
+  <style>
+    .plate { overflow: hidden; }
+    .ink { background: var(--ink); color: var(--paper); }
+    .greyc { background: var(--grey); color: var(--paper); }
+    .pinkc { background: var(--accent); color: var(--ink); }
+    .dg { position: absolute; background-image: radial-gradient(var(--paper) 30%, transparent 34%); background-size: calc(var(--u) * 2.2) calc(var(--u) * 2.2); opacity: .09; }
+    .big { position: absolute; font-family: var(--f-display); font-weight: 700; letter-spacing: -0.06em; line-height: .82; white-space: nowrap; }
+    .cap { position: absolute; font: calc(var(--u) * 5.4)/1 var(--f-pixel); white-space: nowrap; }
+    .mono2 { position: absolute; font: 400 calc(var(--u) * 2.5)/1 var(--f-mono); letter-spacing: .05em; opacity: .7; white-space: nowrap; }
+    .lbl { position: absolute; font: calc(var(--u) * 3.4)/1 var(--f-pixel); white-space: nowrap; }
+    .mono { position: absolute; font: 400 calc(var(--u) * 2.6)/1.45 var(--f-mono); white-space: pre; }
+    .chipx { font-size: calc(var(--u) * 4.6); }
+    .stamp { font-size: calc(var(--u) * 5); border: var(--hair) solid var(--ink); background: var(--accent); color: var(--ink); box-shadow: calc(var(--u) * .5) calc(var(--u) * .5) 0 var(--ink-55); }
+    .bolt { position: absolute; background: var(--accent); border: calc(var(--u) * .2) solid var(--paper); }
+    .frame { position: absolute; border: var(--hair) solid var(--ink); }
+    .belt { position: absolute; background: var(--ink); }
+    .pocket { position: absolute; background: var(--paper); border: var(--hair) solid var(--ink); box-shadow: calc(var(--u) * .5) calc(var(--u) * .5) 0 var(--ink-55); }
+    .app { position: absolute; width: calc(var(--u) * 11); height: calc(var(--u) * 11); background: var(--ink); color: var(--accent); font: calc(var(--u) * 7)/calc(var(--u) * 11) var(--f-pixel); text-align: center; }
+    .alb { position: absolute; font: 400 calc(var(--u) * 2.3)/1 var(--f-mono); white-space: nowrap; }
+  </style>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = R.w("building an arsenal", 7);
+    const END = 9.34, W = p => R.w(p, R.START - 0.1);
+    const BUILD = W('building'), ARS = W('arsenal'), POCKET = W('pocket'), APPS = W('apps');
+    const P = R.box('plate pinkc h', { x: 0, y: 0, w: 100, h: 177.78, layer: 'card' });
+    R.box('crop', { parent: P, x: 8, y: 24, w: 84, h: 114, html: '<b></b>'.repeat(4) });
+    R.box('mono2', { parent: P, x: 11, y: 27.5, html: 'loadout · utility belt' });
+    const bl = R.box('cap type', { parent: P, x: 11, y: 34, html: 'building an' });
+    const ar = R.box('big h', { parent: P, x: 9.5, y: 42, html: 'ARSENAL', style: { fontSize: R.u(19) } });
+    R.box('belt', { parent: P, x: 9, y: 66, w: 82, h: 3.4 });
+    const N = 5, PW = 14.2, GAP = 2.2, X0 = 10;
+    const NAMES = ['blaster', 'pricing', 'trends', 'leads', 'reports'], GLY = ['', '$', '▲', '◎', '▤'];
+    // Han's blaster, a little DL-44
+    const gun = ['....wwww.....', 'kkkkkkkkkkkkk', 'kkkkkkkkkkkkk', 'kkkkkk.......', '.kkk.........', '.kkk.........', '.kkk.........'];
+    const apps = [];
+    for (let i = 0; i < N; i++) {
+      const x = X0 + i * (PW + GAP);
+      R.box('pocket', { parent: P, x, y: 69, w: PW, h: 16 });
+      R.box('alb', { parent: P, x: x + .6, y: 87, html: NAMES[i] + '.app' });
+      if (i === 0) R.box('', { parent: P, x: x + 1.4, y: 71.5, html: R.pix(gun, .88), style: { } });
+      else apps.push(R.box('app h', { parent: P, x: x + 1.6, y: 70.5, html: GLY[i] }));
+    }
+    const pa = R.box('big h', { parent: P, x: 9.5, y: 98, html: 'POCKET<br>APPS', style: { fontSize: R.u(17) } });
+
+    R.open(P, R.START + 0.05, { from: { x: 50, y: 88 }, sfx: 'sweep' });
+    R.type(bl, R.START + 0.1, 11 / (ARS - R.START - 0.15));
+    R.show(ar, ARS); R.sfx('stab', ARS, { vol: -9, layer: 'card' });
+    R.show(pa, POCKET); R.sfx('gatetom', POCKET, { vol: -10, layer: 'card' });
+    apps.forEach((a, i) => {
+      const t = POCKET + 0.05 + i * 0.16;
+      R.show(a, t); R.path(a, [[t, X0 + (i + 1) * (PW + GAP) + 1.6, 52], [t + 0.12, X0 + (i + 1) * (PW + GAP) + 1.6, 70.5]]);
+      R.sfx(i === 3 ? 'coin' : 'pop', t + 0.12, { vol: i === 3 ? -8 : -6, layer: 'card' });
+    });
+    R.done(END);
+  </script>
+</body>
+</html>

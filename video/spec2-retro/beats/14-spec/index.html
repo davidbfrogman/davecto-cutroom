@@ -1,0 +1,62 @@
+<!doctype html>
+<!-- 14-spec: "And it tries to build a technical plan and specifications and a bunch of small tasks"
+     card  FULL SCREEN (one layer). A paper document, spec.md, opens on "build": "01 Technical plan" lands on
+           "technical" with a UI → API → DB diagram; "02 Specification" on "specifications" with its lines; "03 Tasks"
+           on "bunch" and twelve task chips T01–T12 stagger in on "small tasks" -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>12-spec</title>
+  <link rel="stylesheet" href="retro.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <style>
+    .plate { background: var(--win); color: var(--ink); overflow: hidden; }
+    .sheet { position: absolute; background: var(--paper); border: var(--hair) solid var(--ink); box-shadow: calc(var(--u) * 1) calc(var(--u) * 1) 0 var(--ink-55); }
+    .ttl { position: absolute; font: calc(var(--u) * 5.6)/1 var(--f-pixel); white-space: nowrap; }
+    .hd { position: absolute; font: 700 calc(var(--u) * 8.6)/1 var(--f-display); letter-spacing: -0.05em; white-space: nowrap; }
+    .hd b { font: calc(var(--u) * 5)/1 var(--f-pixel); background: var(--ink); color: var(--accent); padding: 0 calc(var(--u) * .9) calc(var(--u) * .3);
+      vertical-align: middle; margin-right: calc(var(--u) * 1.8); position: relative; top: calc(var(--u) * -.6); }
+    .bar { position: absolute; height: calc(var(--u) * 1.6); background: var(--win-2); }
+    .nd { position: absolute; border: var(--hair) solid var(--ink); font: calc(var(--u) * 3.6)/1 var(--f-pixel); display: flex; align-items: center; justify-content: center; background: var(--paper); }
+    .ar { position: absolute; height: var(--hair); background: var(--ink); }
+    .tasks { position: absolute; display: grid; grid-template-columns: repeat(6, 1fr); gap: calc(var(--u) * 1); }
+    .tk { border: var(--hair) solid var(--ink); background: var(--accent); font: calc(var(--u) * 3.8)/1 var(--f-pixel); text-align: center; padding: calc(var(--u) * .8) 0 calc(var(--u) * 1); }
+  </style>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = R.w('And it tries to build', 44);
+    const END = 51.06, W = p => R.w(p, R.START - 0.1);
+    const P = R.box('plate h', { x: 0, y: 0, w: 100, h: 177.78, layer: 'card' });
+    R.box('sheet', { parent: P, x: 9, y: 22, w: 82, h: 116 });
+    R.box('ttl', { parent: P, x: 13, y: 26, html: 'spec.md' });
+    const pg = R.box('ttl', { parent: P, x: 67, y: 26, html: 'p.1 / 1', style: { color: '#858585' } });
+    // 01 specification
+    const h1 = R.box('hd h', { parent: P, x: 13, y: 60, html: '<b>02</b>Specification' });
+    const l1 = [62, 70, 48].map((w, i) => R.box('bar h', { parent: P, x: 13, y: 72 + i * 3.4, w }));
+    // 02 technical plan: UI → API → DB
+    const h2 = R.box('hd h', { parent: P, x: 13, y: 35, html: '<b>01</b>Technical plan' });
+    const nodes = [['UI', 13], ['API', 38.5], ['DB', 64]].map(([s, x]) => R.box('nd h', { parent: P, x, y: 47, w: 19, h: 9, html: s }));
+    const arrows = [32, 57.5].map(x => R.box('ar h', { parent: P, x, y: 51.3, w: 6.5 }));
+    // 03 tasks
+    const h3 = R.box('hd h', { parent: P, x: 13, y: 88, html: '<b>03</b>Tasks' });
+    const tasks = R.box('tasks', { parent: P, x: 13, y: 100, w: 74, html: Array.from({ length: 12 }, (_, i) => `<div class="tk h">T${String(i + 1).padStart(2, '0')}</div>`).join('') });
+    const cnt = R.box('ttl h', { parent: P, x: 13, y: 124, html: '12 tasks · ready to hand off', style: { fontSize: R.u(4.6) } });
+
+    R.open(P, W('build'), { from: { x: 44, y: 100 }, sfx: 'sweep' });
+    R.show(h1, W('specifications')); R.sfx('kick', W('specifications'), { vol: -6, layer: 'card' });
+    R.stagger(l1, W('specifications') + 0.15, W('specifications') + 0.6, { sfx: false });
+    R.show(h2, W('technical')); R.sfx('kick', W('technical'), { vol: -6, layer: 'card' });
+    R.stagger([nodes[0], arrows[0], nodes[1], arrows[1], nodes[2]], W('technical') + 0.15, W('specifications') - 0.2, { vol: -10, layer: 'card' });
+    R.show(h3, W('bunch')); R.sfx('kick', W('bunch'), { vol: -6, layer: 'card' });
+    R.stagger(tasks.querySelectorAll('.tk'), W('small'), W('tasks') + 0.3, { sfx: 'pop', vol: -12, every: 2, layer: 'card' });
+    R.show(cnt, W('tasks') + 0.3); R.sfx('success', W('tasks') + 0.3, { vol: -8, layer: 'card' });
+    R.done(END);
+  </script>
+</body>
+</html>

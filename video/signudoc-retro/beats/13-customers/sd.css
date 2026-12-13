@@ -1,0 +1,25 @@
+/* sd.css: this video's shared beat styles (signudoc). Master copy at the project root; copy into each beat folder. */
+.plate { overflow: hidden; }
+.ink { background: var(--ink); color: var(--paper); }
+.pinkc { background: var(--accent); color: var(--ink); }
+.dg { position: absolute; background-image: radial-gradient(var(--paper) 30%, transparent 34%); background-size: calc(var(--u) * 2.2) calc(var(--u) * 2.2); opacity: .09; }
+.big { position: absolute; font-family: var(--f-display); font-weight: 700; letter-spacing: -0.06em; line-height: .82; white-space: nowrap; }
+.cap { position: absolute; font: calc(var(--u) * 5.4)/1 var(--f-pixel); white-space: nowrap; }
+.mono2 { position: absolute; font: 400 calc(var(--u) * 2.5)/1 var(--f-mono); letter-spacing: .05em; opacity: .7; white-space: nowrap; }
+.lbl { position: absolute; font: calc(var(--u) * 3.6)/1 var(--f-pixel); white-space: nowrap; }
+.term { position: absolute; font: 400 calc(var(--u) * 2.7)/1.5 var(--f-mono); white-space: pre; }
+.term .ac, .ac { color: var(--accent); }
+.stamp { position: absolute; font: calc(var(--u) * 5)/1 var(--f-pixel); padding: calc(var(--u) * .5) calc(var(--u) * 1.2); border: var(--hair) solid var(--ink); background: var(--accent); color: var(--ink); box-shadow: calc(var(--u) * .5) calc(var(--u) * .5) 0 var(--ink-55); white-space: nowrap; }
+.tag { position: absolute; font: calc(var(--u) * 3.6)/1 var(--f-pixel); padding: calc(var(--u) * .45) calc(var(--u) * 1); background: var(--win-2); color: var(--ink); white-space: nowrap; }
+.tag.inv { background: var(--ink); color: var(--accent); }
+.tag.pk { background: var(--accent); color: var(--ink); }
+.sheet { position: absolute; background: var(--paper); color: var(--ink); border: var(--hair) solid var(--ink); box-shadow: calc(var(--u) * .5) calc(var(--u) * .5) 0 var(--ink-55); }
+.bar { position: absolute; height: calc(var(--u) * 1.1); background: var(--win-3, #C4C4C4); }
+.star { position: absolute; width: calc(var(--u) * .45); height: calc(var(--u) * .45); background: var(--paper); }
+.bolt { position: absolute; background: var(--accent); border: calc(var(--u) * .2) solid var(--paper); }
+.struck { text-decoration: line-through; text-decoration-thickness: calc(var(--u) * .5); text-decoration-color: var(--accent); }
+.segbar { position: absolute; display: flex; gap: calc(var(--u) * .4); }
+.segbar i { flex: 1; background: var(--win-2); border: var(--hair) solid var(--ink); }
+.segbar i.on { background: var(--accent); }
+.btn { position: absolute; font: calc(var(--u) * 4.2)/1 var(--f-pixel); padding: calc(var(--u) * .8) calc(var(--u) * 2); background: var(--accent); color: var(--ink); border: var(--hair) solid var(--ink); box-shadow: calc(var(--u) * .5) calc(var(--u) * .5) 0 var(--ink); white-space: nowrap; }
+.row { position: absolute; font: calc(var(--u) * 4.2)/1 var(--f-pixel); white-space: nowrap; }

@@ -1,0 +1,53 @@
+<!doctype html>
+<!-- 14-mess: "no rules, just an absolute mess."
+     card  FULL SCREEN (one layer, ink). NO RULES on "no rules" over seven neat ruled lines, which tip and tumble
+           on "rules"; a pink scribble scrawls over them; JUST AN ABSOLUTE types, then MESS lands in pink, every
+           letter at its own angle, on "mess" -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>14-mess</title>
+  <link rel="stylesheet" href="retro.css" />
+  <link rel="stylesheet" href="np.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="chewie.js"></script>
+  <script src="sw.js"></script>
+  <script src="rebels.js"></script>
+  <script src="sd.js"></script>
+  <script src="np.js"></script>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+R.START = R.w('no rules', 41);
+    const END = 44.00, W = p => R.w(p, R.START - 0.1);
+    const RU = W('rules'), JU = W('just'), ME = W('mess');
+    const P = NP.card('scratch.pad · p.37');
+    R.box('big', { parent: P, x: 11, y: 33, html: 'NO RULES', style: { fontSize: R.u(14) } });
+    R.seed(12);
+    const lines = Array.from({ length: 7 }, (_, i) => {
+      const el = R.box('', { parent: P, x: 11, y: 53 + i * 6.5, w: 78, h: .6, style: { background: 'var(--paper)', opacity: .8 } });
+      return { el, a: (R.rnd() - .5) * 44, dy: 4 + R.rnd() * 10, dx: (R.rnd() - .5) * 8 };
+    });
+    R.every(R.START, END, t => {
+      const k = Math.round(R.clamp((t - RU) / 0.5) * 5) / 5;
+      lines.forEach(({ el, a, dy, dx }) => { el.style.transform = `translate(${R.u((dx * k).toFixed(2))}, ${R.u((dy * k).toFixed(2))}) rotate(${(a * k).toFixed(1)}deg)`; });
+    });
+    R.sfx('crash', RU, { vol: -12, layer: 'card' });
+    const sk = R.box('', { parent: P, x: 13, y: 54, w: 74, h: 46, html: `<svg viewBox="0 0 100 60" preserveAspectRatio="none" style="width:100%;height:100%;overflow:visible"><path d="M4 50 C 14 4, 26 4, 24 30 S 10 56, 30 52 S 52 8, 56 26 S 40 54, 64 46 S 84 6, 90 22 S 98 52, 74 50" fill="none" stroke="#F386A1" stroke-width="2.4" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/></svg>` });
+    const sp = sk.querySelector('path');
+    R.every(R.START, END, t => sp.setAttribute('stroke-dashoffset', (100 - R.clamp((t - RU - 0.3) / (ME - RU - 0.3)) * 100).toFixed(1)));
+    for (let t = RU + 0.35; t < ME; t += 0.3) R.sfx('strike', t, { vol: -11, layer: 'card' });
+    const ja = R.box('cap type', { parent: P, x: 11, y: 104, html: 'JUST AN ABSOLUTE', style: { fontSize: R.u(6.4) } });
+    R.type(ja, JU, 26);
+    const mess = R.box('big h', { parent: P, x: 11, y: 113, html: 'MESS'.split('').map((c, i) => `<span style="display:inline-block;transform:translateY(${R.u([1, -1.5, 2, -0.5][i])}) rotate(${[-9, 7, -4, 11][i]}deg)">${c}</span>`).join(''), style: { fontSize: R.u(22), color: '#F386A1' } });
+    R.show(mess, ME); R.sfx('gatetom', ME, { vol: -12, layer: 'card' });
+    R.open(P, R.START + 0.05, { from: { x: 38, y: 78 }, sfx: 'sweep' });
+    R.done(END);
+  </script>
+</body>
+</html>

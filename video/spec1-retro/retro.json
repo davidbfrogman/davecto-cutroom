@@ -1,0 +1,138 @@
+{
+  "video": "../spec1.mov",
+  "size": "1440x2560",
+  "sfxGain": 0,
+  "zoom": "auto",
+  "beats": {
+    "01-hook": {
+      "on": true
+    },
+    "02-repo": {
+      "on": true,
+      "allow": [
+        "face",
+        "safe"
+      ]
+    },
+    "03-correcting": {
+      "on": true
+    },
+    "04-stars": {
+      "on": true,
+      "allow": [
+        "face",
+        "safe"
+      ]
+    },
+    "05-top100": {
+      "on": true
+    },
+    "06-dave": {
+      "on": true,
+      "move": {
+        "build": [
+          -1,
+          -14
+        ]
+      }
+    },
+    "07-sucks": {
+      "on": true,
+      "allow": [
+        "face",
+        "safe"
+      ],
+      "ltime": {
+        "card": {
+          "crop": [
+            19.2666667,
+            21.454
+          ]
+        }
+      }
+    },
+    "08-assume": {
+      "on": true
+    },
+    "09-boxed": {
+      "on": true
+    },
+    "10-sdd": {
+      "on": true,
+      "allow": [
+        "face",
+        "safe"
+      ],
+      "ltime": {
+        "card": {
+          "retime": [
+            28.586,
+            31.5733333
+          ]
+        }
+      }
+    },
+    "11-before": {
+      "on": true,
+      "ltime": {
+        "write": {
+          "retime": [
+            34.473,
+            35.8
+          ]
+        }
+      },
+      "move": {
+        "write": [
+          14.5,
+          -6
+        ]
+      },
+      "scale": {
+        "write": 0.6
+      }
+    },
+    "12-spec": {
+      "on": true,
+      "allow": [
+        "face",
+        "safe"
+      ]
+    },
+    "13-subagents": {
+      "on": true
+    },
+    "14-first-turn": {
+      "on": true,
+      "allow": [
+        "face",
+        "safe"
+      ]
+    },
+    "15-context": {
+      "on": true
+    },
+    "16-comment": {
+      "on": true,
+      "allow": [
+        "face",
+        "safe"
+      ]
+    },
+    "17-tips": {
+      "on": true,
+      "scale": {
+        "quality": 0.75
+      },
+      "move": {
+        "quality": [
+          0,
+          -3.5
+        ]
+      }
+    },
+    "18-follow": {
+      "on": true
+    }
+  }
+}

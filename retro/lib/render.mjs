@@ -1,7 +1,7 @@
 /* Rendering: overlays (HyperFrames → ProRes 4444 with alpha), the sound-effects stem, and the export
    (video + overlays + voice/SFX mix) in one ffmpeg pass. */
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { homedir, tmpdir } from 'node:os';
 import { basename, extname, join } from 'node:path';
 import { cutTotal, keeps, outTime } from './cuts.mjs';
 import { behindOf, rangeMatte } from './cutout.mjs';
@@ -169,11 +169,27 @@ export function sheet(project, items, name, { zones = true, faces, cols = 5, zoo
   } finally { rmSync(tmp, { recursive: true, force: true }); }
 }
 
+/** Where finished videos are kept safe: out/ is gitignored and goes when the folder does (a Conductor
+    workspace archived, a project trashed), so every final render is copied here too. */
+export const FINALS = process.env.RETRO_FINALS || join(homedir(), 'finals');
+
+/** Copy a final export to FINALS as <project folder>.mp4 (the folder name, so two projects on one video don't
+    collide), replacing the last final of that project. Written to a temp name first: never half a file. */
+export function keepFinal(project, file) {
+  mkdirSync(FINALS, { recursive: true });
+  const to = join(FINALS, `${basename(project.dir)}.mp4`), tmp = `${to}.part`;
+  copyFileSync(file, tmp); renameSync(tmp, to);
+  return to;
+}
+
 /** The whole render, as `retro render` and the Studio run it: check (lint, printed), overlays (cached), export.
-    ids: beats to include (default: all that are on). Returns the export's path. */
+    ids: beats to include (default: all that are on). Returns the export's path. A final of the whole video
+    (no --draft, --no-sfx, beat subset, --video or --size) is also copied to FINALS. */
 export async function renderProject(project, { ids, draft = false, sfx = true, video = project.video, size = project.size } = {}) {
   checkDeps();
-  ids = (ids || project.beatIds()).filter(id => project.on(id));
+  const allOn = project.beatIds().filter(id => project.on(id));
+  ids = (ids || allOn).filter(id => project.on(id));
+  const whole = !draft && sfx && ids.length === allOn.length && video === project.video && size[0] === project.size[0] && size[1] === project.size[1];
   const off = project.beatIds().filter(id => !project.on(id) && !project.isCut(id)), cut = project.beatIds().filter(id => project.isCut(id));
   if (off.length) console.log(`off: ${off.join(', ')}`);
   if (cut.length) console.log(`cut from the video: ${cut.join(', ')}`);
@@ -188,6 +204,7 @@ export async function renderProject(project, { ids, draft = false, sfx = true, v
   const movs = await renderOverlays(project, ids, size);
   const out = await exportVideo(project, pr, movs, { video, size, sfx, draft, zoom: zp.segs, cuts: project.cuts(all, frameRate(video)) });
   console.log(`→ ${out}`);
+  if (whole) console.log(`  kept safe → ${keepFinal(project, out)}`);
   console.log(`  done in ${secs((Date.now() - t0) / 1000)}`);
   return out;
 }

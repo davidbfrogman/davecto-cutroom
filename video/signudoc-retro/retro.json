@@ -1,0 +1,132 @@
+{
+  "video": "../signudoc.mov",
+  "size": "1440x2560",
+  "sfxGain": 0,
+  "zoom": "auto",
+  "beats": {
+    "01-golden": {
+      "on": true,
+      "allow": [
+        "face",
+        "safe"
+      ],
+      "ltime": {
+        "card": {
+          "retime": [
+            0.794,
+            3.0666667
+          ]
+        }
+      }
+    },
+    "02-deal": {
+      "on": true,
+      "behind": [
+        "deal"
+      ]
+    },
+    "03-three": {
+      "on": true,
+      "allow": [
+        "face",
+        "safe"
+      ]
+    },
+    "04-dave": {
+      "on": true,
+      "behind": [
+        "dave"
+      ],
+      "scale": {
+        "dave": 0.5
+      },
+      "move": {
+        "dave": [
+          -15.5,
+          -13
+        ]
+      }
+    },
+    "05-rebuilt": {
+      "on": true
+    },
+    "06-suite": {
+      "on": true,
+      "allow": [
+        "face",
+        "safe"
+      ]
+    },
+    "07-download": {
+      "on": true
+    },
+    "08-twenty": {
+      "on": true,
+      "allow": [
+        "face",
+        "safe"
+      ]
+    },
+    "09-custom": {
+      "on": true,
+      "behind": [
+        "mods"
+      ]
+    },
+    "10-favorite": {
+      "on": true,
+      "allow": [
+        "face",
+        "safe"
+      ]
+    },
+    "11-signudoc": {
+      "on": true,
+      "behind": [
+        "sign"
+      ]
+    },
+    "12-quote": {
+      "on": true,
+      "allow": [
+        "face",
+        "safe"
+      ]
+    },
+    "13-customers": {
+      "on": true
+    },
+    "14-ship": {
+      "on": true,
+      "behind": [
+        "ship"
+      ]
+    },
+    "15-explain": {
+      "on": true,
+      "allow": [
+        "face",
+        "safe"
+      ]
+    },
+    "16-search": {
+      "on": true,
+      "behind": [
+        "search"
+      ]
+    },
+    "17-comment": {
+      "on": true,
+      "allow": [
+        "face",
+        "safe"
+      ]
+    },
+    "18-follow": {
+      "on": true,
+      "behind": [
+        "send"
+      ]
+    }
+  }
+}

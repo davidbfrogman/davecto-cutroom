@@ -1,0 +1,69 @@
+<!doctype html>
+<!-- 02-facets: "One, become a multifaceted thinker. Paul's advantage is that he has a good understanding of warfare,
+     human psychology, human behavior, and politics."
+     facets  on the cut Paul.skills opens with the knife fight playing big → "Paul's" it steps down into facet 01;
+             three empty facets; each lights up with a clip on its word:
+             warfare (Gurney's knife at Paul's throat), psychology (Paul reading the herald), behavior (Paul
+             arriving on Arrakis, sizing up the Fremen), politics (House Atreides on the dais); counter 0/4 → 4/4 -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>02-facets</title>
+  <link rel="stylesheet" href="retro.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="film.js"></script>
+  <style>
+    .win__body:has(> .head) { overflow: hidden; }
+    .head { font: calc(var(--u) * 4)/1 var(--f-pixel); white-space: nowrap; color: var(--ink); }
+    .cnt { font: calc(var(--u) * 4)/1 var(--f-pixel); white-space: nowrap; color: var(--ink-55); text-align: right; }
+    .slot { background: var(--win-2); border: var(--hair) solid var(--ink); display: flex; align-items: center; justify-content: center;
+      font: calc(var(--u) * 3.4)/1 var(--f-pixel); color: var(--ink-55); }
+    .tile { border: var(--hair) solid var(--ink); }
+    .tile .chip-inv { position: absolute; left: 0; bottom: 0; font-size: calc(var(--u) * 3.4); }
+  </style>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = 4.5;
+    const END = 13.23, W = p => R.w(p, R.START - 0.1);
+    const A = R.win({ title: 'Paul.skills', right: 'v4.0', variant: 'paper', x: 9, y: 21, w: 82, h: 53, body: '', layer: 'facets' });
+    const ab = A.querySelector('.win__body');
+    const head = R.box('head type', { parent: ab, x: 1.2, y: 1.2, html: '&gt; multifaceted.thinker' });
+    const cnt = R.box('cnt', { parent: ab, x: 50, y: 1.2, w: 29, html: 'facets 0/4' });
+    const MF = W('multifaceted'), PS = W("Paul's");
+    // opens on the cut with the knife fight playing big; on "Paul's" it steps down into facet 01
+    R.show(A, R.START); R.sfx('open', R.START, { vol: -6, layer: 'facets' });
+    R.type(head, MF + 0.25, 24);
+    // four facets: an empty slot, then the clip on its word
+    const TW = 38.4, TH = 18.3, X = [1, 40.9], Y = [7.2, 27.2];
+    const F = [
+      ['war', 54, 'warfare,', 'WARFARE'], ['psy', 44, 'psychology,', 'PSYCHOLOGY'],
+      ['beh', 27, 'behavior,', 'BEHAVIOR'], ['pol', 13, 'politics.', 'POLITICS'],
+    ];
+    F.forEach(([, , , ], i) => R.box('slot', { parent: ab, x: X[i % 2], y: Y[i >> 1], w: TW, h: TH, html: `facet 0${i + 1} · —` }));
+    const BIG = { x: X[0], y: Y[0], w: X[1] + TW - X[0], h: Y[1] + TH - Y[0] };
+    const war = R.film('warbig', 132, R.START, END, { parent: ab, ...BIG, cls: 'tile' });
+    for (let i = 1; i <= 3; i++) {                     // step down on twos: 3 frames, then the tile
+      const k = i / 3, t = PS + (i - 1) * 2 / 15;
+      R.tl.set(war, { width: R.u(R.lerp(BIG.w, TW, k)), height: R.u(R.lerp(BIG.h, TH, k)) }, R.T(t));
+    }
+    R.sfx('select', PS, { vol: -8, layer: 'facets' });
+    F.forEach(([name, n, word, label], i) => {
+      const x = X[i % 2], y = Y[i >> 1], t = W(word);
+      const tile = i ? R.film(name, n, t, END, { parent: ab, x, y, w: TW, h: TH, cls: 'tile h' }) : war;
+      const chip = R.box('chip-inv' + (i ? '' : ' h'), { parent: tile, html: label });
+      if (i) R.show(tile, t); else R.show(chip, t);
+      R.flash(tile, t, 1);
+      R.text(cnt, t, `facets ${i + 1}/4`);
+      R.sfx(i === 3 ? 'powerup' : 'pop', t, { vol: i === 3 ? -6 : -4, layer: 'facets' });
+    });
+    R.sfx('stab', W('warfare,') - 0.02, { vol: -12, layer: 'facets' });
+    R.done(END);
+  </script>
+</body>
+</html>

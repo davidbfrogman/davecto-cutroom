@@ -1,0 +1,164 @@
+{
+  "video": "../anyshut.mov",
+  "size": "1440x2560",
+  "sfxGain": 0,
+  "zoom": "auto",
+  "beats": {
+    "01-runway": {
+      "on": true
+    },
+    "02-one-year": {
+      "on": true,
+      "ltime": {
+        "stamp": {
+          "retime": [
+            5.28,
+            6.412
+          ]
+        }
+      },
+      "behind": [
+        "news",
+        "stamp"
+      ]
+    },
+    "03-anything": {
+      "on": true,
+      "allow": [
+        "face",
+        "safe"
+      ]
+    },
+    "04-rocket": {
+      "on": true,
+      "behind": [
+        "graves",
+        "news"
+      ]
+    },
+    "05-days": {
+      "on": true,
+      "allow": [
+        "face",
+        "safe"
+      ]
+    },
+    "06-dave": {
+      "on": true,
+      "move": {
+        "build": [
+          8,
+          -9
+        ]
+      },
+      "scale": {
+        "build": 0.7
+      }
+    },
+    "07-four": {
+      "on": true,
+      "allow": [
+        "face",
+        "safe"
+      ]
+    },
+    "08-repo": {
+      "on": true
+    },
+    "09-bonus": {
+      "on": true
+    },
+    "10-database": {
+      "on": true,
+      "allow": [
+        "face",
+        "safe"
+      ]
+    },
+    "11-selling": {
+      "on": true,
+      "move": {
+        "slack": [
+          12.5,
+          -102.5
+        ]
+      },
+      "scale": {
+        "slack": 1.1
+      },
+      "behind": [
+        "labs",
+        "price",
+        "slack"
+      ]
+    },
+    "12-not-code": {
+      "on": true,
+      "allow": [
+        "face",
+        "safe"
+      ]
+    },
+    "13-save-all": {
+      "on": true,
+      "behind": [
+        "files",
+        "disk"
+      ],
+      "ltime": {
+        "files": {
+          "crop": [
+            36.1,
+            39.257
+          ]
+        },
+        "disk": {
+          "retime": [
+            38.055,
+            38.96666666666667
+          ]
+        }
+      }
+    },
+    "14-domain": {
+      "on": true
+    },
+    "15-deploy": {
+      "on": true,
+      "allow": [
+        "face",
+        "safe"
+      ]
+    },
+    "16-nightmare": {
+      "on": true,
+      "ltime": {
+        "error": {
+          "retime": [
+            48.058,
+            48.959999999999994
+          ]
+        }
+      },
+      "scale": {
+        "error": 0.8
+      },
+      "move": {
+        "error": [
+          6,
+          -30
+        ]
+      }
+    },
+    "17-five-more": {
+      "on": true,
+      "allow": [
+        "face",
+        "safe"
+      ]
+    },
+    "18-caption": {
+      "on": true
+    }
+  }
+}

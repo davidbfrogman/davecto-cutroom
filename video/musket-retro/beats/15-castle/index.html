@@ -1,0 +1,62 @@
+<!doctype html>
+<!-- 15-castle: AI can build you a castle in an afternoon.
+     castle  Castle.app: the castle goes up row by row from "build" to "afternoon"
+     clock   a clock window: 12:00 → 4:37 pm while it builds; "✓ built" on "afternoon" -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>15-castle</title>
+  <link rel="stylesheet" href="retro.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="musk.js"></script>
+  <style>
+    .plate { overflow: hidden; }
+    .ink { background: var(--ink); color: var(--paper); }
+    .dg { position: absolute; background-image: radial-gradient(var(--paper) 30%, transparent 34%); background-size: calc(var(--u) * 2.2) calc(var(--u) * 2.2); opacity: .09; }
+    .big { position: absolute; font-family: var(--f-display); font-weight: 700; letter-spacing: -0.06em; line-height: .82; white-space: nowrap; }
+    .cap { position: absolute; font: calc(var(--u) * 5.4)/1 var(--f-pixel); white-space: nowrap; }
+    .mono2 { position: absolute; font: 400 calc(var(--u) * 2.5)/1 var(--f-mono); letter-spacing: .05em; opacity: .7; white-space: nowrap; }
+    .lbl { position: absolute; font: calc(var(--u) * 4.6)/1 var(--f-pixel); white-space: nowrap; }
+    .sm { position: absolute; font: calc(var(--u) * 3.6)/1 var(--f-pixel); white-space: nowrap; }
+    .mono { position: absolute; font: 400 calc(var(--u) * 2.3)/1.5 var(--f-mono); white-space: pre; }
+    .abs { position: absolute; }
+    .chipx { position: absolute; font-size: calc(var(--u) * 4.6); }
+    .stamp { position: absolute; font: calc(var(--u) * 5)/1 var(--f-pixel); padding: calc(var(--u) * .5) calc(var(--u) * 1); border: var(--hair) solid var(--ink); background: var(--accent); color: var(--ink); box-shadow: calc(var(--u) * .5) calc(var(--u) * .5) 0 var(--ink-55); white-space: nowrap; }
+    .portrait { position: absolute; background: var(--win); border: var(--hair) solid var(--paper); }
+    .fchip { position: absolute; font: calc(var(--u) * 3.6)/1 var(--f-pixel); color: var(--ink); padding: calc(var(--u) * .4) calc(var(--u) * .8); white-space: nowrap; }
+    .bar { position: absolute; background: var(--accent); height: calc(var(--u) * .6); }
+
+    .clk { position: absolute; font: calc(var(--u) * 7.4)/1 var(--f-pixel); white-space: nowrap; }
+
+  </style>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+
+    R.START = R.w('ai can build', 40.1);
+    const END = 42.72, W = p => R.w(p, R.START - 0.1);
+    const BUILD = W('build'), CASTLE = W('castle'), AFT = W('afternoon');
+    const A = R.win({ title: 'Castle.app', right: 'build', variant: 'paper', x: 9, y: 21, w: 58, h: 47, layer: 'castle' });
+    const AB = A.querySelector('.win__body');
+    const c = R.box('', { parent: AB, x: 2.4, y: 5, html: R.pix(MK.castle(), .8) });
+    R.open(A, R.START + 0.1, { from: { x: 44, y: 80 } });
+    const B0 = BUILD, B1 = AFT + 0.2, N = 10;
+    R.every(R.START, END, t => { const k = Math.round(R.clamp((t - B0) / (B1 - B0)) * N) / N; c.style.clipPath = `inset(${(100 - k * 100).toFixed(0)}% 0 0 0)`; });
+    for (let i = 0; i < N; i++) R.sfx(i % 2 ? 'tick' : 'pushblock', B0 + i * (B1 - B0) / N, { vol: i % 2 ? -8 : -16, layer: 'castle' });
+    R.text(A.querySelector('.win__bar .r'), B1, 'built ✓');
+    const C = R.win({ title: 'time', right: 'pm', variant: 'grey', x: 69, y: 21, w: 22, h: 26, layer: 'clock' });
+    const CB = C.querySelector('.win__body');
+    const clk = R.box('clk', { parent: CB, x: 1.2, y: 1.5, html: '12:00' });
+    const ok = R.box('chip-inv chipx h', { parent: CB, x: 1.2, y: 11.5, html: '✓ built' });
+    R.open(C, CASTLE - 0.1, { from: { x: 40, y: 45 } });
+    R.count(clk, CASTLE, B1 - CASTLE, 0, 277, v => { const m = Math.round(v), h = Math.floor(m / 60); return `${h === 0 ? 12 : h}:${String(m % 60).padStart(2, '0')}`; });
+    R.show(ok, B1); R.sfx('success', B1, { vol: -8, layer: 'clock' });
+    R.done(END);
+  </script>
+</body>
+</html>

@@ -1,0 +1,73 @@
+<!doctype html>
+<!-- 07-gray: "Three, and probably the most morally gray of the bunch, develop an eye for leverage."
+     moral   "Three" → Lesson.03 opens; "morally gray" → the knob slides from GOOD to the middle: 50.0% grey
+     lever   "leverage" → a small pink weight drops on the long arm and lifts the EMPIRE block -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>07-gray</title>
+  <link rel="stylesheet" href="retro.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <style>
+    .win__body:has(> .lbl) { overflow: hidden; }
+    .lbl { font: calc(var(--u) * 4)/1 var(--f-pixel); white-space: nowrap; color: var(--ink); }
+    .lbl.dim { color: var(--ink-55); }
+    .track { display: flex; gap: calc(var(--u) * .5); }
+    .track i { display: block; width: calc(var(--u) * 3.6); height: calc(var(--u) * 3); border: var(--hair) solid var(--ink); background: var(--paper); }
+    .knob { background: var(--ink); border: var(--hair) solid var(--ink); }
+    .plank { background: var(--ink); }
+    .block { background: var(--win-2); border: var(--hair) solid var(--ink); display: flex; align-items: center; justify-content: center;
+      font: calc(var(--u) * 3.8)/1 var(--f-pixel); color: var(--ink); }
+    .wt { background: var(--accent); border: var(--hair) solid var(--ink); display: flex; align-items: center; justify-content: center;
+      font: calc(var(--u) * 3.4)/1 var(--f-pixel); color: var(--ink); }
+    .arm { transform-origin: 62% 50%; }
+  </style>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = 33.93;
+    const END = 38.32, W = p => R.w(p, R.START - 0.1);
+    const A = R.win({ title: 'Lesson.03', right: 'morality: 0.0% grey', variant: 'paper', x: 9, y: 21, w: 82, h: 39, body: '', layer: 'moral' });
+    const ab = A.querySelector('.win__body');
+    R.open(A, W('Three,'), { from: { x: 54, y: 72 } });
+    // ---- moral: GOOD → grey ----
+    R.box('lbl', { parent: ab, x: 1.4, y: 2.4, html: 'GOOD' });
+    R.box('lbl', { parent: ab, x: 69.6, y: 2.4, html: 'EVIL' });
+    const track = R.box('track', { parent: ab, x: 12.2, y: 2, html: '<i></i>'.repeat(13) });
+    const cells = [...track.children], CW = 4.1;
+    const knob = R.box('knob', { parent: ab, x: 12.2, y: 1.2, w: 3.6, h: 4.6 });
+    const read = A.querySelector('.win__bar .r');
+    const M = W('morally'), G = W('gray');
+    const steps = 6;
+    for (let i = 0; i <= steps; i++) {
+      const t = M + (G + 0.2 - M) * i / steps;
+      R.tl.set(knob, { left: R.u(12.2 + i * CW) }, R.T(t));
+      if (i) R.tl.set(cells[i - 1], { background: 'var(--grey)' }, R.T(t));
+      if (i % 2 === 0) R.sfx('select', t, { vol: -8, layer: 'moral' });
+    }
+    R.count(read, M, G + 0.2 - M, 0, 50, v => `morality: ${v.toFixed(1)}% grey`);
+    // ---- lever: small weight, big lift ----
+    const L0 = W('leverage.');
+    const lv = R.box('', { parent: ab, x: 0, y: 13, w: 80.6, h: 19 });
+    const arm = R.box('arm', { parent: lv, x: 8, y: 0, w: 64, h: 11 });
+    R.box('plank', { parent: arm, x: 0, y: 8.6, w: 64, h: 1.4 });
+    R.box('block', { parent: arm, x: 46, y: 0.2, w: 16, h: 8.4, html: 'EMPIRE' });
+    const fulcrum = R.box('', { parent: lv, x: 45.2, y: 10, html: R.pix(['....kk....', '...kkkk...', '..kkkkkk..', '.kkkkkkkk.', 'kkkkkkkkkk'], .48) });
+    const wt = R.box('wt h', { parent: arm, x: 1, y: -4, w: 7, h: 6, html: '1' });
+    const pre = R.box('lbl dim', { parent: lv, x: 28, y: 13.6, w: 51, style: { textAlign: 'right' }, html: '' });
+    R.show(wt, R.w('eye', R.START)); R.path(wt, [[R.w('eye', R.START), 1, -4], [L0, 1, 2.6]]);
+    R.text(pre, R.w('eye', R.START), 'eye for leverage…');
+    R.sfx('jump', R.w('eye', R.START), { vol: -8, layer: 'moral' });
+    [[L0, -4], [L0 + 0.067, -8], [L0 + 0.133, -11]].forEach(([t, d]) => R.tl.set(arm, { rotation: d }, R.T(t)));
+    R.sfx('fmbass', L0, { vol: -4, layer: 'moral' });
+    R.sfx('powerup', L0 + 0.13, { vol: -8, layer: 'moral' });
+    R.text(pre, L0 + 0.2, '1 planet ▶ lifts the empire');
+    R.done(END);
+  </script>
+</body>
+</html>
