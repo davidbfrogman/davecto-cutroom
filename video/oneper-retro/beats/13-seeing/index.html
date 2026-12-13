@@ -1,0 +1,70 @@
+<!doctype html>
+<!-- 13-seeing: "The skill is seeing these applications inside of ugly spreadsheets and"
+     scan  Targeting computer over an ugly sheet: a pink scan line sweeps down on "seeing", and on "applications",
+           "inside" and "spreadsheets" it locks onto three apps hiding in the grid (pink dashed boxes, labelled);
+           Han, mirrored, points at them -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>13-seeing</title>
+  <link rel="stylesheet" href="retro.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="chewie.js"></script>
+  <script src="falcon.js"></script>
+  <script src="sw.js"></script>
+  <style>
+    .plate { overflow: hidden; }
+    .ink { background: var(--ink); color: var(--paper); }
+    .greyc { background: var(--grey); color: var(--paper); }
+    .pinkc { background: var(--accent); color: var(--ink); }
+    .dg { position: absolute; background-image: radial-gradient(var(--paper) 30%, transparent 34%); background-size: calc(var(--u) * 2.2) calc(var(--u) * 2.2); opacity: .09; }
+    .big { position: absolute; font-family: var(--f-display); font-weight: 700; letter-spacing: -0.06em; line-height: .82; white-space: nowrap; }
+    .cap { position: absolute; font: calc(var(--u) * 5.4)/1 var(--f-pixel); white-space: nowrap; }
+    .mono2 { position: absolute; font: 400 calc(var(--u) * 2.5)/1 var(--f-mono); letter-spacing: .05em; opacity: .7; white-space: nowrap; }
+    .lbl { position: absolute; font: calc(var(--u) * 3.4)/1 var(--f-pixel); white-space: nowrap; }
+    .mono { position: absolute; font: 400 calc(var(--u) * 2.6)/1.45 var(--f-mono); white-space: pre; }
+    .chipx { font-size: calc(var(--u) * 4.6); }
+    .stamp { font-size: calc(var(--u) * 5); border: var(--hair) solid var(--ink); background: var(--accent); color: var(--ink); box-shadow: calc(var(--u) * .5) calc(var(--u) * .5) 0 var(--ink-55); }
+    .bolt { position: absolute; background: var(--accent); border: calc(var(--u) * .2) solid var(--paper); }
+    .frame { position: absolute; border: var(--hair) solid var(--ink); }
+    .cl { position: absolute; width: calc(var(--u) * 5.2); height: calc(var(--u) * 3.6); border-right: calc(var(--u) * .15) solid var(--win); border-bottom: calc(var(--u) * .15) solid var(--win); font: 400 calc(var(--u) * 1.7)/calc(var(--u) * 3.6) var(--f-mono); color: var(--ink-55); text-align: right; padding-right: calc(var(--u) * .3); overflow: hidden; white-space: nowrap; box-sizing: border-box; }
+    .sl { position: absolute; height: calc(var(--u) * .6); background: var(--accent); }
+    .band { position: absolute; background: rgba(243, 134, 161, .18); }
+    .hit { position: absolute; border: calc(var(--u) * .5) dashed var(--accent); background: rgba(243, 134, 161, .12); }
+    .tag { position: absolute; background: var(--ink); color: var(--accent); font: calc(var(--u) * 2.8)/1 var(--f-pixel); padding: calc(var(--u) * .5) calc(var(--u) * .8); white-space: nowrap; }
+  </style>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = R.w("The skill is seeing", 33.9);
+    const END = 37.60, W = p => R.w(p, R.START - 0.1);
+    const SEE = W('seeing'), APPS = W('applications'), INSIDE = W('inside'), SHEETS = W('spreadsheets');
+
+    const A = R.win({ title: 'Targeting computer · ugly_sheet.xlsx', right: 'scan', variant: 'paper', x: 9, y: 21, w: 82, h: 44, layer: 'scan' });
+    const B = A.querySelector('.win__body');
+    R.open(A, R.START + 0.12, { from: { x: 50, y: 80 } });
+    R.seed(19);
+    for (let r = 0; r < 10; r++) for (let c = 0; c < 11; c++) R.box('cl', { parent: B, x: 1 + c * 5.2, y: 1 + r * 3.6, html: R.rnd() < .25 ? '' : R.rnd() < .5 ? (R.rnd() * 999).toFixed(1) : String(Math.round(R.rnd() * 99)) });
+    const band = R.box('band h', { parent: B, x: 1, y: 1, w: 57.2, h: 0 });
+    const sl = R.box('sl h', { parent: B, x: 1, y: 1, w: 57.2 });
+    const SA = SEE, SB = SHEETS + 0.5;
+    R.show(sl, SA); R.show(band, SA);
+    R.every(SA, END, t => { const y = 1 + R.clamp((t - SA) / (SB - SA)) * 35.4; sl.style.top = R.u(y.toFixed(1)); band.style.height = R.u((y - 1).toFixed(1)); });
+    R.sfx('sweep', SA, { vol: -12, layer: 'scan' });
+    const HITS = [[APPS, 3, 2.8, 18, 8.4, 'quote tool'], [INSIDE, 30, 9.9, 24, 12, 'lead scorer'], [SHEETS, 7, 24.3, 26, 9, 'weekly report']];
+    HITS.forEach(([t, x, y, w, h, s], i) => {
+      const hb = R.box('hit h', { parent: B, x, y, w, h }); const tg = R.box('tag h', { parent: B, x, y: y - 2.6, html: '✦ ' + s });
+      R.show(hb, t); R.show(tg, t); R.sfx(i === 2 ? 'secret' : 'gem', t, { vol: i === 2 ? -9 : -7, layer: 'scan' });
+    });
+    const han = TK.box(['stand', 'point'], { parent: B, x: 60, y: 5, cell: .3, fn: TK.han });
+    han.style.transform = 'scaleX(-1)';
+    TK.pose(han, [[R.START, 'stand'], [APPS, 'point']], END);
+    R.done(END);
+  </script>
+</body>
+</html>

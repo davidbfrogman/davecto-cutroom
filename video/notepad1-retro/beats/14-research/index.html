@@ -1,0 +1,44 @@
+<!doctype html>
+<!-- 14-research: "and there's research supporting the benefits of journaling."
+     proof  Proof · journaling.pdf window above the head: THE RESEARCH on "research", then three footnotes, one per
+            phrase (journaling + anxiety trials, the bedtime to-do list study, plan-making and unfinished goals)
+     stamp  a pink (PROOF) stamp on "journaling" -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>14-research</title>
+  <link rel="stylesheet" href="retro.css" />
+  <link rel="stylesheet" href="np.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="chewie.js"></script>
+  <script src="sw.js"></script>
+  <script src="rebels.js"></script>
+  <script src="sd.js"></script>
+  <script src="np.js"></script>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+R.START = R.w("and there's research", 42);
+    const END = 45.06, W = p => R.w(p, R.START - 0.1);
+    const RE = W('research'), SU = W('supporting'), BE = W('benefits'), JO = W('journaling');
+    const { A, B, R: RT } = NP.win({ title: 'Proof · journaling.pdf', right: 'p. 1/3', variant: 'paper', x: 9, y: 21, w: 82, h: 42, layer: 'proof' });
+    const land = R.open(A, R.START + 0.1, { from: { x: 38, y: 74 } });
+    const hd = R.box('cap h', { parent: B, x: 2, y: 1, html: 'THE RESEARCH' });
+    R.show(hd, RE); R.sfx('pop', RE, { vol: -9, layer: 'proof' });
+    const notes = [
+      ['(1)', 'journaling eased anxiety in trials', 'Fam Med Com Health (BMJ), 2022'],
+      ['(2)', 'bedtime to-do list: asleep 9 min faster', 'Scullin et al., J Exp Psych, 2018'],
+      ['(3)', 'a written plan quiets unfinished goals', 'Masicampo & Baumeister, JPSP, 2011'],
+    ].map(([n, a, s], i) => R.box('term h', { parent: B, x: 2, y: 8 + i * 8.6, html: `<span class="ac">${n}</span> ${a}\n    <span style="opacity:.55">${s}</span>`, style: { lineHeight: 1.4 } }));
+    [SU, SU + 0.55, BE + 0.35].forEach((t, i) => { R.show(notes[i], t); R.sfx('tick', t, { vol: -6, layer: 'proof' }); R.text(RT, t, `p. ${i + 1}/3`); });
+    const st = R.box('stamp h', { x: 62, y: 26, layer: 'stamp', html: '(PROOF)', style: { transform: 'rotate(4deg)' } });
+    R.show(st, JO); R.sfx('thunk', JO, { vol: -8, layer: 'stamp' }); R.sfx('solved', JO + 0.05, { vol: -14, layer: 'stamp' });
+    R.done(END);
+  </script>
+</body>
+</html>

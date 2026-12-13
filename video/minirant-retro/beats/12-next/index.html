@@ -1,0 +1,64 @@
+<!doctype html>
+<!-- 12-next: "this next year is gonna be all about building custom tools"
+     when   "NEXT YEAR ▶▶" chip on "next year"
+     build  Your Falcon · custom build: Chewie holds his spanner up; on "building" the mods light up one by one, a pink
+            number on the ship and its line in the spec list: ① comms dish (marketing), ② tractor beam (sales),
+            ③ passenger ramp (product), ④ your next mod
+     stamp  "CUSTOM-BUILT ✓" on "custom" -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>12-next</title>
+  <link rel="stylesheet" href="retro.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="tinker.js"></script>
+  <script src="chewie.js"></script>
+  <script src="falcon.js"></script>
+  <style>
+    .when { font-size: calc(var(--u) * 5.4); }
+    .mk { position: absolute; font: calc(var(--u) * 3.6)/1 var(--f-pixel); background: var(--accent); color: var(--ink); border: var(--hair) solid var(--ink); padding: 0 calc(var(--u) * .7) calc(var(--u) * .3); }
+    .spec { position: absolute; font: calc(var(--u) * 3.5)/1 var(--f-pixel); white-space: nowrap; }
+    .spec em { font-style: normal; background: var(--ink); color: var(--accent); padding: 0 calc(var(--u) * .7) calc(var(--u) * .3); margin-right: calc(var(--u) * 1); }
+    .spec span { color: var(--ink-55); }
+    .stamp { font-size: calc(var(--u) * 5); background: var(--accent); color: var(--ink); border: var(--hair) solid var(--ink); box-shadow: calc(var(--u) * .5) calc(var(--u) * .5) 0 var(--ink-55); }
+  </style>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = R.w("this next", 34);
+    const END = 38.04, W = p => R.w(p, R.START - 0.1);
+    const NEXT = W('next'), BUILD = W('building'), CUSTOM = W('custom'), TOOLS = W('tools');
+
+    const wh = R.box('chip-inv when h', { x: 9, y: 20.5, html: 'NEXT YEAR ▶▶', layer: 'when' });
+    R.show(wh, NEXT); R.sfx('neon', NEXT, { vol: -9, layer: 'when' });
+
+    const A = R.win({ title: 'Your Falcon · custom build', right: '4 mods', variant: 'paper', x: 9, y: 28, w: 82, h: 38, layer: 'build' });
+    const B = A.querySelector('.win__body');
+    R.open(A, R.START + 0.15, { from: { x: 50, y: 80 } });
+    const ch = TK.chewieBox({ parent: B, x: 0, y: 2.2, cell: .3 });
+    TK.act(ch, [[R.START, 'down'], [NEXT, 'up']], END);
+    R.sfx('powerup', NEXT + 0.1, { vol: -10, layer: 'build' });
+    const FC = .42, FX = 15, FY = 3;
+    R.box('', { parent: B, x: FX, y: FY, html: R.pix(TK.falcon(), FC) });
+    const at = (r, c) => [FX + c * FC, FY + r * FC];
+    const MODS = [[[13, 35], 'comms dish', 'marketing'], [[42, 20], 'tractor beam', 'sales'], [[50, 41], 'passenger ramp', 'product'], [[26, 3], 'your next mod', '???']];
+    MODS.forEach(([[r, c], name, who], i) => {
+      const [x, y] = at(r, c);
+      const mk = R.box('mk h', { parent: B, x: x - 1.6, y: y - 2, html: String(i + 1) });
+      const sp = R.box('spec h', { parent: B, x: 47, y: 2 + i * 7.4, html: `<em>${i + 1}</em>${name}<br><span>· ${who}</span>` });
+      const t = BUILD + i * (TOOLS + 0.25 - BUILD) / 3;
+      R.show(mk, t); R.show(sp, t);
+      R.sfx(i === 3 ? 'keyget' : 'pushblock', t, { vol: i === 3 ? -8 : -9, layer: 'build' });
+    });
+
+    const st = R.box('chip-inv stamp h', { x: 56, y: 63, html: 'CUSTOM-BUILT ✓', layer: 'stamp' });
+    R.show(st, CUSTOM); R.sfx('stomp', CUSTOM, { vol: -5, layer: 'stamp' });
+    R.done(END);
+  </script>
+</body>
+</html>

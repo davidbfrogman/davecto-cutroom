@@ -1,0 +1,63 @@
+<!doctype html>
+<!-- 11-massive: "Are these massive projects? No,"
+     ds  Project Registry: the Death Star II, half-built and growing, its spec sheet typing (20 years, 1.7M crew,
+         budget ∞) on "massive projects"
+     no  a big pink "NO." stamp on "No" -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>11-massive</title>
+  <link rel="stylesheet" href="retro.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="chewie.js"></script>
+  <script src="falcon.js"></script>
+  <script src="sw.js"></script>
+  <style>
+    .plate { overflow: hidden; }
+    .ink { background: var(--ink); color: var(--paper); }
+    .greyc { background: var(--grey); color: var(--paper); }
+    .pinkc { background: var(--accent); color: var(--ink); }
+    .dg { position: absolute; background-image: radial-gradient(var(--paper) 30%, transparent 34%); background-size: calc(var(--u) * 2.2) calc(var(--u) * 2.2); opacity: .09; }
+    .big { position: absolute; font-family: var(--f-display); font-weight: 700; letter-spacing: -0.06em; line-height: .82; white-space: nowrap; }
+    .cap { position: absolute; font: calc(var(--u) * 5.4)/1 var(--f-pixel); white-space: nowrap; }
+    .mono2 { position: absolute; font: 400 calc(var(--u) * 2.5)/1 var(--f-mono); letter-spacing: .05em; opacity: .7; white-space: nowrap; }
+    .lbl { position: absolute; font: calc(var(--u) * 3.4)/1 var(--f-pixel); white-space: nowrap; }
+    .mono { position: absolute; font: 400 calc(var(--u) * 2.6)/1.45 var(--f-mono); white-space: pre; }
+    .chipx { font-size: calc(var(--u) * 4.6); }
+    .stamp { font-size: calc(var(--u) * 5); border: var(--hair) solid var(--ink); background: var(--accent); color: var(--ink); box-shadow: calc(var(--u) * .5) calc(var(--u) * .5) 0 var(--ink-55); }
+    .bolt { position: absolute; background: var(--accent); border: calc(var(--u) * .2) solid var(--paper); }
+    .frame { position: absolute; border: var(--hair) solid var(--ink); }
+    .spec { position: absolute; font: calc(var(--u) * 3.4)/1.5 var(--f-pixel); white-space: pre; }
+    .spec em { font-style: normal; color: var(--accent); }
+    .ttl { position: absolute; font-family: var(--f-display); font-weight: 700; letter-spacing: -0.04em; font-size: calc(var(--u) * 5.6); line-height: .95; white-space: nowrap; }
+    .nob { font-family: var(--f-display); font-weight: 700; font-size: calc(var(--u) * 16); line-height: 1; letter-spacing: -0.05em; padding: 0 calc(var(--u) * 2.4) calc(var(--u) * 1); background: var(--accent); color: var(--ink); border: calc(var(--u) * .6) solid var(--ink); box-shadow: calc(var(--u) * 1) calc(var(--u) * 1) 0 var(--ink); transform: rotate(-8deg); }
+  </style>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = R.w("Are these massive", 27.9);
+    const END = 30.04, W = p => R.w(p, R.START - 0.1);
+    const MASSIVE = W('massive'), PROJ = W('projects'), NO = W('No');
+
+    const A = R.win({ title: 'Project Registry · Imperial', right: '1 of 1', variant: 'paper', x: 9, y: 21, w: 82, h: 44, layer: 'ds' });
+    const B = A.querySelector('.win__body');
+    R.open(A, R.START + 0.1, { from: { x: 50, y: 80 } });
+    const FR = [.32, .4, .48, .56, .64];
+    const ds = R.box('', { parent: B, x: 1.5, y: 2, html: R.pixAnim(FR.map(b => TK.deathstar({ built: b })), .6) });
+    const kids = [...ds.querySelector('.flip').children];
+    R.every(R.START, END, t => { const k = Math.min(FR.length - 1, Math.floor(R.clamp((t - R.START) / (NO - R.START)) * FR.length)); kids.forEach((c, i) => { c.style.display = i === k ? '' : 'none'; }); });
+    R.box('ttl', { parent: B, x: 39, y: 2, html: 'DEATH STAR II' });
+    const sp = R.box('spec type', { parent: B, x: 39, y: 9, html: 'est.    20 years\ncrew    1,700,000\nbudget  <em>∞ credits</em>\nbuilt   <em>61%</em> · behind' });
+    R.type(sp, MASSIVE, 70 / (NO - 0.05 - MASSIVE));
+    R.sfx('dungeon', MASSIVE, { vol: -12, layer: 'ds' });
+    const no = R.box('nob h', { x: 50, y: 40, html: 'NO.', layer: 'no' });
+    R.show(no, NO); R.sfx('stomp', NO, { vol: -3, layer: 'no' }); R.sfx('cancel', NO + 0.08, { vol: -6, layer: 'no' });
+    R.done(END);
+  </script>
+</body>
+</html>

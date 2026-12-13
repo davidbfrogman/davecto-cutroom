@@ -1,0 +1,70 @@
+<!doctype html>
+<!-- 19-build: "2027 is going to be all about learning how to build."
+     card  FULL SCREEN (one layer, ink). "2026" ticks over to "2027"; Chewie builds the Falcon plate by plate from the
+           engines forward on "all about learning"; on "build" it's whole, he holds his spanner up, "BUILD." in pink -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>19-build</title>
+  <link rel="stylesheet" href="retro.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="chewie.js"></script>
+  <script src="falcon.js"></script>
+  <script src="sw.js"></script>
+  <style>
+    .plate { overflow: hidden; }
+    .ink { background: var(--ink); color: var(--paper); }
+    .greyc { background: var(--grey); color: var(--paper); }
+    .pinkc { background: var(--accent); color: var(--ink); }
+    .dg { position: absolute; background-image: radial-gradient(var(--paper) 30%, transparent 34%); background-size: calc(var(--u) * 2.2) calc(var(--u) * 2.2); opacity: .09; }
+    .big { position: absolute; font-family: var(--f-display); font-weight: 700; letter-spacing: -0.06em; line-height: .82; white-space: nowrap; }
+    .cap { position: absolute; font: calc(var(--u) * 5.4)/1 var(--f-pixel); white-space: nowrap; }
+    .mono2 { position: absolute; font: 400 calc(var(--u) * 2.5)/1 var(--f-mono); letter-spacing: .05em; opacity: .7; white-space: nowrap; }
+    .lbl { position: absolute; font: calc(var(--u) * 3.4)/1 var(--f-pixel); white-space: nowrap; }
+    .mono { position: absolute; font: 400 calc(var(--u) * 2.6)/1.45 var(--f-mono); white-space: pre; }
+    .chipx { font-size: calc(var(--u) * 4.6); }
+    .stamp { font-size: calc(var(--u) * 5); border: var(--hair) solid var(--ink); background: var(--accent); color: var(--ink); box-shadow: calc(var(--u) * .5) calc(var(--u) * .5) 0 var(--ink-55); }
+    .bolt { position: absolute; background: var(--accent); border: calc(var(--u) * .2) solid var(--paper); }
+    .frame { position: absolute; border: var(--hair) solid var(--ink); }
+    .spark { position: absolute; width: calc(var(--u) * 1); height: calc(var(--u) * 1); background: var(--accent); }
+    .floor2 { position: absolute; height: calc(var(--u) * .8); background: rgba(254, 254, 254, .3); }
+  </style>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = R.w("2027 is going", 51);
+    const END = 53.82, W = p => R.w(p, R.START - 0.1);
+    const ALL = W('all'), LEARN = W('learning'), BUILD = W('build');
+    const P = R.box('plate ink h', { x: 0, y: 0, w: 100, h: 177.78, layer: 'card' });
+    R.box('dg', { parent: P, x: 0, y: 0, w: 100, h: 177.78 });
+    R.box('crop', { parent: P, x: 8, y: 24, w: 84, h: 114, html: '<b></b>'.repeat(4) });
+    R.box('mono2', { parent: P, x: 11, y: 27.5, html: 'next year · build log' });
+    const yr = R.box('big', { parent: P, x: 9.5, y: 33, html: '2026', style: { fontSize: R.u(21) } });
+    const ab = R.box('cap type', { parent: P, x: 11, y: 54, html: 'is all about learning how to' });
+    const FC = .5, FX = 34, FY = 66;
+    const F = R.box('', { parent: P, x: FX, y: FY, html: R.pix(TK.falcon(), FC) });
+    const front = TK.assemble(F, R.START, ALL, BUILD, END);
+    const ch = TK.chewieBox({ parent: P, x: 12, y: 61, cell: .4 });
+    TK.act(ch, [[R.START, 'down'], [ALL, 'work'], [BUILD, 'up']], END, { layer: 'card' });
+    R.box('floor2', { parent: P, x: 11, y: 99, w: 78 });
+    const sparks = Array.from({ length: 6 }, () => R.box('spark', { parent: P, x: 0, y: 0 }));
+    R.every(R.START, END, t => {
+      R.seed(5 + Math.round(t * 15));
+      const f = front(t), on = t >= ALL && t < BUILD;
+      sparks.forEach(s => { s.style.display = on && R.rnd() < .6 ? '' : 'none'; s.style.left = R.u((FX + f.c * FC + (R.rnd() - .5) * 6).toFixed(1)); s.style.top = R.u((FY + f.r * FC + (R.rnd() - .5) * 6).toFixed(1)); });
+    });
+    const bd = R.box('big h', { parent: P, x: 9.5, y: 106, html: 'BUILD.', style: { fontSize: R.u(26), color: 'var(--accent)' } });
+    R.open(P, R.START + 0.05, { from: { x: 50, y: 88 }, sfx: 'sweep' });
+    R.text(yr, R.START + 0.35, '2027'); R.sfx('gated', R.START + 0.35, { vol: -8, layer: 'card' });
+    R.type(ab, R.START + 0.5, 28 / (LEARN + 0.5 - R.START - 0.5));
+    for (let t = ALL; t < BUILD; t += 0.3) R.sfx('blip', t, { vol: -13, freq: 500 * 2 ** ((t - ALL) / 1.2), layer: 'card' });
+    R.show(bd, BUILD); R.sfx('itemget', BUILD, { vol: -8, layer: 'card' });
+    R.done(END);
+  </script>
+</body>
+</html>

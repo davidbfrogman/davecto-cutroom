@@ -1,0 +1,49 @@
+<!doctype html>
+<!-- 18-cheap: "These notebooks don't have to be expensive. You just want a place"
+     card  FULL SCREEN (one layer, ink). A spiral notebook and its price tag: $89.00 struck through on "don't", counting
+           down to $2.99 by "expensive"; DON'T HAVE TO BE / EXPENSIVE (struck); "just a place for ideas" types on "just" -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>18-cheap</title>
+  <link rel="stylesheet" href="retro.css" />
+  <link rel="stylesheet" href="np.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="chewie.js"></script>
+  <script src="sw.js"></script>
+  <script src="rebels.js"></script>
+  <script src="sd.js"></script>
+  <script src="np.js"></script>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+R.START = R.w("These notebooks don't", 53);
+    const END = 55.52, W = p => R.w(p, R.START - 0.1);
+    const DO = W("don't"), HA = W('have'), EX = W('expensive'), JU = W('just');
+    const P = NP.card('price_check');
+    NP.nb(P, 4, { x: 12, y: 37, w: 22, h: 28, label: 'NOTES' });
+    const tag = R.box('sheet', { parent: P, x: 41, y: 40, w: 48, h: 22 });
+    R.box('mono2', { parent: tag, x: 2.5, y: 2, html: 'PRICE', style: { opacity: .6 } });
+    const pr = R.box('big', { parent: tag, x: 2.5, y: 7, html: '$89.00', style: { fontSize: R.u(11) } });
+    R.tl.set(pr, { textDecoration: 'line-through #F386A1 calc(var(--u) * .9)' }, R.T(DO));
+    R.sfx('strike', DO, { vol: -8, layer: 'card' });
+    R.every(HA, EX + 0.3, t => { const v = R.lerp(89, 2.99, Math.round(R.clamp((t - HA) / (EX + 0.25 - HA)) * 8) / 8); pr.textContent = `$${v.toFixed(2)}`; });
+    R.tl.set(pr, { textDecoration: 'none' }, R.T(HA));
+    for (let i = 1; i <= 8; i++) R.sfx('tick', R.lerp(HA, EX + 0.25, i / 8), { vol: -8, layer: 'card' });
+    R.sfx('coin', EX + 0.3, { vol: -9, layer: 'card' });
+    R.box('cap', { parent: P, x: 11, y: 72, html: 'DON’T HAVE TO BE' });
+    const ex = R.box('big h', { parent: P, x: 11, y: 80, html: 'EXPENSIVE', style: { fontSize: R.u(12.5) } });
+    R.show(ex, EX - 0.05);
+    R.tl.set(ex, { textDecoration: 'line-through #F386A1 calc(var(--u) * 1.1)' }, R.T(EX + 0.3));
+    const pl = R.box('cap type', { parent: P, x: 11, y: 104, html: 'just a place for ideas', style: { color: '#F386A1' } });
+    R.type(pl, JU, 36);
+    R.open(P, R.START + 0.05, { from: { x: 38, y: 78 }, sfx: 'sweep' });
+    R.done(END);
+  </script>
+</body>
+</html>

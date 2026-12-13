@@ -1,0 +1,55 @@
+<!doctype html>
+<!-- 01-top: "Look, if you want to be in the top 1% of your field"
+     crowd  Field.app: a crowd of 100 little people; over "top 1%" 99 of them grey out until one is left, in pink;
+            "you?" chip by them on "field"
+     pct    a stamp counting TOP 100% → TOP 1% with it -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>01-top</title>
+  <link rel="stylesheet" href="retro.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="tinker.js"></script>
+  <style>
+    .crowd { position: relative; height: calc(var(--u) * 27); }
+        .pp.on { outline: var(--hair) solid var(--ink); outline-offset: calc(var(--u) * .5); }
+    .lbl { position: absolute; font: calc(var(--u) * 3.6)/1 var(--f-pixel); white-space: nowrap; }
+    .pct { font-size: calc(var(--u) * 7); padding: calc(var(--u) * .6) calc(var(--u) * 1.6) calc(var(--u) * 1); border: var(--hair) solid var(--ink); box-shadow: calc(var(--u) * .55) calc(var(--u) * .55) 0 var(--ink-55); }
+  </style>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = R.w("Look, if", 0);
+    const END = 3.18, W = p => R.w(p, R.START - 0.1);
+    const TOP = W('top'), PCT = W('%') + 0.25, FIELD = W('field');
+
+    const A = R.win({ title: 'Field.app', right: '100 people', variant: 'paper', x: 9, y: 21, w: 82, h: 'auto', layer: 'crowd', body: '<div class="crowd"></div>' });
+    const C = A.querySelector('.crowd');
+    R.open(A, R.START + 0.3, { from: { x: 50, y: 80 } });
+    const ONE = 87;
+    const ppl = Array.from({ length: 100 }, (_, i) => R.box('pp', { parent: C, x: 1 + (i % 20) * 3.7, y: 1 + Math.floor(i / 20) * 5, html: R.pix(TK.ICON.person, .7) }));
+    R.seed(7);
+    const order = ppl.map((_, i) => i).filter(i => i !== ONE).map(i => [R.rnd(), i]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+    const fade = t => { const k = Math.round(R.clamp((t - TOP) / (PCT - TOP)) * 99); order.forEach((i, j) => { ppl[i].style.opacity = j < k ? .18 : 1; }); };
+    fade(R.START);
+    R.every(TOP, PCT, fade);
+    R.every(PCT, END, () => order.forEach(i => { ppl[i].style.opacity = .18; }));
+    const star = R.box('pp on h', { parent: C, x: 1 + (ONE % 20) * 3.7, y: 1 + Math.floor(ONE / 20) * 5, html: R.pix(TK.ICON.person.map(r => r.replace(/k/g, 'n')), .7) });
+    R.show(star, PCT);
+    [0, .2, .4, .6].forEach((d, i) => R.sfx('blip', TOP + d, { vol: -10, freq: 900 * 2 ** (-i / 4), layer: 'crowd' }));
+    R.sfx('secret', PCT, { vol: -8, layer: 'crowd' });
+    const you = R.box('lbl chip-inv h', { parent: C, x: 31, y: 21, html: '◀ you?', style: { fontSize: R.u(4) } });
+    R.show(you, FIELD); R.sfx('pop', FIELD, { vol: -6, layer: 'crowd' });
+
+    const pct = R.box('chip-inv pct h', { x: 58, y: 50, layer: 'pct', html: 'TOP 100%' });
+    R.show(pct, TOP);
+    R.count(pct, TOP, PCT - TOP, 100, 1, v => `TOP ${Math.round(v)}%`);
+    R.done(END);
+  </script>
+</body>
+</html>

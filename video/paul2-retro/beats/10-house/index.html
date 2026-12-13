@@ -1,0 +1,64 @@
+<!doctype html>
+<!-- 10-house: "If you want five more lessons approved by House Atreides, comment House below and I'll send them to
+     you for free and follow along for more tips on AI."
+     card    "five more lessons" → House.Atreides opens under the speaker: Paul's portrait, +5 lessons
+     comment "comment House" → the comment field types House, Send pressed; "send them" → ✓ 5 lessons sent · free
+     follow  "follow along" → Follow pressed → Following ✓ -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>10-house</title>
+  <link rel="stylesheet" href="retro.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <style>
+    .win__body:has(> .por) { overflow: hidden; }
+    .por { border: var(--hair) solid var(--ink); overflow: hidden; }
+    .por img { width: 100%; height: 100%; object-fit: cover; display: block; filter: grayscale(.15); }
+    .lbl { font: calc(var(--u) * 3.8)/1.25 var(--f-pixel); white-space: nowrap; color: var(--ink); }
+    .lbl.dim { color: var(--ink-55); }
+    .disp.t { font-size: calc(var(--u) * 6.4); line-height: 1; color: var(--ink); white-space: nowrap; }
+    .field { background: var(--paper); border: var(--hair) solid var(--ink); font: calc(var(--u) * 4.4)/1 var(--f-pixel);
+      display: flex; align-items: center; padding-left: calc(var(--u) * 1.2); box-sizing: border-box; white-space: nowrap; }
+    .btn { background: var(--accent); border: var(--hair) solid var(--ink); box-shadow: calc(var(--u) * .5) calc(var(--u) * .5) 0 var(--ink);
+      font: calc(var(--u) * 4)/1 var(--f-pixel); display: flex; align-items: center; justify-content: center; color: var(--ink); }
+    .btn.ghost { background: var(--win); }
+  </style>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = 51.07;
+    const END = 58.25, W = p => R.w(p, R.START - 0.1);
+    // ---- card: House Atreides ----
+    const A = R.win({ title: 'House.Atreides', right: 'Caladan · est. 10191', variant: 'paper', x: 9, y: 80, w: 82, h: 58, body: '', layer: 'card' });
+    const ab = A.querySelector('.win__body');
+    R.box('por', { parent: ab, x: 1.4, y: 1.4, w: 24, h: 24, html: '<img src="paul.jpg">' });
+    R.box('lbl dim', { parent: ab, x: 28, y: 1.6, html: 'approved by' });
+    R.box('disp t', { parent: ab, x: 28, y: 6.2, html: 'Paul Atreides' });
+    const plus = R.box('lbl', { parent: ab, x: 28, y: 14, html: 'lessons unlocked: 3' });
+    const FIVE = W('five more lessons');
+    R.open(A, FIVE, { from: { x: 45, y: 70 } });
+    R.text(plus, W('lessons'), 'lessons unlocked: 3 + 5'); R.sfx('oneup', W('lessons'), { vol: -9, layer: 'card' });
+    // ---- comment: type House, send ----
+    R.box('lbl dim', { parent: ab, x: 1.4, y: 28, html: 'comment below' });
+    const field = R.box('field', { parent: ab, x: 1.4, y: 32.4, w: 56, h: 7.4, html: '<span class="type">House</span><span class="cur">█</span>' });
+    const send = R.box('btn', { parent: ab, x: 60, y: 32.4, w: 18.6, h: 7.4, html: 'Send ▶' });
+    const C = W('comment House'), H = R.w('House', C);
+    R.type(field.querySelector('.type'), H, 14);
+    R.blink(field.querySelector('.cur'), FIVE, END, 0.6);
+    R.press(send, W('below'));
+    const sent = R.box('lbl h', { parent: ab, x: 1.4, y: 42.6, html: '✓ 5 lessons sent · free' });
+    R.show(sent, W('send them')); R.sfx('coin', W('send them'), { vol: -6, layer: 'card' });
+    // ---- follow ----
+    const fol = R.box('btn ghost', { parent: ab, x: 52, y: 42, w: 26.6, h: 7.4, html: '+ Follow', layer: 'follow' });
+    const F = W('follow along');
+    R.press(fol, F); R.text(fol, F + 0.07, 'Following ✓'); R.tl.set(fol, { background: 'var(--accent)' }, R.T(F + 0.07));
+    R.sfx('confirm', F + 0.07, { vol: -6, layer: 'card' });
+    R.done(END);
+  </script>
+</body>
+</html>

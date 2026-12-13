@@ -1,0 +1,58 @@
+<!doctype html>
+<!-- 12-dump: "Morning or night, I dump whatever's on my brain into this notebook, and it's"
+     card  FULL SCREEN (one layer, ink). A sun + MORNING on "Morning", a moon + NIGHT on "night"; a grey BRAIN panel
+           full of stray thoughts; from "dump" they drop one by one into the pink JOURNAL, BRAIN · LOAD counting
+           100% → 12% by "notebook" -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>12-dump</title>
+  <link rel="stylesheet" href="retro.css" />
+  <link rel="stylesheet" href="np.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="chewie.js"></script>
+  <script src="sw.js"></script>
+  <script src="rebels.js"></script>
+  <script src="sd.js"></script>
+  <script src="np.js"></script>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+R.START = R.w('Morning or night', 36);
+    const END = 40.20, W = p => R.w(p, R.START - 0.1);
+    const MO = W('Morning'), NI = W('night'), DU = W('dump'), NB = W('notebook');
+    const P = NP.card('brain → paper');
+    const SUN = ['....n....', '.n..n..n.', '..nnnnn..', '..nnnnn..', 'nnnnnnnnn', '..nnnnn..', '..nnnnn..', '.n..n..n.', '....n....'];
+    const MOON = ['...ppp...', '.ppp.....', '.pp......', 'ppp......', 'ppp......', 'ppp......', '.pp......', '.ppp.....', '...ppp...'];
+    const s1 = NP.spr(SUN, { parent: P, x: 11, y: 33, cell: 1, lowres: true, cls: 'h' });
+    const w1 = R.box('cap h', { parent: P, x: 22, y: 35, html: 'MORNING' });
+    const s2 = NP.spr(MOON, { parent: P, x: 51, y: 33, cell: 1, lowres: true, cls: 'h' });
+    const w2 = R.box('cap h', { parent: P, x: 61, y: 35, html: 'NIGHT' });
+    R.show(s1, R.START + 0.08); R.show(w1, R.START + 0.08); R.show(s2, NI); R.show(w2, NI);
+    R.sfx('pop', R.START + 0.08, { vol: -9, layer: 'card' }); R.sfx('pop', NI, { vol: -9, layer: 'card' });
+    const br = R.box('', { parent: P, x: 11, y: 48, w: 78, h: 32, style: { background: 'var(--grey)', border: 'var(--hair) solid var(--paper)' } });
+    const ld = R.box('tag inv', { parent: br, x: 2, y: 2, html: 'BRAIN · LOAD 100%' });
+    const thoughts = ['rent?', 'that email', 'app idea', 'what if…', 'mom’s bday', 'why tired', 'pitch deck', 'fix sink'];
+    const jx = 33, jy = 104;
+    NP.nb(P, 3, { x: jx, y: jy, w: 34, h: 26, label: 'JOURNAL' });
+    const gap = (NB - DU) / thoughts.length;
+    thoughts.forEach((s, i) => {
+      const x = 13 + (i % 4) * 19, y = 58 + Math.floor(i / 4) * 9;
+      const el = R.box('tag', { parent: P, x, y, html: s });
+      const t = DU + i * gap;
+      R.path(el, [[t, x, y], [t + 0.3, jx + 8 + (i % 3) * 4, jy + 8]]);
+      R.hide(el, t + 0.32);
+      R.sfx('tick', t + 0.3, { vol: -7, layer: 'card' });
+    });
+    R.count(ld, DU, NB - DU + 0.2, 100, 12, v => `BRAIN · LOAD ${Math.round(v)}%`);
+    R.sfx('heart', NB + 0.2, { vol: -9, layer: 'card' });
+    R.open(P, R.START + 0.05, { from: { x: 38, y: 78 }, sfx: 'sweep' });
+    R.done(END);
+  </script>
+</body>
+</html>

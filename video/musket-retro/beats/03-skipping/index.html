@@ -1,0 +1,74 @@
+<!doctype html>
+<!-- 03-skipping: you're skipping the most important part of building awesome apps.
+     pipe  Ship.app: build ▶ 01 code review ▶ 02 integration tests ▶ 03 security review ▶ ship. On "skipping" a pink
+           skip arrow jumps from build to ship and the three musketeer steps (labels blurred: no spoilers) get struck through; on "most important"
+           they flash; on "awesome apps" ship goes ✓
+     bugs  "bugs in prod" counter running up from 0 under the window on "awesome apps" -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>03-skipping</title>
+  <link rel="stylesheet" href="retro.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="musk.js"></script>
+  <style>
+    .plate { overflow: hidden; }
+    .ink { background: var(--ink); color: var(--paper); }
+    .dg { position: absolute; background-image: radial-gradient(var(--paper) 30%, transparent 34%); background-size: calc(var(--u) * 2.2) calc(var(--u) * 2.2); opacity: .09; }
+    .big { position: absolute; font-family: var(--f-display); font-weight: 700; letter-spacing: -0.06em; line-height: .82; white-space: nowrap; }
+    .cap { position: absolute; font: calc(var(--u) * 5.4)/1 var(--f-pixel); white-space: nowrap; }
+    .mono2 { position: absolute; font: 400 calc(var(--u) * 2.5)/1 var(--f-mono); letter-spacing: .05em; opacity: .7; white-space: nowrap; }
+    .lbl { position: absolute; font: calc(var(--u) * 4.6)/1 var(--f-pixel); white-space: nowrap; }
+    .sm { position: absolute; font: calc(var(--u) * 3.6)/1 var(--f-pixel); white-space: nowrap; }
+    .mono { position: absolute; font: 400 calc(var(--u) * 2.3)/1.5 var(--f-mono); white-space: pre; }
+    .abs { position: absolute; }
+    .chipx { position: absolute; font-size: calc(var(--u) * 4.6); }
+    .stamp { position: absolute; font: calc(var(--u) * 5)/1 var(--f-pixel); padding: calc(var(--u) * .5) calc(var(--u) * 1); border: var(--hair) solid var(--ink); background: var(--accent); color: var(--ink); box-shadow: calc(var(--u) * .5) calc(var(--u) * .5) 0 var(--ink-55); white-space: nowrap; }
+    .portrait { position: absolute; background: var(--win); border: var(--hair) solid var(--paper); }
+    .fchip { position: absolute; font: calc(var(--u) * 3.6)/1 var(--f-pixel); color: var(--ink); padding: calc(var(--u) * .4) calc(var(--u) * .8); white-space: nowrap; }
+    .bar { position: absolute; background: var(--accent); height: calc(var(--u) * .6); }
+
+    .step { position: absolute; left: 0; font: calc(var(--u) * 4.8)/1 var(--f-pixel); white-space: nowrap; display: flex; align-items: center; gap: calc(var(--u) * 1.6); }
+    .step .n { font-size: calc(var(--u) * 3.6); padding: calc(var(--u) * .3) calc(var(--u) * .7); color: var(--ink); border: var(--hair) solid var(--ink); }
+    .blur { filter: blur(calc(var(--u) * .75)); }
+    .strike { position: absolute; height: calc(var(--u) * .7); background: var(--accent); }
+    .skip { position: absolute; border: calc(var(--u) * .7) solid var(--accent); border-left: 0; }
+    .skip::after { content: ''; position: absolute; left: calc(var(--u) * -2.2); bottom: calc(var(--u) * -2.1); border: calc(var(--u) * 1.6) solid transparent; border-right-color: var(--accent); border-left: 0; }
+
+  </style>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+
+    R.START = R.w("you're skipping", 4.5);
+    const END = 8.12, W = p => R.w(p, R.START - 0.1);
+    const SKIP = W('skipping'), MOST = W('most'), AWE = W('awesome'), APPS = W('apps');
+    const A = R.win({ title: 'Ship.app', right: 'pipeline', variant: 'paper', x: 9, y: 21, w: 82, h: 45, layer: 'pipe' });
+    const AB = A.querySelector('.win__body');
+    const items = [['▶', 'build the app', null], ['01', 'code review', 1], ['02', 'integration tests', 2], ['03', 'security review', 3], ['▶', 'ship it', null]];
+    const els = items.map(([n, label, v], i) => R.box('step', { parent: AB, x: 1.5, y: 1.5 + i * 7, html:
+      v ? `<span class="n" style="background:${MK.col[v].feather}">${n}</span><span class="t blur">${label}</span>` : `<span class="n" style="background:var(--win-2)">${n}</span><span class="t">${label}</span>` }));
+    const done0 = R.box('chip-inv chipx', { parent: AB, x: 50, y: 1.1, html: '✓ done' });
+    const strikes = [1, 2, 3].map(i => R.box('strike h', { parent: AB, x: 9.5, y: 3.6 + i * 7, w: [26, 40, 37][i - 1] }));
+    const skip = R.box('skip h', { parent: AB, x: 64, y: 3.2, w: 8, h: 28 });
+    const sk = R.box('chip-inv chipx h', { parent: AB, x: 60, y: 15.5, html: 'SKIP' });
+    const ship = R.box('chip-inv chipx h', { parent: AB, x: 34, y: 29.1, html: '✓ shipped' });
+    R.open(A, R.START + 0.1, { from: { x: 44, y: 80 } });
+    R.show(skip, SKIP); R.show(sk, SKIP); R.sfx('warp', SKIP, { vol: -10, layer: 'pipe' });
+    strikes.forEach((s, i) => { R.show(s, SKIP + 0.2 + i * 0.12); R.sfx('strike', SKIP + 0.2 + i * 0.12, { vol: -4, layer: 'pipe' }); });
+    [1, 2, 3].forEach(i => { R.tl.set(els[i].querySelector('.t'), { opacity: .35 }, R.T(SKIP + 0.2 + (i - 1) * 0.12)); });
+    [1, 2, 3].forEach(i => R.flash(els[i], MOST + (i - 1) * 0.08, 2));
+    R.sfx('alert', MOST, { vol: -10, layer: 'pipe' });
+    R.show(ship, AWE); R.sfx('confirm', AWE, { vol: -8, layer: 'pipe' });
+    const bugs = R.box('chip-inv chipx h', { x: 9, y: 68.5, html: 'bugs in prod: <span class="c">0</span>', layer: 'bugs' });
+    R.show(bugs, APPS); R.count(bugs.querySelector('.c'), APPS, END - APPS - 0.1, 0, 37);
+    R.sfx('lowhealth', APPS + 0.05, { vol: -12, layer: 'bugs' });
+    R.done(END);
+  </script>
+</body>
+</html>

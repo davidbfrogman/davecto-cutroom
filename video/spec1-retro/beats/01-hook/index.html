@@ -1,0 +1,60 @@
+<!doctype html>
+<!-- 01-hook: "If you haven't been able to get your AI to consistently deliver good results,"
+     runs     AI.results opens on the first word; seven runs land one by one, pass / fail / pass…; on
+              "consistently" the meter counts up and stops at 42.9% (3 of 7)
+     verdict  "good results? 3/7" stamp on "good results" -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>01-hook</title>
+  <link rel="stylesheet" href="retro.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <style>
+    .runs { display: flex; gap: calc(var(--u) * 1.1); }
+    .run { flex: 1; height: calc(var(--u) * 12); border: var(--hair) solid var(--ink); display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: calc(var(--u) * 1); font: calc(var(--u) * 3.4)/1 var(--f-pixel); color: var(--ink-55); }
+    .run b { font: 400 calc(var(--u) * 4.6)/1 var(--f-pixel); color: var(--ink); }
+    .run.pass { background: var(--paper); }
+    .run.fail { background: var(--accent); }
+    .lbl { font: calc(var(--u) * 4.2)/1 var(--f-pixel); display: flex; justify-content: space-between; margin: calc(var(--u) * 2.4) 0 calc(var(--u) * 1.2); }
+    .lbl .pct { color: var(--ink); }
+    .seg i { height: calc(var(--u) * 3.6); }
+    .stamp { font: 700 calc(var(--u) * 6.4)/1 var(--f-display); letter-spacing: -0.045em; background: var(--ink); color: var(--accent);
+      padding: calc(var(--u) * 1.4) calc(var(--u) * 2.2) calc(var(--u) * 1.8); box-shadow: calc(var(--u) * .55) calc(var(--u) * .55) 0 var(--ink-55); white-space: nowrap; }
+  </style>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = R.w("If you haven't", 0);
+    const END = 3.82, W = p => R.w(p, R.START - 0.1);
+    const RES = [1, 0, 1, 0, 0, 1, 0];                       // 3 of 7 pass: 42.9%
+    const A = R.win({ title: 'AI.results', right: 'run 0/7', variant: 'paper', x: 9, y: 22, w: 82, h: 'auto', layer: 'runs',
+      body: `<div class="runs">${RES.map((p, i) => `<div class="run h ${p ? 'pass' : 'fail'}"><span>#0${i + 1}</span><b>${p ? 'PASS' : 'FAIL'}</b></div>`).join('')}</div>
+             <div class="lbl"><span>consistency</span><span class="pct">--.-%</span></div>${R.seg(10)}` });
+    const runs = A.querySelectorAll('.run'), right = A.querySelector('.win__bar .r'), pct = A.querySelector('.pct'), cells = A.querySelectorAll('.seg i');
+    R.open(A, 0.2, { from: { x: 44, y: 100 } });
+    // seven runs, evenly from "get" to "deliver": each a pass (blip) or a fail (buzz)
+    const ts = R.stagger(runs, W('get'), W('deliver') + 0.2, { sfx: false });
+    ts.forEach((t, i) => {
+      R.text(right, t, `run ${i + 1}/7`);
+      R.sfx(RES[i] ? 'blip' : 'error', t, { vol: RES[i] ? -8 : -14, layer: 'runs' });
+    });
+    // the meter counts on "consistently" and stops short: 42.9%
+    const C = W('consistently');
+    R.count(pct, C, 0.9, 0, 42.9, v => v.toFixed(1) + '%');
+    [0, 1, 2, 3].forEach(i => R.tl.set(cells[i], { background: '#1E1E1E' }, R.T(C + (i + 1) * 0.2)));
+    R.tl.set(cells[4], { background: '#F386A1' }, R.T(C + 1.0));
+    R.blink(cells[4], C + 1.0, END, 0.4);
+
+    const V = R.box('stamp h', { x: 9, y: 64, html: 'good results? 3/7', layer: 'verdict' });
+    R.show(V, W('good')); R.flash(V, W('good'), 1);
+    R.sfx('tapestop', W('good') - 0.05, { vol: -8, layer: 'verdict' });
+    R.done(END);
+  </script>
+</body>
+</html>

@@ -1,0 +1,55 @@
+<!doctype html>
+<!-- 03-correcting: "of those problems, especially if you're often correcting what it built."
+     chat   chat.log: you ask for a blue button, AI says done; on "correcting" you say "no, the OTHER button"
+            (pink), and AI says done again, touching more files
+     tally  a small "corrections today" counter ticks 12 → 14 -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>03-correcting</title>
+  <link rel="stylesheet" href="retro.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <style>
+    .msg { position: relative; margin-bottom: calc(var(--u) * 1.6); padding: calc(var(--u) * 1.1) calc(var(--u) * 1.6) calc(var(--u) * 1.4);
+      border: var(--hair) solid var(--ink); width: fit-content; max-width: 88%; white-space: nowrap; }
+    .me { margin-left: auto; background: var(--paper); font: 600 calc(var(--u) * 4.4)/1 var(--f-display); letter-spacing: -0.03em; }
+    .me.no { background: var(--accent); }
+    .ai { background: var(--win-2); font: calc(var(--u) * 4.4)/1 var(--f-pixel); }
+    .tal { display: flex; justify-content: space-between; align-items: baseline; }
+    .tal .k { font: calc(var(--u) * 3.8)/1.1 var(--f-pixel); color: var(--ink-55); }
+    .tal .n { font: 700 calc(var(--u) * 9)/.8 var(--f-display); letter-spacing: -0.05em; }
+  </style>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = R.w('of those problems', 6);
+    const END = 9.94, W = p => R.w(p, R.START - 0.1);
+    const A = R.win({ title: 'chat.log', right: 'agent · fix #13', variant: 'paper', x: 9, y: 22, w: 82, h: 'auto', layer: 'chat',
+      body: `<div class="msg me h">make the button blue</div>
+             <div class="msg ai h">AI › done ✓ 4 files changed</div>
+             <div class="msg me no h">no… the OTHER button</div>
+             <div class="msg ai h">AI › done ✓ 11 files changed</div>` });
+    const [m1, m2, m3, m4] = A.querySelectorAll('.msg'), right = A.querySelector('.win__bar .r');
+    R.open(A, R.START + 0.1, { from: { x: 44, y: 100 } });
+    R.show(m1, W('problems')); R.sfx('pop', W('problems'), { vol: -8, layer: 'chat' });
+    R.show(m2, W('especially')); R.sfx('blip', W('especially'), { vol: -8, layer: 'chat' });
+    R.show(m3, W('correcting')); R.flash(m3, W('correcting'), 1); R.sfx('error', W('correcting'), { vol: -6, layer: 'chat' });
+    R.text(right, W('correcting'), 'agent · fix #14');
+    R.show(m4, W('built')); R.sfx('blip', W('built'), { vol: -8, layer: 'chat' });
+
+    const T = R.win({ title: 'corrections', right: 'today', variant: 'grey', x: 51, y: 66, w: 40, h: 'auto', layer: 'tally',
+      body: '<div class="tal"><span class="k">fix count</span><span class="n">12</span></div>' });
+    const n = T.querySelector('.n');
+    R.open(T, W('often'), { from: { x: 70, y: 50 }, sfx: false });
+    R.sfx('tick', W('often'), { vol: -6, layer: 'tally' });
+    R.count(n, W('correcting'), 0.6, 12, 14, v => String(Math.round(v)));
+    R.sfx('cancel', W('correcting') + 0.6, { vol: -8, layer: 'tally' });
+    R.done(END);
+  </script>
+</body>
+</html>

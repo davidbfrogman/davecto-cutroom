@@ -1,0 +1,52 @@
+<!doctype html>
+<!-- 13-twenty: "It's a software engineering tactic that we've used for the last 20 years."
+     method  spec.method: "software engineering" types, then "tactic" lands as a chip; the version line reads "since ~2006"
+     years   a grey "in use" window: a 20-cell bar fills and the counter runs 0 → 20 years on "the last 20 years" -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>13-twenty</title>
+  <link rel="stylesheet" href="retro.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <style>
+    .l1 { font: 600 calc(var(--u) * 6.4)/1.1 var(--f-display); letter-spacing: -0.04em; height: calc(var(--u) * 7.4); white-space: nowrap; }
+    .l2 { display: flex; align-items: center; gap: calc(var(--u) * 2); margin-top: calc(var(--u) * 1.6); font: calc(var(--u) * 4.4)/1 var(--f-pixel); color: var(--ink-55); white-space: nowrap; }
+    .l2 .chip-inv { font-size: calc(var(--u) * 4.4); }
+    .yr { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: calc(var(--u) * 1.4); }
+    .yr .k { font: calc(var(--u) * 4)/1 var(--f-pixel); color: var(--ink-55); }
+    .yr .n { font: 700 calc(var(--u) * 9)/.8 var(--f-display); letter-spacing: -0.05em; }
+    .bar20 { display: grid; grid-template-columns: repeat(20, 1fr); gap: calc(var(--u) * .3); height: calc(var(--u) * 3.4); }
+    .bar20 i { border: var(--hair) solid var(--ink); }
+  </style>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = R.w("It's a software", 40);
+    const END = 45.2, W = p => R.w(p, R.START - 0.1);
+    const A = R.win({ title: 'spec.method', right: 'stable', variant: 'paper', x: 9, y: 22, w: 82, h: 'auto', layer: 'method',
+      body: `<div class="l1"><span class="type t1">software engineering</span></div>
+             <div class="l2"><span class="chip-inv h tc">✣ tactic</span><span class="h tv">not a new AI trick</span></div>` });
+    const q = s => A.querySelector(s);
+    R.open(A, R.START + 0.1, { from: { x: 46, y: 99 } });
+    R.type(q('.t1'), W('software'), 26);
+    R.show(q('.tc'), W('tactic')); R.sfx('pop', W('tactic'), { vol: -6, layer: 'method' });
+    R.show(q('.tv'), W('tactic') + 0.4); R.sfx('tick', W('tactic') + 0.4, { vol: -8, layer: 'method' });
+
+    const B = R.win({ title: 'in use', right: 'years', variant: 'grey', x: 9, y: 54, w: 82, h: 'auto', layer: 'years',
+      body: `<div class="yr"><span class="k">since ~2006</span><span class="n">0</span></div><div class="bar20">${'<i></i>'.repeat(20)}</div>` });
+    const n = B.querySelector('.n'), cells = B.querySelectorAll('.bar20 i');
+    R.open(B, W("we've"), { from: { x: 50, y: 45 }, sfx: false }); R.sfx('tick', W("we've"), { vol: -8, layer: 'years' });
+    const a = W('last'), b = W('years') + 0.1;
+    R.count(n, a, b - a, 0, 20, v => String(Math.round(v)));
+    cells.forEach((c, i) => R.tl.set(c, { background: i === 19 ? '#F386A1' : '#1E1E1E' }, R.T(a + (b - a) * (i + 1) / 20)));
+    R.sfx('arpup', a, { vol: -14, layer: 'years' });
+    R.sfx('success', b, { vol: -8, layer: 'years' });
+    R.done(END);
+  </script>
+</body>
+</html>

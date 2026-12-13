@@ -1,0 +1,59 @@
+<!doctype html>
+<!-- 04-filled: "These notebooks are filled with everything from content ideas to business ideas to the"
+     plans  Rebel plans · upload window above the head: everything/ on "everything", content_ideas.txt on "content",
+            business_ideas.txt on "business"; NOTEBOOK FILLED bar fills from "filled"
+     leia   Leia holds out the pink data card on "filled"; it flies across into R2, then she points at him
+     r2     R2-D2 at the right, lights blinking, beeping as each file lands -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>04-filled</title>
+  <link rel="stylesheet" href="retro.css" />
+  <link rel="stylesheet" href="np.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="chewie.js"></script>
+  <script src="sw.js"></script>
+  <script src="rebels.js"></script>
+  <script src="sd.js"></script>
+  <script src="np.js"></script>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+R.START = R.w('These notebooks are', 10);
+    const END = 15.12, W = p => R.w(p, R.START - 0.1);
+    const FIL = W('filled'), EVE = W('everything'), CON = W('content'), BUS = W('business');
+    const { A, B, R: RT, ox, oy } = NP.win({ title: 'Rebel plans · upload', right: '0%', variant: 'paper', x: 9, y: 21, w: 82, h: 46, layer: 'plans' });
+    const land = R.open(A, R.START + 0.1, { from: { x: 38, y: 74 } });
+    [['▸ everything/', EVE], ['▸ content_ideas.txt', CON], ['▸ business_ideas.txt', BUS]].forEach(([s, t], i) => {
+      const el = R.box('term h', { parent: B, x: 21, y: 3 + i * 6.5, html: s });
+      R.show(el, t); R.sfx('tick', t, { vol: -6, layer: 'plans' });
+    });
+    R.box('lbl', { parent: B, x: 21, y: 24.5, html: 'NOTEBOOK FILLED' });
+    const seg = R.box('segbar', { parent: B, x: 21, y: 29, w: 36, h: 3.4, html: '<i></i>'.repeat(10) });
+    const cells = [...seg.children];
+    R.every(R.START, END, t => {
+      const k = R.clamp((t - FIL) / (END - 0.3 - FIL));
+      cells.forEach((c, i) => c.classList.toggle('on', i < Math.round(k * 10)));
+      RT.textContent = `${Math.round(k * 100)}%`;
+    });
+    // Leia hands over the plans
+    const leia = TK.box(['stand', 'give', 'point'], { x: ox + 1, y: oy + 3, cell: .42, fn: TK.leia, layer: 'leia' });
+    leia.classList.add('h'); R.show(leia, land);
+    TK.pose(leia, [[R.START, 'stand'], [FIL, 'give'], [FIL + 0.3, 'point']], END);
+    const card = R.box('h', { x: ox + 16.1, y: oy + 15.2, w: 1.7, h: 2.1, layer: 'leia', style: { background: 'var(--accent)', border: 'var(--hair) solid var(--ink)' } });
+    R.show(card, FIL + 0.3); R.path(card, [[FIL + 0.3, ox + 16.1, oy + 15.2], [FIL + 0.9, ox + 68, oy + 22]]); R.hide(card, FIL + 0.95);
+    R.sfx('sweep', FIL + 0.3, { vol: -12, layer: 'leia' });
+    // R2 takes it
+    const r2 = TK.box([0, 1, 2].map(l => TK.r2({ light: l })), { x: ox + 63, y: oy + 15, cell: .48, layer: 'r2' });
+    r2.classList.add('h'); R.show(r2, land);
+    TK.pose(r2, [[R.START, '0|1|2']], END);
+    [FIL + 0.95, CON, BUS].forEach((t, j) => [0, 1, 2].forEach(i => R.sfx('blip', t + i * 0.06, { freq: 1100 * 2 ** ((j % 2 ? -i : i) / 5), vol: -13, layer: 'r2' })));
+    R.done(END);
+  </script>
+</body>
+</html>

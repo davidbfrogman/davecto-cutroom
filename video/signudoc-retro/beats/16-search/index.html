@@ -1,0 +1,45 @@
+<!doctype html>
+<!-- 16-search: "are free alternatives, one Google search away."
+     search  HoloNet Search window above the head: "free docusign alternative" types on "free"; Search pressed on
+             "one"; the three free apps come up on "search"; "1 search away · 0.114s" on "away" -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>16-search</title>
+  <link rel="stylesheet" href="retro.css" />
+  <link rel="stylesheet" href="sd.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="chewie.js"></script>
+  <script src="falcon.js"></script>
+  <script src="sw.js"></script>
+  <script src="sd.js"></script>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = R.w('are free alternatives', 49.6);
+    const END = 52.66, W = p => R.w(p, R.START - 0.1);
+    const FREE = W('free'), ONE = W('one'), SEARCH = W('search'), AWAY = W('away');
+    const A = R.win({ title: 'HoloNet Search', right: '1 query', variant: 'paper', x: 9, y: 21, w: 82, h: 44, layer: 'search' });
+    const B = A.querySelector('.win__body');
+    R.open(A, R.START + 0.08, { from: { x: 52, y: 82 } });
+    const field = R.box('sheet', { parent: B, x: 2, y: 2, w: 56, h: 7, style: { boxShadow: 'none' } });
+    const q = R.box('row type', { parent: field, x: 1.5, y: 1.3, html: '⌕ free docusign alternative' });
+    R.type(q, FREE, 26);
+    const go = R.box('btn', { parent: B, x: 61, y: 2, html: 'Search' });
+    R.press(go, ONE, { vol: -6 });
+    const RES = [['SignuDoc', 'free, open source e-signatures'], ['Twenty', 'free, open source CRM'], ['ArtCraft', 'free creative apps, 17 of them']];
+    const res = RES.map(([a, b], i) => R.box('h', { parent: B, x: 2, y: 12 + i * 6.5,
+      html: `<span class="tag${i ? '' : ' pk'}" style="position:static">${a}</span> <span class="term" style="position:static">${b}</span>` }));
+    R.stagger(res, SEARCH - 0.1, AWAY - 0.05, { sfx: 'tick', vol: -8, layer: 'search' });
+    const st = R.box('stamp h', { parent: B, x: 46, y: 30, html: '1 search away' });
+    R.show(st, AWAY + 0.05); R.sfx('secret', AWAY + 0.05, { vol: -11, layer: 'search' });
+    R.box('mono2', { parent: B, x: 2, y: 32, html: '3 results · 0.114s' });
+    R.done(END);
+  </script>
+</body>
+</html>

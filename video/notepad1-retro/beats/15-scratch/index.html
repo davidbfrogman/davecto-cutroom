@@ -1,0 +1,54 @@
+<!doctype html>
+<!-- 15-scratch: "4. A scratch pad. No organization,"
+     pad     No.4 Scratch Pad window above the head: a spiral pad; the No.4 tag on "4", a pink scribble and doodles
+             scrawl across it from "scratch pad", a NO ORGANIZATION stamp on "organization"
+     chewie  Chewie at the left, reaching in to scribble -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>15-scratch</title>
+  <link rel="stylesheet" href="retro.css" />
+  <link rel="stylesheet" href="np.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="chewie.js"></script>
+  <script src="sw.js"></script>
+  <script src="rebels.js"></script>
+  <script src="sd.js"></script>
+  <script src="np.js"></script>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+R.START = R.w('4', 44);
+    const END = 47.62, W = p => R.w(p, R.START - 0.1);
+    const SC = W('scratch'), NO = W('No'), OR = W('organization');
+    const { A, B, R: RT, ox, oy } = NP.win({ title: 'No.4 · Scratch Pad', right: 'rules: 0', variant: 'paper', x: 9, y: 21, w: 82, h: 42, layer: 'pad' });
+    const land = R.open(A, R.START + 0.1, { from: { x: 38, y: 74 } });
+    NP.nb(B, 4, { x: 20, y: 3, w: 57, h: 30.5 });
+    R.box('page', { parent: B, x: 21.2, y: 4.2, w: 54.6, h: 28.1 });
+    const sk = R.box('', { parent: B, x: 22, y: 5, w: 53, h: 26.5, html: `<svg viewBox="0 0 100 50" preserveAspectRatio="none" style="width:100%;height:100%;overflow:visible">
+      <path id="a" d="M6 30 C 10 6, 24 6, 22 22 S 8 40, 18 42 S 36 30, 32 16 S 46 4, 50 18 S 44 40, 58 38 S 70 10, 78 14 S 92 34, 84 40 S 64 44, 70 30" fill="none" stroke="#F386A1" stroke-width="2.6" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/>
+      <path id="b" d="M60 6 L 72 6 L 72 14 L 60 14 Z M 72 10 L 90 10 M 84 6 L 90 10 L 84 14 M 8 8 L 14 8 M 11 5 L 11 11" fill="none" stroke="#1E1E1E" stroke-width="1.6" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/></svg>` });
+    const pa = sk.querySelector('#a'), pb = sk.querySelector('#b');
+    R.every(R.START, END, t => {
+      pa.setAttribute('stroke-dashoffset', (100 - R.clamp((t - SC) / (END - 0.15 - SC)) * 100).toFixed(1));
+      pb.setAttribute('stroke-dashoffset', (100 - R.clamp((t - SC - 0.4) / 0.9) * 100).toFixed(1));
+    });
+    for (let t = SC + 0.1; t < END - 0.2; t += 0.32) R.sfx('strike', t, { vol: -10, layer: 'pad' });
+    const idea = R.box('hand h', { parent: B, x: 48, y: 22, html: 'idea??', style: { transform: 'rotate(-6deg)' } });
+    R.show(idea, NO); R.sfx('pop', NO, { vol: -10, layer: 'pad' });
+    const tg = R.box('tag pk h', { parent: B, x: 21, y: 0.4, html: 'No.4 · SCRATCH PAD' });
+    R.show(tg, R.START + 0.12); R.sfx('stab', R.START + 0.12, { vol: -12, layer: 'pad' });
+    const st = R.box('stamp h', { x: 38, y: 47, layer: 'stamp', html: 'NO ORGANIZATION', style: { transform: 'rotate(-4deg)' } });
+    R.show(st, OR); R.sfx('thunk', OR, { vol: -8, layer: 'stamp' });
+    const ch = TK.chewieBox({ x: ox + 0.5, y: oy + 0.4, cell: .36, layer: 'chewie' });
+    ch.classList.add('h'); R.show(ch, land);
+    TK.act(ch, [[R.START, 'down'], [SC, 'out']], END, { layer: 'chewie' });
+    R.done(END);
+  </script>
+</body>
+</html>

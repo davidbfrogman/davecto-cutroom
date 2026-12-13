@@ -1,0 +1,63 @@
+<!doctype html>
+<!-- 05-eyes: "shit that I remember right when I'm closing my eyes."
+     card  FULL SCREEN (one layer, ink). 23:58 · lights out; "the stuff I remember" then "right when I'm"; CLOSING on
+           "closing", MY EYES on "eyes" while a big pixel eye shuts lid by lid; once it's shut a lightbulb pings on -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>05-eyes</title>
+  <link rel="stylesheet" href="retro.css" />
+  <link rel="stylesheet" href="np.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="chewie.js"></script>
+  <script src="sw.js"></script>
+  <script src="rebels.js"></script>
+  <script src="sd.js"></script>
+  <script src="np.js"></script>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+R.START = R.w('shit that I', 15);
+    const END = 17.72, W = p => R.w(p, R.START - 0.1);
+    const RIGHT = W('right'), CL = W('closing'), EY = W('eyes');
+    const P = NP.card('23:58 · lights out');
+    const l1 = R.box('cap h', { parent: P, x: 11, y: 34, html: 'the stuff I remember' });
+    const l2 = R.box('cap h', { parent: P, x: 11, y: 41, html: 'right when I’m' });
+    const c1 = R.box('big h', { parent: P, x: 11, y: 49, html: 'CLOSING', style: { fontSize: R.u(13) } });
+    const c2 = R.box('big h', { parent: P, x: 11, y: 61, html: 'MY EYES', style: { fontSize: R.u(13), color: '#F386A1' } });
+    R.show(l1, R.START + 0.1); R.show(l2, RIGHT); R.show(c1, CL); R.show(c2, EY);
+    R.sfx('pop', RIGHT, { vol: -10, layer: 'card' }); R.sfx('stab', CL, { vol: -12, layer: 'card' });
+    // the eye: an almond, pink iris, ink pupil, a glint
+    const rows = [];
+    for (let r = 0; r < 13; r++) {
+      let s = '';
+      for (let c = 0; c < 27; c++) {
+        const x = c - 13, y = r - 6, lim = 6.3 * (1 - (x / 13.6) ** 2), d = Math.hypot(x, y);
+        if (Math.abs(y) > lim + .01) { s += '.'; continue; }
+        const edge = Math.abs(y) > lim - 1.05;
+        s += edge ? 'k' : d < 1.6 && !(x === -1 && y === -1) ? 'k' : (x === -1 && y === -1) ? 'p' : d < 4.6 ? 'n' : 'p';
+      }
+      rows.push(s);
+    }
+    const eye = NP.spr(rows, { parent: P, x: 28.4, y: 80, cell: 1.6, lowres: true });
+    const lidT = R.box('', { parent: P, x: 27.5, y: 79, w: 45, h: 0, style: { background: 'var(--ink)', borderBottom: 'calc(var(--u) * .6) solid var(--paper)' } });
+    const lidB = R.box('', { parent: P, x: 27.5, y: 101.8, w: 45, h: 0, style: { background: 'var(--ink)' } });
+    R.every(R.START, END, t => {
+      const k = Math.round(R.clamp((t - CL) / (EY + 0.15 - CL)) * 4) / 4;
+      lidT.style.height = R.u((k * 12.4).toFixed(2)); lidT.style.borderBottomWidth = k ? '' : '0';
+      lidB.style.top = R.u((101.8 - k * 10.4).toFixed(2)); lidB.style.height = R.u((k * 10.4).toFixed(2));
+    });
+    R.sfx('close', EY + 0.15, { vol: -8, layer: 'card' });
+    const bulb = NP.spr(NP.BULB, { parent: P, x: 43, y: 106, cell: 1.3, lowres: true, cls: 'h' });
+    const idea = R.box('cap h', { parent: P, x: 11, y: 128, html: 'ding. new idea.' });
+    R.show(bulb, EY + 0.35); R.show(idea, EY + 0.35); R.sfx('bell', EY + 0.35, { vol: -10, layer: 'card' });
+    R.open(P, R.START + 0.05, { from: { x: 38, y: 78 }, sfx: 'sweep' });
+    R.done(END);
+  </script>
+</body>
+</html>

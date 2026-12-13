@@ -1,0 +1,50 @@
+<!doctype html>
+<!-- 09-custom: "that you can download, customize, and run it yourself for free."
+     mods  Falcon hangar window above the head (short: he's close to the camera here): the Falcon downloads plate by
+           plate from "download"; Chewie bolts pink mods on from "customize"; "> docker compose up" types on "run",
+           the engines glow; "● running · $0/mo" on "free". A checklist ticks each step -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>09-custom</title>
+  <link rel="stylesheet" href="retro.css" />
+  <link rel="stylesheet" href="sd.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="chewie.js"></script>
+  <script src="falcon.js"></script>
+  <script src="sw.js"></script>
+  <script src="sd.js"></script>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = R.w('that you can download', 26.9);
+    const END = 30.97, W = p => R.w(p, R.START - 0.1);
+    const DL = W('download'), CUST = W('customize'), RUN = W('run'), FREE = W('free');
+    const A = R.win({ title: 'Hangar 20 · self-hosted', right: '$0/mo', variant: 'paper', x: 9, y: 21, w: 82, h: 34, layer: 'mods' });
+    const B = A.querySelector('.win__body');
+    R.open(A, R.START + 0.1, { from: { x: 49, y: 81 } });
+    const ch = TK.chewieBox({ parent: B, x: 0.5, y: 0, cell: .27 });
+    TK.act(ch, [[R.START, 'down'], [CUST, 'work'], [RUN, 'up']], END, { layer: 'mods' });
+    const fal = R.box('', { parent: B, x: 14, y: 1.5, html: R.pix(TK.falcon(), .35) });
+    TK.assemble(fal, R.START, DL, CUST - 0.05, END);
+    const mods = [[5, 8], [12, 4], [9, 15], [16, 12]].map(([x, y]) => R.box('h', { parent: fal, x, y, w: 1.8, h: 1.8, style: { background: 'var(--accent)', border: 'var(--hair) solid var(--ink)' } }));
+    R.stagger(mods, CUST + 0.15, RUN - 0.15, { sfx: false });
+    const glow = R.box('h', { parent: fal, x: 0, y: 6, w: 1.2, h: 9, style: { background: 'var(--accent)' } });
+    R.show(glow, RUN); R.blink(glow, RUN, END, 0.27);
+    R.path(fal, [[RUN, 14, 1.5], [FREE, 16, 1.5]]);
+    const L = ['download', 'customize', 'run it yourself'], T = [DL, CUST, RUN];
+    const rows = L.map((s, i) => R.box('lbl', { parent: B, x: 41, y: 1.5 + i * 5, html: '☐ ' + s }));
+    rows.forEach((r, i) => { R.text(r, T[i] + 0.1, '☑ ' + L[i]); R.sfx('confirm', T[i] + 0.1, { vol: -11, layer: 'mods' }); });
+    const term = R.box('term type', { parent: B, x: 41, y: 17, html: '> docker compose up' });
+    R.type(term, RUN, 32, { sfx: false });
+    const ok = R.box('term h', { parent: B, x: 41, y: 21, html: '<span class="ac">● running · $0/mo</span>' });
+    R.show(ok, FREE); R.sfx('turbo', FREE, { vol: -11, layer: 'mods' });
+    R.done(END);
+  </script>
+</body>
+</html>

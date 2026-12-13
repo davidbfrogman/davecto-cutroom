@@ -1,0 +1,49 @@
+<!doctype html>
+<!-- 18-follow: "and follow along for more tips on building with AI."
+     follow  a profile window: "Dave · building with AI"; the cursor clicks Follow on "follow", it flips to
+             "Following ✓" (pink)
+     more    "+ more tips, every week ▶▶▶" chip on "more tips" -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>18-follow</title>
+  <link rel="stylesheet" href="retro.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <style>
+    .who { position: absolute; font: 700 calc(var(--u) * 8)/1 var(--f-display); letter-spacing: -0.05em; white-space: nowrap; }
+    .sub { position: absolute; font: calc(var(--u) * 4.2)/1 var(--f-pixel); color: var(--ink-55); white-space: nowrap; }
+    .btn { position: absolute; background: var(--ink); color: var(--paper); border: var(--hair) solid var(--ink); box-shadow: calc(var(--u) * .55) calc(var(--u) * .55) 0 var(--ink-55);
+      font: 700 calc(var(--u) * 6)/1 var(--f-display); letter-spacing: -0.03em; display: flex; align-items: center; justify-content: center; white-space: nowrap; }
+    .btn.on { background: var(--accent); color: var(--ink); }
+    .more { font: calc(var(--u) * 5)/1 var(--f-pixel); }
+  </style>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = R.w('and follow along', 68);
+    const END = 70.26, W = p => R.w(p, R.START - 0.1);
+    const A = R.win({ title: 'Profile', right: 'reels', variant: 'paper', x: 9, y: 22, w: 82, h: 35.5, layer: 'follow' });
+    const ab = A.querySelector('.win__body');
+    R.box('who', { parent: ab, x: 1, y: 1, html: 'Dave' });
+    R.box('sub', { parent: ab, x: 1, y: 11, html: 'your CTO · building with AI' });
+    const btn = R.box('btn', { parent: ab, x: 1, y: 17.5, w: 34, h: 9, html: 'Follow' });
+    const on = R.box('btn on h', { parent: ab, x: 1, y: 17.5, w: 34, h: 9, html: 'Following ✓' });
+    const cur = R.box('', { parent: ab, x: 60, y: 22, html: R.pix([
+      'k.......', 'kk......', 'kpk.....', 'kppk....', 'kpppk...', 'kppppk..', 'kpppppk.', 'kppppppk', 'kppppkkk', 'kpkppk..', 'kk.kppk.', '....kk..'], .5) });
+    R.open(A, R.START + 0.05, { from: { x: 44, y: 100 } });
+    const f = W('follow');
+    R.path(cur, [[R.START + 0.2, 60, 22], [f - 0.05, 26, 22]]);
+    R.press(btn, f, { vol: -6 });
+    R.show(on, f + 0.13); R.flash(on, f + 0.13, 1); R.sfx('oneup', f + 0.13, { vol: -8, layer: 'follow' });
+
+    const M = R.box('chip-inv more h', { x: 9, y: 61, html: '+ more tips, every week ▶▶▶', layer: 'more' });
+    R.show(M, W('more')); R.sfx('pop', W('more'), { vol: -6, layer: 'more' });
+    R.done(END);
+  </script>
+</body>
+</html>

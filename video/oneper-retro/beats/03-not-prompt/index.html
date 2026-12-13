@@ -1,0 +1,65 @@
+<!doctype html>
+<!-- 03-not-prompt: "And it's not prompt engineering,"
+     academy  Imperial Academy: Vader beside the bestselling "Prompt Engineering 101" course; on "not" he raises his hand
+              and Force-crushes it, step by step, the Force drawn as a pink dashed line
+     stamp    "✗ NOT THE SKILL" on "engineering" -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>03-not-prompt</title>
+  <link rel="stylesheet" href="retro.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="chewie.js"></script>
+  <script src="falcon.js"></script>
+  <script src="sw.js"></script>
+  <style>
+    .plate { overflow: hidden; }
+    .ink { background: var(--ink); color: var(--paper); }
+    .greyc { background: var(--grey); color: var(--paper); }
+    .pinkc { background: var(--accent); color: var(--ink); }
+    .dg { position: absolute; background-image: radial-gradient(var(--paper) 30%, transparent 34%); background-size: calc(var(--u) * 2.2) calc(var(--u) * 2.2); opacity: .09; }
+    .big { position: absolute; font-family: var(--f-display); font-weight: 700; letter-spacing: -0.06em; line-height: .82; white-space: nowrap; }
+    .cap { position: absolute; font: calc(var(--u) * 5.4)/1 var(--f-pixel); white-space: nowrap; }
+    .mono2 { position: absolute; font: 400 calc(var(--u) * 2.5)/1 var(--f-mono); letter-spacing: .05em; opacity: .7; white-space: nowrap; }
+    .lbl { position: absolute; font: calc(var(--u) * 3.4)/1 var(--f-pixel); white-space: nowrap; }
+    .mono { position: absolute; font: 400 calc(var(--u) * 2.6)/1.45 var(--f-mono); white-space: pre; }
+    .chipx { font-size: calc(var(--u) * 4.6); }
+    .stamp { font-size: calc(var(--u) * 5); border: var(--hair) solid var(--ink); background: var(--accent); color: var(--ink); box-shadow: calc(var(--u) * .5) calc(var(--u) * .5) 0 var(--ink-55); }
+    .bolt { position: absolute; background: var(--accent); border: calc(var(--u) * .2) solid var(--paper); }
+    .frame { position: absolute; border: var(--hair) solid var(--ink); }
+    .course { position: absolute; background: var(--paper); border: var(--hair) solid var(--ink); box-shadow: calc(var(--u) * .5) calc(var(--u) * .5) 0 var(--ink-55); transform-origin: 50% 100%; }
+    .course .t { position: absolute; left: calc(var(--u) * 2); top: calc(var(--u) * 2); font-family: var(--f-display); font-weight: 700; font-size: calc(var(--u) * 4.6); line-height: .95; letter-spacing: -0.04em; }
+    .course .s { position: absolute; left: calc(var(--u) * 2); bottom: calc(var(--u) * 2); font: calc(var(--u) * 2.9)/1.2 var(--f-pixel); }
+    .force { position: absolute; border-top: calc(var(--u) * .6) dashed var(--accent); }
+  </style>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = R.w("And it's not", 5);
+    const END = 7.16, W = p => R.w(p, R.START - 0.1);
+    const NOT = W('not'), ENG = W('engineering');
+
+    const A = R.win({ title: 'Imperial Academy · courses', right: 'enrolling', variant: 'paper', x: 9, y: 21, w: 82, h: 44, layer: 'academy' });
+    const B = A.querySelector('.win__body');
+    R.open(A, R.START + 0.12, { from: { x: 50, y: 80 } });
+    const v = TK.box(['stand', 'choke'], { parent: B, x: 2, y: 4.5, cell: .3, fn: TK.vader });
+    TK.pose(v, [[R.START, 'stand'], [NOT, 'choke']], END);
+    const c = R.box('course', { parent: B, x: 36, y: 4, w: 40, h: 26, html: '<div class="t">PROMPT<br>ENGINEERING<br>101</div><div class="s">★★★★★ 4.9 · bestseller</div>' });
+    const f = R.box('force h', { parent: B, x: 15.5, y: 10.5, w: 19 });
+    R.show(f, NOT + 0.1); R.blink(f, NOT + 0.1, END, 0.27);
+    R.sfx('chordhit', NOT, { vol: -10, layer: 'academy' });
+    // crushed, on twos
+    const steps = [[1, 1, 0], [.94, .86, -2], [.86, .68, 3], [.76, .5, -4], [.66, .34, 5], [.58, .24, -6]];
+    steps.forEach(([sx, sy, r], i) => { const t = NOT + 0.2 + i * 0.13; R.tl.set(c, { scaleX: sx, scaleY: sy, rotation: r }, R.T(t)); if (i) R.sfx('brick', t, { vol: -14, layer: 'academy' }); });
+
+    const st = R.box('chip-inv stamp h', { x: 47, y: 58.5, html: '✗ NOT THE SKILL', layer: 'stamp' });
+    R.show(st, ENG + 0.1); R.sfx('stomp', ENG + 0.1, { vol: -5, layer: 'stamp' });
+    R.done(END);
+  </script>
+</body>
+</html>

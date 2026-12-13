@@ -1,0 +1,49 @@
+<!doctype html>
+<!-- 11-signudoc: "SignUDoc, a DocuSign replacement."
+     sign  SignuDoc window above the head: a contract with "Sign here ▶"; Chewbacca's signature writes itself in pink
+           from "SignUDoc"; DocuSign · $40/seat/mo is struck on "DocuSign"; SignuDoc · $0 and SIGNED ✓ on "replacement" -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>11-signudoc</title>
+  <link rel="stylesheet" href="retro.css" />
+  <link rel="stylesheet" href="sd.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="chewie.js"></script>
+  <script src="falcon.js"></script>
+  <script src="sw.js"></script>
+  <script src="sd.js"></script>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = R.w('SignUDoc', 33);
+    const END = 35.54, W = p => R.w(p, R.START - 0.1);
+    const DOCU = W('DocuSign'), REPL = W('replacement');
+    const A = R.win({ title: 'SignuDoc · contract.pdf', right: 'open source', variant: 'paper', x: 9, y: 21, w: 82, h: 46, layer: 'sign' });
+    const B = A.querySelector('.win__body');
+    R.open(A, R.START + 0.1, { from: { x: 53, y: 89 } });
+    const doc = R.box('sheet', { parent: B, x: 2, y: 2, w: 40, h: 34 });
+    R.box('lbl', { parent: doc, x: 2, y: 1.5, html: 'AGREEMENT' });
+    [[2, 7, 34], [2, 10, 30], [2, 13, 33], [2, 16, 24]].forEach(([x, y, w]) => R.box('bar', { parent: doc, x, y, w, style: { background: 'var(--win-2)' } }));
+    R.box('tag pk', { parent: doc, x: 2, y: 21, html: 'sign here ▶' });
+    R.box('', { parent: doc, x: 2, y: 29, w: 35, h: 0, style: { borderTop: 'var(--hair) solid var(--ink)' } });
+    SD.sig(doc, 14, 20.5, 22, 8, R.START + 0.25, DOCU + 0.2, null);
+    R.box('mono2', { parent: doc, x: 2, y: 30.5, html: 'signer: Chewbacca' });
+    R.sfx('strike', R.START + 0.3, { vol: -12, layer: 'sign' });
+    const ds = R.box('lbl struck h', { parent: B, x: 46, y: 4, html: 'DocuSign', style: { color: 'var(--grey)' } });
+    const dsp = R.box('term struck h', { parent: B, x: 46, y: 8.5, html: '$40 / seat / mo', style: { color: 'var(--grey)' } });
+    R.show(ds, DOCU); R.show(dsp, DOCU + 0.1); R.sfx('strike', DOCU + 0.1, { vol: -10, layer: 'sign' });
+    const sd = R.box('big h', { parent: B, x: 46, y: 15, html: 'SignuDoc', style: { fontSize: R.u(7.5) } });
+    const sdp = R.box('cap h', { parent: B, x: 46, y: 22.5, html: '$0 · self-hosted', style: { color: 'var(--accent)', fontSize: R.u(4.6) } });
+    R.show(sd, REPL); R.show(sdp, REPL + 0.1);
+    const ok = R.box('stamp h', { parent: B, x: 46, y: 29, html: 'SIGNED ✓' });
+    R.show(ok, REPL + 0.35); R.sfx('success', REPL + 0.35, { vol: -10, layer: 'sign' });
+    R.done(END);
+  </script>
+</body>
+</html>

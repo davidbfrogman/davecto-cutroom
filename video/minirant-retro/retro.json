@@ -1,0 +1,230 @@
+{
+  "video": "../minirant.mov",
+  "size": "1440x2560",
+  "sfxGain": 0,
+  "zoom": "auto",
+  "beats": {
+    "01-top": {
+      "on": true,
+      "behind": [
+        "crowd",
+        "pct"
+      ]
+    },
+    "02-roles": {
+      "on": true,
+      "allow": [
+        "face",
+        "safe"
+      ],
+      "zoom": {
+        "kind": "auto",
+        "to": 1.25,
+        "punch": [
+          {
+            "t": 4.62,
+            "dur": 1.2,
+            "by": 1.15
+          }
+        ]
+      }
+    },
+    "03-tinker": {
+      "on": true,
+      "behind": [
+        "hangar"
+      ],
+      "zoom": {
+        "kind": "auto",
+        "to": 1.25,
+        "punch": [
+          {
+            "t": 7.16,
+            "dur": 1.2,
+            "by": 1.15
+          }
+        ]
+      }
+    },
+    "04-figuring": {
+      "on": true,
+      "allow": [
+        "face",
+        "safe"
+      ],
+      "zoom": {
+        "kind": "auto",
+        "to": 1.25,
+        "punch": [
+          {
+            "t": 11.54,
+            "dur": 1.2,
+            "by": 1.15
+          }
+        ]
+      }
+    },
+    "05-claude": {
+      "on": true,
+      "behind": [
+        "term",
+        "walk"
+      ],
+      "zoom": {
+        "kind": "auto",
+        "to": 1.25,
+        "punch": [
+          {
+            "t": 15.26,
+            "dur": 1.5,
+            "by": 1.15
+          }
+        ]
+      }
+    },
+    "06-role": {
+      "on": true,
+      "allow": [
+        "face",
+        "safe"
+      ],
+      "zoom": {
+        "kind": "auto",
+        "to": 1.25,
+        "punch": [
+          {
+            "t": 18.04,
+            "dur": 1.2,
+            "by": 1.15
+          }
+        ]
+      }
+    },
+    "07-marketing": {
+      "on": true,
+      "behind": [
+        "role",
+        "comms"
+      ],
+      "zoom": {
+        "kind": "auto",
+        "to": 1.25,
+        "punch": [
+          {
+            "t": 20.54,
+            "dur": 1.2,
+            "by": 1.15
+          }
+        ]
+      }
+    },
+    "08-sales": {
+      "on": true,
+      "behind": [
+        "beam",
+        "role"
+      ],
+      "zoom": {
+        "kind": "auto",
+        "to": 1.25,
+        "punch": [
+          {
+            "t": 24.64,
+            "dur": 1.2,
+            "by": 1.15
+          }
+        ]
+      }
+    },
+    "09-product": {
+      "on": true,
+      "behind": [
+        "role",
+        "ramp"
+      ],
+      "zoom": {
+        "kind": "auto",
+        "to": 1.25,
+        "punch": [
+          {
+            "t": 27.68,
+            "dur": 1.2,
+            "by": 1.15
+          }
+        ]
+      }
+    },
+    "10-feedback": {
+      "on": true,
+      "behind": [
+        "panel",
+        "score"
+      ],
+      "ltime": {
+        "score": {
+          "retime": [
+            31.821,
+            32.21333336666667
+          ]
+        }
+      },
+      "move": {
+        "score": [
+          7.5,
+          -5
+        ]
+      }
+    },
+    "11-prompt": {
+      "on": true,
+      "allow": [
+        "face",
+        "safe"
+      ],
+      "zoom": {
+        "kind": "auto",
+        "to": 1.25
+      }
+    },
+    "12-next": {
+      "on": true
+    },
+    "13-fit": {
+      "on": true,
+      "allow": [
+        "face",
+        "safe"
+      ],
+      "move": {
+        "card": [
+          -17.5,
+          -40
+        ]
+      },
+      "scale": {
+        "card": 0.45
+      },
+      "behind": [
+        "card"
+      ],
+      "time": {
+        "retime": [
+          38.04,
+          41.067
+        ]
+      },
+      "ltime": {
+        "card": {
+          "crop": [
+            38.1066667,
+            41.06
+          ],
+          "retime": [
+            38.007,
+            40.8066667
+          ]
+        }
+      }
+    }
+  }
+}

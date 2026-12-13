@@ -1,0 +1,56 @@
+<!doctype html>
+<!-- 07-todo: "It's got all of my to-do list, meeting notes, decisions I need to make,"
+     card  FULL SCREEN (one layer, ink). COMMAND CENTER; three grey panels land on their words: TO-DO (boxes tick
+           off), MEETING NOTES (two lines), DECISIONS (hire an editor? YES / NO, YES pressed on "make") -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>07-todo</title>
+  <link rel="stylesheet" href="retro.css" />
+  <link rel="stylesheet" href="np.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="chewie.js"></script>
+  <script src="sw.js"></script>
+  <script src="rebels.js"></script>
+  <script src="sd.js"></script>
+  <script src="np.js"></script>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+R.START = R.w("It's got all", 20);
+    const END = 24.50, W = p => R.w(p, R.START - 0.1);
+    const TD = W('to'), ME = W('meeting'), NO = W('notes'), DE = W('decisions'), MA = W('make');
+    const P = NP.card('ops.notebook · today');
+    R.box('cap', { parent: P, x: 11, y: 33, html: 'COMMAND CENTER', style: { fontSize: R.u(7) } });
+    const panel = (y, h, title) => {
+      const el = R.box('h', { parent: P, x: 11, y, w: 78, h, style: { background: 'var(--grey)', border: 'var(--hair) solid var(--paper)' } });
+      R.box('tag inv', { parent: el, x: 2, y: 2, html: title });
+      return el;
+    };
+    const p1 = panel(43, 30, 'TO-DO'), p2 = panel(77, 22, 'MEETING NOTES'), p3 = panel(103, 28, 'DECISIONS');
+    const fills = ['ship the edit', 'send invoices', 'book flights'].map((s, i) => {
+      R.box('', { parent: p1, x: 3, y: 9.5 + i * 6.4, w: 3.8, h: 3.8, style: { border: 'calc(var(--u) * .45) solid var(--paper)' } });
+      R.box('row', { parent: p1, x: 9, y: 9.4 + i * 6.4, html: s, style: { color: 'var(--paper)' } });
+      return R.box('h', { parent: p1, x: 3.9, y: 10.4 + i * 6.4, w: 2, h: 2, style: { background: 'var(--accent)' } });
+    });
+    const notes = ['10:00  sync → 3 actions', '14:30  demo → ship Fri'].map((s, i) => R.box('term h', { parent: p2, x: 3, y: 9 + i * 5, html: s, style: { color: 'var(--paper)' } }));
+    R.box('row', { parent: p3, x: 3, y: 10, html: 'hire an editor?', style: { color: 'var(--paper)' } });
+    const yes = R.box('btn', { parent: p3, x: 3, y: 17, html: 'YES', style: { background: 'var(--win-2)' } });
+    R.box('btn', { parent: p3, x: 20, y: 17, html: 'NO', style: { background: 'var(--win-2)' } });
+    R.show(p1, TD - 0.1); R.sfx('pop', TD - 0.1, { vol: -9, layer: 'card' });
+    R.stagger(fills, TD + 0.3, ME - 0.15, { sfx: 'confirm', vol: -11, layer: 'card' });
+    R.show(p2, ME - 0.1); R.sfx('pop', ME - 0.1, { vol: -9, layer: 'card' });
+    R.stagger(notes, NO, NO + 0.3, { sfx: 'tick', vol: -7, layer: 'card' });
+    R.show(p3, DE - 0.1); R.sfx('pop', DE - 0.1, { vol: -9, layer: 'card' });
+    R.tl.set(yes, { backgroundColor: '#F386A1' }, R.T(MA)); R.press(yes, MA, { sfx: 'thunk' });
+    R.sfx('success', MA + 0.12, { vol: -11, layer: 'card' });
+    R.open(P, R.START + 0.05, { from: { x: 38, y: 78 }, sfx: 'sweep' });
+    R.done(END);
+  </script>
+</body>
+</html>

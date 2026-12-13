@@ -1,0 +1,48 @@
+<!doctype html>
+<!-- 11-anxiety: "it's been tremendously helpful for my anxiety"
+     meter  anxiety.meter window above the head: ANXIETY, ten pink cells draining to two from "tremendously" to
+            "anxiety"; the status line goes from "we're doomed!" to "I feel much better." on "helpful"; HIGH → low
+     c3po   C-3PO flapping in a panic, then calm, hands together, on "helpful" -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>11-anxiety</title>
+  <link rel="stylesheet" href="retro.css" />
+  <link rel="stylesheet" href="np.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="chewie.js"></script>
+  <script src="sw.js"></script>
+  <script src="rebels.js"></script>
+  <script src="sd.js"></script>
+  <script src="np.js"></script>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+R.START = R.w("it's been tremendously", 33);
+    const END = 35.94, W = p => R.w(p, R.START - 0.1);
+    const TR = W('tremendously'), HE = W('helpful'), AN = W('anxiety');
+    const { A, B, R: RT, ox, oy } = NP.win({ title: 'anxiety.meter', right: 'HIGH', variant: 'paper', x: 9, y: 21, w: 82, h: 39.5, layer: 'meter' });
+    const land = R.open(A, R.START + 0.1, { from: { x: 38, y: 74 } });
+    R.box('cap', { parent: B, x: 19, y: 2, html: 'ANXIETY' });
+    const seg = R.box('segbar', { parent: B, x: 19, y: 9, w: 58, h: 5, html: '<i></i>'.repeat(10) });
+    const cells = [...seg.children];
+    R.every(R.START, END, t => { const n = Math.round(R.lerp(10, 2, R.clamp((t - TR) / (AN - TR)))); cells.forEach((c, i) => c.classList.toggle('on', i < n)); });
+    for (let i = 1; i <= 8; i++) R.sfx('tick', R.lerp(TR, AN, i / 8), { vol: -8, layer: 'meter' });
+    R.box('lbl', { parent: B, x: 19, y: 18, html: 'C-3PO · STATUS' });
+    const stt = R.box('term', { parent: B, x: 19, y: 22.5, html: '“We’re doomed!”' });
+    R.text(stt, HE, '“I feel much better.”'); R.sfx('fairy', HE, { vol: -13, layer: 'meter' });
+    R.text(RT, AN, 'low'); R.sfx('epiano', AN, { vol: -13, layer: 'meter' });
+    NP.nb(B, 3, { x: 63, y: 18, w: 13, h: 14, label: 'JRNL' });
+    R.sfx('lowhealth', land, { vol: -16, layer: 'meter' });
+    const c3 = TK.box(['stand', 'panic', 'calm'], { x: ox + 1.5, y: oy + 0.6, cell: .37, fn: TK.c3po, layer: 'c3po' });
+    c3.classList.add('h'); R.show(c3, land);
+    TK.pose(c3, [[R.START, 'panic|stand'], [HE, 'calm']], END);
+    R.done(END);
+  </script>
+</body>
+</html>

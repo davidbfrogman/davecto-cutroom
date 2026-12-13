@@ -1,0 +1,47 @@
+<!doctype html>
+<!-- 02-resolution: "And if part of your 2027 resolution is to get more organized and more creative,"
+     card  FULL SCREEN (one layer, ink). 2026 ticks over to a pink 2027 on "2027"; RESOLUTIONS: types on "resolution";
+           two checkboxes land and fill: MORE ORGANIZED on "organized", MORE CREATIVE on "creative" -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>02-resolution</title>
+  <link rel="stylesheet" href="retro.css" />
+  <link rel="stylesheet" href="np.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="chewie.js"></script>
+  <script src="sw.js"></script>
+  <script src="rebels.js"></script>
+  <script src="sd.js"></script>
+  <script src="np.js"></script>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+R.START = R.w('And if part', 3);
+    const END = 7.64, W = p => R.w(p, R.START - 0.1);
+    const Y = W('2027'), RES = W('resolution'), ORG = W('organized'), CRE = W('creative');
+    const P = NP.card('resolutions.txt · new year');
+    const yr = R.box('big', { parent: P, x: 11, y: 36, html: '2026', style: { fontSize: R.u(24) } });
+    R.text(yr, Y, '2027'); R.tl.set(yr, { color: '#F386A1' }, R.T(Y));
+    const rs = R.box('cap type h', { parent: P, x: 11, y: 62, html: 'RESOLUTIONS:' });
+    R.type(rs, RES, 28);
+    [['MORE ORGANIZED', ORG, 76], ['MORE CREATIVE', CRE, 92]].forEach(([s, t, y]) => {
+      const row = R.box('h', { parent: P, x: 11, y, w: 78, h: 11 });
+      R.box('', { parent: row, x: 0, y: 1, w: 8, h: 8, style: { border: 'calc(var(--u) * .5) solid var(--paper)' } });
+      const ck = R.box('h', { parent: row, x: 1.5, y: 2.5, w: 5, h: 5, style: { background: 'var(--accent)' } });
+      R.box('cap', { parent: row, x: 12, y: 1.5, html: s, style: { fontSize: R.u(7) } });
+      R.show(row, t - 0.35); R.show(ck, t + 0.1);
+      R.sfx('pop', t - 0.35, { vol: -9, layer: 'card' }); R.sfx('confirm', t + 0.1, { vol: -9, layer: 'card' });
+    });
+    R.box('mono2', { parent: P, x: 11, y: 126, html: '(on paper this time)' });
+    R.open(P, R.START + 0.05, { from: { x: 38, y: 78 }, sfx: 'sweep' });
+    R.sfx('stab', Y, { vol: -10, layer: 'card' });
+    R.done(END);
+  </script>
+</body>
+</html>

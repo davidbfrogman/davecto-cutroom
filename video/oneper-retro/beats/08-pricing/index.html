@@ -1,0 +1,80 @@
+<!doctype html>
+<!-- 08-pricing: "a pricing app with discount sliders and interactive charts."
+     app  Pricing.app · Corellian edition: Han's quote, 17,000 cr; on "discount sliders" he points and the slider runs to
+          15% while the price counts down to 14,450; on "interactive charts" the bars grow and a tooltip lands -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>08-pricing</title>
+  <link rel="stylesheet" href="retro.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="chewie.js"></script>
+  <script src="falcon.js"></script>
+  <script src="sw.js"></script>
+  <style>
+    .plate { overflow: hidden; }
+    .ink { background: var(--ink); color: var(--paper); }
+    .greyc { background: var(--grey); color: var(--paper); }
+    .pinkc { background: var(--accent); color: var(--ink); }
+    .dg { position: absolute; background-image: radial-gradient(var(--paper) 30%, transparent 34%); background-size: calc(var(--u) * 2.2) calc(var(--u) * 2.2); opacity: .09; }
+    .big { position: absolute; font-family: var(--f-display); font-weight: 700; letter-spacing: -0.06em; line-height: .82; white-space: nowrap; }
+    .cap { position: absolute; font: calc(var(--u) * 5.4)/1 var(--f-pixel); white-space: nowrap; }
+    .mono2 { position: absolute; font: 400 calc(var(--u) * 2.5)/1 var(--f-mono); letter-spacing: .05em; opacity: .7; white-space: nowrap; }
+    .lbl { position: absolute; font: calc(var(--u) * 3.4)/1 var(--f-pixel); white-space: nowrap; }
+    .mono { position: absolute; font: 400 calc(var(--u) * 2.6)/1.45 var(--f-mono); white-space: pre; }
+    .chipx { font-size: calc(var(--u) * 4.6); }
+    .stamp { font-size: calc(var(--u) * 5); border: var(--hair) solid var(--ink); background: var(--accent); color: var(--ink); box-shadow: calc(var(--u) * .5) calc(var(--u) * .5) 0 var(--ink-55); }
+    .bolt { position: absolute; background: var(--accent); border: calc(var(--u) * .2) solid var(--paper); }
+    .frame { position: absolute; border: var(--hair) solid var(--ink); }
+    .price { position: absolute; font-family: var(--f-display); font-weight: 700; letter-spacing: -0.05em; font-size: calc(var(--u) * 8); line-height: 1; white-space: nowrap; }
+    .kl { position: absolute; font: 400 calc(var(--u) * 2.4)/1 var(--f-mono); color: var(--ink-55); letter-spacing: .06em; white-space: nowrap; }
+    .track { position: absolute; background: var(--ink); }
+    .knob { position: absolute; width: calc(var(--u) * 2.4); height: calc(var(--u) * 4.4); background: var(--accent); border: var(--hair) solid var(--ink); }
+    .fill { position: absolute; background: var(--accent); }
+    .barc { position: absolute; bottom: 0; width: calc(var(--u) * 5); background: var(--win-2); border: var(--hair) solid var(--ink); border-bottom: none; }
+    .tip { position: absolute; background: var(--ink); color: var(--accent); font: calc(var(--u) * 3)/1 var(--f-pixel); padding: calc(var(--u) * .6) calc(var(--u) * 1); white-space: nowrap; }
+  </style>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = R.w("a pricing app", 17.9);
+    const END = 22.10, W = p => R.w(p, R.START - 0.1);
+    const PRICING = W('pricing'), DISC = W('discount'), SLID = W('sliders'), INTER = W('interactive'), CHARTS = W('charts');
+
+    const A = R.win({ title: 'Pricing.app · Corellian edition', right: 'v1.0', variant: 'paper', x: 9, y: 21, w: 82, h: 44, layer: 'app' });
+    const B = A.querySelector('.win__body');
+    R.open(A, R.START + 0.12, { from: { x: 50, y: 45 } });
+    const han = TK.box(['stand', 'point'], { parent: B, x: 1.5, y: 6, cell: .34, fn: TK.han });
+    TK.pose(han, [[R.START, 'stand'], [DISC - 0.1, 'point'], [CHARTS + 0.1, 'stand']], END);
+    R.box('kl', { parent: B, x: 32, y: 2, html: 'KESSEL RUN · QUOTE' });
+    const pr = R.box('price', { parent: B, x: 32, y: 4.6, html: '17,000 cr' });
+    R.box('kl', { parent: B, x: 32, y: 14.6, html: 'DISCOUNT' });
+    const pct = R.box('lbl', { parent: B, x: 70, y: 14, html: '0%' });
+    R.box('track', { parent: B, x: 45, y: 15.3, w: 22, h: .9 });
+    const fill = R.box('fill', { parent: B, x: 45, y: 15.3, w: 0, h: .9 });
+    const knob = R.box('knob', { parent: B, x: 44, y: 13.6 });
+    const KA = DISC + 0.1, KB = SLID + 0.45;
+    R.path(knob, [[KA, 44, 13.6], [KB, 59, 13.6]]);
+    R.every(R.START, END, t => { fill.style.width = R.u((R.clamp((t - KA) / (KB - KA)) * 15).toFixed(2)); });
+    R.count(pct, KA, KB - KA, 0, 15, v => `${Math.round(v)}%`);
+    R.count(pr, KA, KB - KA, 17000, 14450, v => `${(Math.round(v / 10) * 10).toLocaleString('en-US')} cr`);
+    for (let t = KA; t < KB; t += 0.13) R.sfx('select', t, { vol: -10, layer: 'app' });
+    R.sfx('coin', KB, { vol: -8, layer: 'app' });
+    // chart
+    const C = R.box('', { parent: B, x: 32, y: 20, w: 44, h: 15 });
+    R.box('rule', { parent: B, x: 32, y: 35, w: 44 });
+    const H = [5, 8, 6.5, 11, 9, 14];
+    const bars = H.map((h, i) => R.box('barc', { parent: C, x: 1 + i * 7, h: 0, style: i === 5 ? { background: 'var(--accent)' } : {} }));
+    R.every(R.START, END, t => bars.forEach((b, i) => { b.style.height = R.u((R.clamp((t - INTER - i * 0.07) / 0.35) * H[i]).toFixed(2)); }));
+    R.stagger(bars, INTER, INTER + 0.35, { sfx: 'tick', vol: -8 });
+    const tip = R.box('tip h', { parent: B, x: 51, y: 18, html: '▲ margin 31.4%' });
+    R.show(tip, CHARTS + 0.2); R.sfx('pop', CHARTS + 0.2, { vol: -6, layer: 'app' });
+    R.done(END);
+  </script>
+</body>
+</html>

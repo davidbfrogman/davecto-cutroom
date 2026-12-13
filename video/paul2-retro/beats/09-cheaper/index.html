@@ -1,0 +1,75 @@
+<!doctype html>
+<!-- 09-cheaper: "Because in a world where intelligence is just getting cheaper, knowing where to apply that
+     intelligence is getting more valuable."
+     chart  "world" → intelligence.csv opens; "intelligence" → the cost line steps down, $/answer counts
+            $20.00 → $0.0004; "knowing where" → the pink line climbs: knowing where to apply it; "valuable" → ▲ -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>09-cheaper</title>
+  <link rel="stylesheet" href="retro.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <style>
+    .win__body:has(> .plot) { overflow: hidden; }
+    .plot { border-left: var(--hair) solid var(--ink); border-bottom: var(--hair) solid var(--ink); }
+    svg.ch { position: absolute; left: 0; top: 0; overflow: visible; }
+    svg.ch polyline { fill: none; stroke-width: .9; stroke-linejoin: miter; }
+    .lbl { font: calc(var(--u) * 3.8)/1 var(--f-pixel); white-space: nowrap; color: var(--ink); }
+    .lbl.dim { color: var(--ink-55); }
+    .big { font: calc(var(--u) * 6)/1 var(--f-pixel); white-space: nowrap; color: var(--ink); }
+  </style>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = 44.6;
+    const END = 51.07, W = p => R.w(p, R.START - 0.1);
+    const A = R.win({ title: 'intelligence.csv', right: '2020 ▸ 2030', variant: 'paper', x: 9, y: 21, w: 82, h: 56, body: '', layer: 'chart' });
+    const ab = A.querySelector('.win__body');
+    R.open(A, W('world'), { from: { x: 52, y: 90 } });
+    const cost = R.box('big', { parent: ab, x: 2, y: 2, html: '$20.00' });
+    R.box('lbl dim', { parent: ab, x: 2, y: 8.4, html: 'cost per answer' });
+    // the plot, 72 x 28u, in its own svg units
+    const PX = 5, PY = 13, PW = 72, PH = 30;
+    R.box('plot', { parent: ab, x: PX, y: PY, w: PW, h: PH });
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('class', 'ch'); svg.setAttribute('viewBox', `0 0 ${PW} ${PH}`);
+    Object.assign(svg.style, { left: R.u(PX), top: R.u(PY), width: R.u(PW), height: R.u(PH) });
+    ab.append(svg);
+    const line = (pts, color) => {
+      const pl = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
+      pl.setAttribute('stroke', color); svg.append(pl);
+      return k => { const n = Math.max(1, Math.round(k * (pts.length - 1))); pl.setAttribute('points', pts.slice(0, n + 1).map(p => p.join(',')).join(' ')); };
+    };
+    // stepped: cost falls in drops, value climbs in steps
+    const down = [], up = [];
+    for (let i = 0; i <= 12; i++) {
+      const x = i * PW / 12, yd = 3 + (PH - 6) * (1 - Math.pow(0.72, i)) / (1 - Math.pow(0.72, 12));
+      down.push([x, yd]); if (i < 12) down.push([x + PW / 12, yd]);
+    }
+    for (let i = 0; i <= 12; i++) {
+      const x = i * PW / 12, yu = PH - 3 - (PH - 6) * Math.pow(i / 12, 1.6);
+      up.push([x, yu]); if (i < 12) up.push([x + PW / 12, yu]);
+    }
+    const dl = line(down, 'var(--ink)'), ul = line(up, 'var(--accent)');
+    dl(0); ul(0);
+    const I0 = W('intelligence'), CH = W('cheaper,');
+    R.every(I0, CH + 0.3, t => dl(R.clamp((t - I0) / (CH + 0.3 - I0))));
+    R.count(cost, I0, CH + 0.3 - I0, 0, 1, k => '$' + (20 * Math.pow(0.0004 / 20, k)).toFixed(k > 0.75 ? 4 : 2));
+    R.sfx('arpdown', I0 + 0.1, { vol: -11, layer: 'chart' });
+    const dlab = R.box('lbl dim h', { parent: ab, x: PX + PW - 31, y: PY + PH + 2.2, html: 'cost of intelligence' });
+    R.show(dlab, CH); R.sfx('pop', CH, { vol: -6, layer: 'chart' });
+    // knowing where to apply it
+    const K = W('knowing'), V = W('valuable.');
+    R.every(K, V, t => ul(R.clamp((t - K) / (V - K))));
+    R.sfx('arpup', K + 0.1, { vol: -11, layer: 'chart' });
+    const ulab = R.box('chip-inv h', { parent: ab, x: PX + 1.4, y: PY + PH + 1.6, html: '▲ knowing where to apply it' });
+    R.show(ulab, V); R.sfx('success', V, { vol: -6, layer: 'chart' });
+    R.done(END);
+  </script>
+</body>
+</html>

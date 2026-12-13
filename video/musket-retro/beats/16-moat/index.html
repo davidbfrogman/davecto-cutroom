@@ -1,0 +1,82 @@
+<!doctype html>
+<!-- 16-moat: You still gotta make sure that it remembered to put water in the moat.
+     castle  Castle.app · moat check: the finished castle over a dry moat; on "water" the moat fills, wave by wave
+     check   checklist: walls ✓ towers ✓ gate ✓ on "make sure", "moat ✗ EMPTY" flashes on "remembered", ✓ on "moat"
+     musk    Musketeer 03 on the bank, facing the castle: glass up on "make sure", salutes on "moat" -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>16-moat</title>
+  <link rel="stylesheet" href="retro.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="musk.js"></script>
+  <style>
+    .plate { overflow: hidden; }
+    .ink { background: var(--ink); color: var(--paper); }
+    .dg { position: absolute; background-image: radial-gradient(var(--paper) 30%, transparent 34%); background-size: calc(var(--u) * 2.2) calc(var(--u) * 2.2); opacity: .09; }
+    .big { position: absolute; font-family: var(--f-display); font-weight: 700; letter-spacing: -0.06em; line-height: .82; white-space: nowrap; }
+    .cap { position: absolute; font: calc(var(--u) * 5.4)/1 var(--f-pixel); white-space: nowrap; }
+    .mono2 { position: absolute; font: 400 calc(var(--u) * 2.5)/1 var(--f-mono); letter-spacing: .05em; opacity: .7; white-space: nowrap; }
+    .lbl { position: absolute; font: calc(var(--u) * 4.6)/1 var(--f-pixel); white-space: nowrap; }
+    .sm { position: absolute; font: calc(var(--u) * 3.6)/1 var(--f-pixel); white-space: nowrap; }
+    .mono { position: absolute; font: 400 calc(var(--u) * 2.3)/1.5 var(--f-mono); white-space: pre; }
+    .abs { position: absolute; }
+    .chipx { position: absolute; font-size: calc(var(--u) * 4.6); }
+    .stamp { position: absolute; font: calc(var(--u) * 5)/1 var(--f-pixel); padding: calc(var(--u) * .5) calc(var(--u) * 1); border: var(--hair) solid var(--ink); background: var(--accent); color: var(--ink); box-shadow: calc(var(--u) * .5) calc(var(--u) * .5) 0 var(--ink-55); white-space: nowrap; }
+    .portrait { position: absolute; background: var(--win); border: var(--hair) solid var(--paper); }
+    .fchip { position: absolute; font: calc(var(--u) * 3.6)/1 var(--f-pixel); color: var(--ink); padding: calc(var(--u) * .4) calc(var(--u) * .8); white-space: nowrap; }
+    .bar { position: absolute; background: var(--accent); height: calc(var(--u) * .6); }
+
+    .ck { position: absolute; left: 0; font: calc(var(--u) * 3.5)/1 var(--f-pixel); white-space: nowrap; }
+    .water { position: absolute; background: #4A8FD6; overflow: hidden; }
+    .water i { position: absolute; left: 0; right: 0; height: calc(var(--u) * .8); background: #A9D2F5; }
+
+  </style>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+
+    R.START = R.w('you still', 42.5);
+    const END = 46.02, W = p => R.w(p, R.START - 0.1);
+    const MAKE = W('make'), REM = W('remembered'), WATER = W('water'), MOAT = W('moat');
+    const A = R.win({ title: 'Castle.app', right: 'moat check', variant: 'paper', x: 9, y: 21, w: 58, h: 47, layer: 'castle' });
+    const AB = A.querySelector('.win__body');
+    const CELL = .8, X0 = 2.4, Y0 = 1.2;
+    R.box('', { parent: AB, x: X0, y: Y0, html: R.pix(MK.castle({ moat: true }), CELL) });
+    // water fills the trench (grid rows 41–47 inside the outline), with two wave lines riding on top
+    const WY = Y0 + 41 * CELL, WH = 7 * CELL;
+    const wat = R.box('water h', { parent: AB, x: X0, y: WY, w: 64 * CELL, h: 0, html: '<i></i><i></i>' });
+    const waves = [...wat.querySelectorAll('i')];
+    R.open(A, R.START + 0.1, { from: { x: 44, y: 80 } });
+    R.show(wat, WATER);
+    R.every(WATER, END, t => {
+      const k = Math.round(R.clamp((t - WATER) / (MOAT + 0.15 - WATER)) * 7) / 7;
+      wat.style.top = R.u((WY + WH * (1 - k)).toFixed(2)); wat.style.height = R.u((WH * k).toFixed(2));
+      const ph = Math.floor(t * 7.5) % 4;
+      waves.forEach((w, i) => { w.style.top = R.u((0.6 + i * 2.6).toFixed(1)); w.style.left = R.u(((ph + i * 2) % 4 * 1.6 - 3).toFixed(1)); w.style.right = R.u((3 - (ph + i * 2) % 4 * 1.6).toFixed(1)); w.style.opacity = i ? .55 : 1; });
+    });
+    for (let i = 0; i < 4; i++) R.sfx('blip', WATER + i * 0.18, { freq: 300 + i * 90, vol: -12, layer: 'castle' });
+    R.sfx('fairy', MOAT - 0.1, { vol: -12, layer: 'castle' });
+    const C = R.win({ title: 'checklist', right: '', variant: 'grey', x: 69, y: 21, w: 22, h: 21, layer: 'check' });
+    const CB = C.querySelector('.win__body');
+    const items = ['walls  ✓', 'towers ✓', 'gate   ✓'].map((s, i) => R.box('ck h', { parent: CB, x: 1, y: .4 + i * 3.2, html: s }));
+    const moat = R.box('ck h', { parent: CB, x: 1, y: .4 + 3 * 3.2, html: 'moat   ?' });
+    R.open(C, R.START + 0.25, { from: { x: 40, y: 45 } });
+    R.stagger(items, MAKE, MAKE + 0.4, { sfx: 'tick', vol: -6, layer: 'check' });
+    R.show(moat, REM); R.text(moat, REM, 'moat ✗ EMPTY'); R.tl.set(moat, { color: 'var(--accent)', backgroundColor: 'var(--ink)' }, R.T(REM));
+    R.sfx('alert', REM, { vol: -9, layer: 'check' });
+    R.text(moat, MOAT, 'moat   ✓'); R.tl.set(moat, { color: 'var(--ink)', backgroundColor: 'transparent' }, R.T(MOAT));
+    R.sfx('success', MOAT + 0.05, { vol: -8, layer: 'check' });
+    const m = MK.box(['stand', 'spy', 'salute'], { v: 3, x: 68.5, y: 41.2, cell: .3, layer: 'musk' });
+    m.style.transform = 'scaleX(-1)';
+    MK.pose(m, [[R.START, 'stand'], [MAKE, 'spy'], [MOAT, 'salute']], END);
+    R.open(m, R.START + 0.35, { from: { x: 60, y: 60 }, sfx: false });
+    R.done(END);
+  </script>
+</body>
+</html>

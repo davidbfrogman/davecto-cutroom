@@ -25,6 +25,7 @@ One page for the whole workflow, no terminal needed:
   it (transcript, faces). **Type a path…** does the same from a pasted path.
   Per card: open the editor, lint, contact sheet, render draft / final, play the render, re-transcribe,
   reveal in Finder, delete (the project folder goes to the Trash; the video is never touched).
+- **Finals are kept safe**: every final render of the whole video is also copied to `~/finals/<project>.mp4` (replacing that project's last final), since `out/` is gitignored and goes with its folder. `RETRO_FINALS` sets another folder.
 - **Jobs** (new, transcribe, lint, contact sheet, render) run in the Studio's server with live progress
   and a Cancel button. One render at a time; the rest wait their turn.
 - **Editor** (open a card): play, toggle, drag, size, retime, sounds, undo. Plus **Render** (draft or final,
@@ -64,7 +65,7 @@ retro new ~/Videos/MyReel.mov         # makes ~/Videos/MyReel-retro/: transcript
 cd ~/Videos/MyReel-retro
 # ask Claude: "add retro animations to this" (it follows retro/GUIDE.md)
 retro preview                         # this project in the Studio's editor
-retro render                          # → out/MyReel-retro.mp4 (1440x2560, sounds mixed in)
+retro render                          # → out/MyReel-retro.mp4 (1440x2560, sounds mixed in), copied to ~/finals/MyReel-retro.mp4
 ```
 
 ## Tweaking

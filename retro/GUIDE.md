@@ -13,8 +13,8 @@ plumbing, and don't re-derive anything this file already says.
 1. `retro new <video>`: makes `<video>-retro/` next to it, transcribes (words.json), finds faces
    and scene cuts (faces.json) and prints the free space per scene. ~1 min.
 2. `retro words`: the transcript, one phrase per line with start times. Split it into beats: one
-   idea per beat, roughly 2–8 s, back to back so the whole video is covered. Scene cuts
-   (`retro layout`) are good beat edges.
+   idea per beat, **about 3 s each** (see › Cadence below), back to back so the whole video is covered.
+   Scene cuts (`retro layout`) are good beat edges.
 3. Per beat: `retro beat 03-ton-smarter "a ton smarter" [--to "next phrase"|secs]`. It snaps the
    start to a scene cut within 0.5 s, ends at the next cut (or `--to`), and writes into the file:
    the beat's words with times, its cuts, and its **free space through time** (worst case, in u).
@@ -46,6 +46,31 @@ Don't loop on near-misses: an overlap under 10% of the face zone (`MINOR_FACE`, 
 these") and Instagram-zone flags are theirs. Say in your summary which ones are left so they know where to look.
 Same for their follow-up notes: make the change, check the beats you touched, and stop; no re-linting the whole
 video or re-rendering per tweak.
+
+## Cadence: a new visual every ~3 s (the user's, Dec 2026)
+
+The spec1/spec2 videos tested it and it kept viewers watching, so it's the default for every video: **something new
+on screen roughly every 3 seconds**. Loosely: land each change on a word, not on exact 3 s marks; 2.5–4 s beats are
+fine, and a longer beat is fine if something inside it visibly changes every ~1.5 s. A 55 s video gets ~18 beats.
+Mix two kinds:
+- **Windows** above the head (the usual beats), several layers each.
+- **Full-screen text cards** every second or third beat: kinetic type that animates what's being said (the key words
+  landing on their spoken times, a counter, a checklist, a slider). Each card is its **own beat** with **one layer**
+  (`card`): a plate the size of the frame (`R.box('plate h', { x: 0, y: 0, w: 100, h: 177.78, layer: 'card' })`)
+  with everything as its children, opened with `R.open(plate, t, { from: <face centre> })`. One layer so the user can
+  move, shrink or retime the whole card in the Studio. Covering the face is the point, so give card beats
+  `"allow": ["face", "safe"]` in retro.json (card beats only: the windows keep their face check), and keep the card
+  in front (window beats go behind the speaker: see › Placement rules). Keep the card's
+  content inside x 9–91, y 22–138, with crop marks and a small mono caption at the top.
+
+**Card backgrounds: dark enough for white captions.** The user adds white captions over the finished video. On a
+light card they'd have to flip every caption to black and back, so a full-screen card's background is only:
+- **ink** `var(--ink)` (#1E1E1E), or **grey** `var(--grey)` (#858585), or **pink** `var(--accent)` (#F386A1, the
+  lightest allowed: white still reads on it);
+- a pattern on one of those is fine if it's subdued (the faint paper dot grid at ~9% opacity).
+Never paper, `--win` or `--win-2` (#FEFEFE / #DEDEDE / #C4C4C4) as a card background: a rule of thumb is "darker than
+pink". Small paper boxes *inside* a card (a comment field, a document sheet, a task chip) are fine as long as most of
+the frame stays dark. This is only for full-screen cards; windows over the video keep their paper and grey bodies.
 
 ## Timing tweaks (the user's, in retro.json)
 
@@ -107,6 +132,10 @@ beats probed so far (out/.probe), so lint again after writing a beat in a projec
   `retro zones` and the `retro beat` notes do it).
 - **Prefer the space above the head.** Below the chest is fine. Covering an on-screen card or
   prop is fine. The sides work when the face is centred and small.
+- **Windows behind, cards in front** (the user, Dec 2026). Every fly-in animation (each layer of a window beat:
+  the window, its characters, stamps, ships) goes **behind the speaker**: list all of the beat's layers in
+  retro.json `"behind"` when you write it. Full-screen **cards stay fully in front** (never in `behind`), so the
+  speaker is never cut out over a card. Check `retro frames` once for bad matte edges (fast hands, props).
 - Instagram UI: keep graphics in x 0–86u and y 20u to (frame height − 37u) (bottom = 140u at 9:16).
 - `retro layout` prints, per scene, the face box and the free rectangles (above / below / left /
   right) in u, **worst case over the scene**. `retro zones [from] [to]` shows the same through time
@@ -276,6 +305,8 @@ are real-time only, so build your own with `R.every` if you need them.
   on a child beats a `visibility: hidden` parent.
 - Content that should overflow on purpose (a conveyor running off the edge) goes inside its own
   `overflow: hidden` box, or gets `data-bleed` so the clip check skips it.
+- Spoken numbers ("1.", "2.", "Four"): `retro beat … --to "1"` reads a bare number as seconds, and "2" also
+  matches "2027". Check the notes' time range, and set `R.START = R.w('2', 17.5)` / `END` by hand when it's off.
 - A phrase can match a later sentence: pass `after` (`W('and', pa)`), and lint's timing check
   catches the ones that land past the beat's end.
 - Keep windows inside the free space at their largest (the zoom trail starts at `from`; put

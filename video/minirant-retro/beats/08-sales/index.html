@@ -1,0 +1,67 @@
+<!doctype html>
+<!-- 08-sales: "if you're in sales, it's managing leads and pipeline"
+     role  "▶ SALES" chip
+     beam  Falcon · tractor beam: Chewie works the hull; leads drift below the ship; on "leads" a pink tractor beam
+           locks on and pulls one up into the Falcon; on "pipeline" it drops into the cargo hold, marked PIPELINE,
+           and the $ in pipeline counts up -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>08-sales</title>
+  <link rel="stylesheet" href="retro.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="tinker.js"></script>
+  <script src="chewie.js"></script>
+  <script src="falcon.js"></script>
+  <style>
+    .role { font-size: calc(var(--u) * 5.4); }
+    .beam { position: absolute; background: repeating-linear-gradient(0deg, var(--accent) 0 calc(var(--u) * .8), transparent calc(var(--u) * .8) calc(var(--u) * 1.6)); opacity: .75; }
+    .hold { position: absolute; border: var(--hair) solid var(--ink); background: var(--win); }
+    .hold b { position: absolute; left: 0; right: 0; top: 0; background: var(--ink); color: var(--paper); font: 400 calc(var(--u) * 3.4)/1 var(--f-pixel); padding: calc(var(--u) * .4) calc(var(--u) * 1) calc(var(--u) * .7); }
+    .lbl { position: absolute; font: calc(var(--u) * 3.4)/1 var(--f-pixel); white-space: nowrap; }
+  </style>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = R.w("if you're in sales", 23);
+    const END = 27.18, W = p => R.w(p, R.START - 0.1);
+    const SALES = W('sales'), LEADS = W('leads'), PIPE = W('pipeline');
+
+    const role = R.box('chip-inv role h', { x: 9, y: 20.5, html: '▶ SALES', layer: 'role' });
+    R.show(role, SALES); R.sfx('pop', SALES, { vol: -5, layer: 'role' });
+
+    const A = R.win({ title: 'Millennium Falcon · tractor beam', right: 'cargo', variant: 'paper', x: 9, y: 28, w: 82, h: 33, layer: 'beam' });
+    const B = A.querySelector('.win__body');
+    R.open(A, R.START + 0.15, { from: { x: 50, y: 80 } });
+    const FC = .3, FX = 15, FY = .6;
+    R.box('', { parent: B, x: FX, y: FY, html: R.pix(TK.falcon(), FC) });
+    const ch = TK.chewieBox({ parent: B, x: 0, y: 0, cell: .27 });
+    TK.act(ch, [[R.START, 'down'], [SALES, 'work'], [PIPE + 0.2, 'up']], END, { layer: 'beam' });
+    const P = TK.ICON.person.map(r => r.replace(/k/g, 'n'));
+    // leads drifting below
+    const leads = [[19, 21.5], [27, 22], [35, 21]].map(([x, y]) => R.box('', { parent: B, x, y, html: R.pix(P, .8) }));
+    R.every(R.START, END, t => leads.forEach((l, i) => { l.style.top = R.u(([21.5, 22, 21][i] + Math.sin(t * 3 + i * 2) * .5).toFixed(2)); }));
+    // the cargo hold
+    const hold = R.box('hold', { parent: B, x: 50, y: 7, w: 26, h: 16, html: '<b>CARGO · PIPELINE</b>' });
+    const cash = R.box('lbl', { parent: hold, x: 1, y: 6, html: '$12,400' });
+    const inHold = [0, 1, 2].map(i => R.box(i < 2 ? '' : 'h', { parent: hold, x: 15 + i * 3.2, y: 9.5, html: R.pix(P, .7) }));
+    // the beam: from the ship down to the lead, then the lead rides it up and across into the hold
+    const beam = R.box('beam h', { parent: B, x: 26.2, y: 15, w: 4.6, h: 7 });
+    R.show(beam, LEADS - 0.15); R.hide(beam, LEADS + 0.45);
+    const caught = R.box('h', { parent: B, x: 27, y: 22, html: R.pix(P, .8) });
+    R.hide(leads[1], LEADS); R.show(caught, LEADS);
+    R.path(caught, [[LEADS, 27, 22], [LEADS + 0.4, 27, 9], [PIPE - 0.1, 27, 9], [PIPE + 0.25, 66, 16.5]]);
+    R.hide(caught, PIPE + 0.3); R.show(inHold[2], PIPE + 0.3);
+    R.sfx('charge', LEADS - 0.15, { vol: -6, layer: 'beam' });
+    R.sfx('pipe', PIPE + 0.2, { vol: -5, layer: 'beam' });
+    R.count(cash, PIPE + 0.3, 0.25, 12400, 18900, v => '$' + Math.round(v).toLocaleString('en-US'));
+    R.sfx('coin', PIPE + 0.45, { vol: -6, layer: 'beam' });
+    R.done(END);
+  </script>
+</body>
+</html>

@@ -1,0 +1,48 @@
+<!doctype html>
+<!-- 10-favorite: "Three, and this one's probably my favorite,"
+     card  FULL SCREEN (one layer, ink). A big 3 and Han; "I've got a bad feeling about this" lands line by line, but
+           "bad" is struck for a pink "good"; Han points on "favorite" and ★ MY FAVORITE stamps -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>10-favorite</title>
+  <link rel="stylesheet" href="retro.css" />
+  <link rel="stylesheet" href="sd.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="chewie.js"></script>
+  <script src="falcon.js"></script>
+  <script src="sw.js"></script>
+  <script src="sd.js"></script>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = R.w('Three, and', 30.9);
+    const END = 33.36, W = p => R.w(p, R.START - 0.1);
+    const THIS = W('this'), PROB = W('probably'), MY = W('my'), FAV = W('favorite');
+    const P = R.box('plate ink h', { x: 0, y: 0, w: 100, h: 177.78, layer: 'card' });
+    R.box('dg', { parent: P, x: 0, y: 0, w: 100, h: 177.78 });
+    R.box('crop', { parent: P, x: 8, y: 24, w: 84, h: 114, html: '<b></b>'.repeat(4) });
+    R.box('mono2', { parent: P, x: 11, y: 27.5, html: "no.3 · the captain's pick" });
+    const n3 = R.box('big h', { parent: P, x: 10, y: 33, html: '3', style: { fontSize: R.u(30), color: 'var(--accent)' } });
+    R.box('sheet', { parent: P, x: 54, y: 31, w: 27, h: 46, style: { background: 'var(--win-2)' } });
+    const han = TK.box(['stand', 'point'], { parent: P, x: 56.5, y: 33, cell: .5, fn: TK.han });
+    TK.pose(han, [[R.START, 'stand'], [FAV, 'point']], END);
+    const l1 = R.box('big h', { parent: P, x: 10, y: 82, html: "I've got a", style: { fontSize: R.u(8.5) } });
+    const l2 = R.box('big h', { parent: P, x: 10, y: 91, html: '<span class="struck" style="opacity:.55">bad</span> <span class="ac">good</span> feeling', style: { fontSize: R.u(8.5) } });
+    const l3 = R.box('big h', { parent: P, x: 10, y: 100, html: 'about this.', style: { fontSize: R.u(8.5) } });
+    const fav = R.box('stamp h', { parent: P, x: 10, y: 114, html: '★ my favorite' });
+
+    R.open(P, R.START + 0.05, { from: { x: 53, y: 89 }, sfx: 'sweep' });
+    R.show(n3, R.START + 0.12); R.sfx('stab', R.START + 0.12, { vol: -11, layer: 'card' });
+    R.show(l1, THIS); R.show(l2, PROB); R.show(l3, MY);
+    [THIS, PROB, MY].forEach(t => R.sfx('talk', t, { vol: -12, layer: 'card' }));
+    R.show(fav, FAV); R.sfx('heart', FAV, { vol: -9, layer: 'card' });
+    R.done(END);
+  </script>
+</body>
+</html>

@@ -1,0 +1,53 @@
+<!doctype html>
+<!-- 14-first-turn: "Because your first turn with your AI coding agent"
+     card  FULL SCREEN (one layer). An ink card: "your" small, a huge pink "01" on "first", TURN on "turn",
+           then a strip of turns 01…12 where only 01 is lit; "> with your AI coding agent" types -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>14-first-turn</title>
+  <link rel="stylesheet" href="retro.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <style>
+    .plate { background: var(--ink); color: var(--paper); overflow: hidden; }
+    .pdots { position: absolute; inset: 0; background-image: radial-gradient(var(--paper) 30%, transparent 33%);
+      background-size: calc(var(--u) * 1.5) calc(var(--u) * 1.5); opacity: .09; }
+    .big { position: absolute; font-family: var(--f-display); font-weight: 700; letter-spacing: -0.06em; line-height: .8; white-space: nowrap; }
+    .cap { position: absolute; font: calc(var(--u) * 5.4)/1 var(--f-pixel); white-space: nowrap; color: var(--accent); }
+    .micro2 { position: absolute; font: 400 calc(var(--u) * 2.5)/1 var(--f-mono); letter-spacing: .05em; color: rgba(254, 254, 254, .55); white-space: nowrap; }
+    .strip { position: absolute; display: grid; grid-template-columns: repeat(6, 1fr); gap: calc(var(--u) * 1.2); }
+    .strip i { font: normal calc(var(--u) * 4.4)/1 var(--f-pixel); text-align: center; padding: calc(var(--u) * 1) 0 calc(var(--u) * 1.3);
+      border: var(--hair) solid rgba(254, 254, 254, .35); color: rgba(254, 254, 254, .35); }
+    .strip i.one { border-color: var(--accent); background: var(--accent); color: var(--ink); }
+  </style>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = R.w('Because your first', 41);
+    const END = 45.26, W = p => R.w(p, R.START - 0.1);
+    const P = R.box('plate h', { x: 0, y: 0, w: 100, h: 177.78, layer: 'card' });
+    R.box('pdots', { parent: P, x: 0, y: 0, w: 100, h: 177.78 });
+    R.box('crop', { parent: P, x: 8, y: 24, w: 84, h: 114, html: '<b></b>'.repeat(4), style: { color: '#FEFEFE' } });
+    R.box('micro2', { parent: P, x: 11, y: 27, html: 'session.log · turn counter' });
+    const your = R.box('big h', { parent: P, x: 11, y: 35, html: 'your first', style: { fontSize: R.u(9.5) } });
+    const one = R.box('big h', { parent: P, x: 8.5, y: 46, html: '01', style: { fontSize: R.u(44), color: '#F386A1' } });
+    const turn = R.box('big h', { parent: P, x: 10.5, y: 83, html: 'TURN', style: { fontSize: R.u(20) } });
+    const strip = R.box('strip', { parent: P, x: 11, y: 104, w: 78,
+      html: Array.from({ length: 12 }, (_, i) => `<i class="h${i ? '' : ' one'}">${String(i + 1).padStart(2, '0')}</i>`).join('') });
+    const cmd = R.box('cap type', { parent: P, x: 11, y: 127, html: '&gt; with your AI coding agent' });
+
+    R.open(P, W('your'), { from: { x: 44, y: 100 }, sfx: 'sweep' });
+    R.show(your, W('your'));
+    R.show(one, W('first')); R.sfx('neon', W('first'), { vol: -10, layer: 'card' });
+    R.show(turn, W('turn')); R.sfx('kick', W('turn'), { vol: -4, layer: 'card' });
+    R.stagger(strip.querySelectorAll('i'), W('turn') + 0.2, W('with') + 0.15, { sfx: 'tick', vol: -12, every: 3, layer: 'card' });
+    R.type(cmd, W('your', W('with')), 24);
+    R.done(END);
+  </script>
+</body>
+</html>

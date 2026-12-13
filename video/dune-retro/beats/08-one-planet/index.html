@@ -1,0 +1,103 @@
+<!doctype html>
+<!-- 08-one-planet: "Paul knows he doesn't have to control every other planet in the universe. He just needs to
+     control the one planet that everybody else depends on."
+     map  "Paul knows" → Imperium.map opens; "every other planet" → eleven planets land, "control all 11?";
+          "universe" → no.; "one planet" → Arrakis lands in the middle, pink; "depends on" → a supply line from
+          every planet runs to it, spice supply counts to 100.0%
+     spice "He just" → spice.mov opens below: Paul's hand goes into the sand and comes up full of spice;
+           "depends on" → chip: SPICE · everyone needs it -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>08-one-planet</title>
+  <link rel="stylesheet" href="retro.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="film.js"></script>
+  <style>
+    .win__body:has(> .head) { overflow: hidden; }
+    .head { font: calc(var(--u) * 4)/1 var(--f-pixel); white-space: nowrap; color: var(--ink); }
+    .head.r { color: var(--ink-55); text-align: right; }
+    svg.lines { position: absolute; left: 0; top: 0; overflow: visible; }
+    .win__body:has(> .film) { padding: 0; overflow: hidden; }
+    .film .chip-inv { position: absolute; left: 0; bottom: 0; font-size: calc(var(--u) * 3.6); }
+    svg.lines line { stroke: var(--ink); stroke-width: .35; stroke-dasharray: 1 .8; }
+  </style>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = R.w("Paul knows", 0);
+    const END = 45.10, W = p => R.w(p, R.START - 0.1);
+    const disc = (d, fill, ring = 'k', band = null) => {
+      const rows = [], r = d / 2;
+      for (let y = 0; y < d; y++) {
+        let s = '';
+        for (let x = 0; x < d; x++) {
+          const dx = x + .5 - r, dy = y + .5 - r, q = Math.hypot(dx, dy);
+          s += q > r ? '.' : q > r - 1.1 ? ring : band && band(dx, dy, r) ? 'w' : fill;
+        }
+        rows.push(s);
+      }
+      return rows;
+    };
+    const A = R.win({ title: 'Imperium.map', right: 'sector 7', variant: 'paper', x: 9, y: 21, w: 82, h: 41, body: '', layer: 'map' });
+    const ab = A.querySelector('.win__body');
+    const head = R.box('head', { parent: ab, x: 1.4, y: 1.4, html: '&gt; control every planet?' });
+    const tally = R.box('head r', { parent: ab, x: 50, y: 1.4, w: 29, html: '' });
+    R.open(A, W('Paul knows'), { from: { x: 54, y: 72 } });
+    // the planets, scattered around the middle
+    const CX = 40.3, CY = 19.5;
+    const PL = [[6, 9], [17, 26], [8, 27], [22, 8], [24, 17], [55, 8], [66, 25], [73, 10], [53, 28], [61, 15.5], [10, 16]];
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('class', 'lines'); svg.setAttribute('viewBox', '0 0 80.6 34'); svg.style.width = R.u(80.6); svg.style.height = R.u(34);
+    ab.append(svg);
+    const planets = PL.map(([x, y], i) => {
+      const d = 9 + (i % 3);
+      const ln = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      const c = d * .5 / 2;
+      ln.setAttribute('x1', x + c); ln.setAttribute('y1', y + c); ln.setAttribute('x2', x + c); ln.setAttribute('y2', y + c);
+      svg.append(ln);
+      const el = R.box('h', { parent: ab, x, y, html: R.pix(disc(d, i % 2 ? 'w' : 'p'), .5) });
+      el._ln = ln; el._c = [x + c, y + c];
+      return el;
+    });
+    const EV = W('every other planet'), UN = W('universe.');
+    R.stagger(planets, EV, UN - 0.1, { sfx: 'tick', vol: -6 });
+    planets.forEach((p, i) => R.text(tally, EV + (UN - 0.1 - EV) * i / (planets.length - 1), `planets: ${i + 1}`));
+    R.text(head, UN, '> control every planet? no.');
+    R.sfx('cancel', UN, { vol: -6, layer: 'map' });
+    // Arrakis
+    const ONE = W('one planet'), AD = 26, AC = .5;
+    const ark = R.box('h', { parent: ab, x: CX - AD * AC / 2, y: CY - AD * AC / 2 + 1, html: R.pix(disc(AD, 'n', 'k', (dx, dy, r) => Math.hypot(dx + r * .45, dy + r * .45) > r * 1.25), AC) });
+    const tag = R.box('chip-inv h', { parent: ab, x: CX - 9, y: CY + AD * AC / 2 + 1.6, html: 'ARRAKIS' });
+    R.text(head, W('He just'), '> control the one that matters');
+    R.show(ark, ONE); R.flash(ark, ONE, 2); R.show(tag, ONE);
+    R.sfx('stab', ONE, { vol: -6, layer: 'map' });
+    // everybody depends on it
+    const DEP = W('everybody'), ON = W('on.', DEP);
+    planets.forEach((p, i) => {
+      const t = DEP + (ON - DEP) * i / (planets.length - 1);
+      R.every(t, t + 0.2, k => {
+        const f = R.clamp((k - t) / 0.2);
+        p._ln.setAttribute('x2', R.lerp(p._c[0], CX, f)); p._ln.setAttribute('y2', R.lerp(p._c[1], CY + 1, f));
+      });
+      if (i % 2 === 0) R.sfx('blip', t, { vol: -10, freq: 500 * 2 ** (i / 10), layer: 'map' });
+    });
+    R.count(tally, DEP, ON - DEP + 0.1, 0, 100, v => `spice: ${v.toFixed(1)}%`);
+    R.sfx('chest', ON, { vol: -9, layer: 'map' });
+    // ---- spice: what Arrakis has that nobody else does ----
+    const HJ = W('He just');
+    const S = R.win({ title: 'spice.mov', right: 'Arrakis · only source', variant: 'paper', x: 13, y: 107.5, w: 74, h: 33, body: '', layer: 'spice' });
+    const sf = R.film('spice', 51, HJ, END, { parent: S.querySelector('.win__body'), x: 0, y: 0, w: 72.6, h: 26 });
+    R.open(S, HJ, { from: { x: 55, y: 96 } });
+    R.sfx('shimmer', HJ + 1.2, { vol: -12, layer: 'spice' });
+    const sc = R.box('chip-inv h', { parent: sf, html: 'SPICE · everyone needs it' });
+    R.show(sc, R.w('depends', HJ)); R.sfx('pop', R.w('depends', HJ), { vol: -5, layer: 'spice' });
+    R.done(END);
+  </script>
+</body>
+</html>

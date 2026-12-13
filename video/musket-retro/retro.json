@@ -1,0 +1,200 @@
+{
+  "video": "../musket.mov",
+  "size": "1440x2560",
+  "sfxGain": 0,
+  "zoom": "auto",
+  "beats": {
+    "01-paying": {
+      "on": true,
+      "zoom": {
+        "kind": "pop",
+        "to": 1.25
+      },
+      "behind": [
+        "squad"
+      ],
+      "scale": {
+        "squad": 0.9
+      },
+      "move": {
+        "squad": [
+          0,
+          -0.5
+        ]
+      }
+    },
+    "02-musketeers": {
+      "on": true,
+      "allow": [
+        "face",
+        "safe"
+      ]
+    },
+    "03-skipping": {
+      "on": true,
+      "ltime": {
+        "bugs": {
+          "retime": [
+            6.591,
+            8.02
+          ]
+        }
+      }
+    },
+    "04-dave": {
+      "on": true,
+      "scale": {
+        "build": 0.7
+      },
+      "move": {
+        "build": [
+          -9,
+          -7
+        ]
+      }
+    },
+    "05-one": {
+      "on": true,
+      "allow": [
+        "face",
+        "safe"
+      ]
+    },
+    "06-house": {
+      "on": true,
+      "zoom": {
+        "kind": "auto",
+        "to": 1.25,
+        "punch": [
+          {
+            "t": 16.52,
+            "dur": 1.2,
+            "by": 1.15
+          }
+        ]
+      },
+      "behind": [
+        "house",
+        "inspector",
+        "stamp"
+      ]
+    },
+    "07-second": {
+      "on": true
+    },
+    "08-junior": {
+      "on": true,
+      "zoom": {
+        "kind": "auto",
+        "to": 1.25,
+        "punch": [
+          {
+            "t": 22.12,
+            "dur": 1.2,
+            "by": 1.15
+          }
+        ]
+      },
+      "behind": [
+        "code",
+        "musk"
+      ]
+    },
+    "09-two": {
+      "on": true,
+      "allow": [
+        "face",
+        "safe"
+      ]
+    },
+    "10-ingredients": {
+      "on": true,
+      "behind": [
+        "kitchen",
+        "units"
+      ]
+    },
+    "11-dish": {
+      "on": true,
+      "allow": [
+        "face",
+        "safe"
+      ]
+    },
+    "12-priority": {
+      "on": true,
+      "scale": {
+        "plan": 0.75
+      },
+      "move": {
+        "musk": [
+          5,
+          -4
+        ]
+      }
+    },
+    "13-journey": {
+      "on": true,
+      "behind": [
+        "journey",
+        "pass"
+      ]
+    },
+    "14-three": {
+      "on": true,
+      "allow": [
+        "face",
+        "safe"
+      ]
+    },
+    "15-castle": {
+      "on": true,
+      "behind": [
+        "castle",
+        "clock"
+      ]
+    },
+    "16-moat": {
+      "on": true,
+      "behind": [
+        "castle",
+        "check",
+        "musk"
+      ]
+    },
+    "17-pager": {
+      "on": true,
+      "allow": [
+        "face",
+        "safe"
+      ]
+    },
+    "18-comment": {
+      "on": true,
+      "behind": [
+        "trio",
+        "comment"
+      ],
+      "ltime": {
+        "trio": {
+          "crop": [
+            52.0066667,
+            54.2
+          ]
+        },
+        "comment": {
+          "crop": [
+            50.04,
+            54.2
+          ]
+        }
+      },
+      "time": {
+        "retime": [
+          50.04,
+          54.3
+        ]
+      }
+    }
+  }
+}

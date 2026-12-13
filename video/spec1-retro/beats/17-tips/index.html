@@ -1,0 +1,51 @@
+<!doctype html>
+<!-- 17-tips: "10 other tips on how you can build better specifications"
+     tips     tips.txt: ten numbered tip rows fill in on "10 other tips", the title counts 0/10 → 10/10
+     quality  spec.quality: a bar steps up and turns pink on "better specifications" -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>17-tips</title>
+  <link rel="stylesheet" href="retro.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <style>
+    .tips { display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--u) * 1.2) calc(var(--u) * 2.4); }
+    .tp { display: flex; align-items: center; gap: calc(var(--u) * 1.4); font: calc(var(--u) * 4.4)/1 var(--f-pixel); height: calc(var(--u) * 4.8); }
+    .tp b { font-weight: 400; background: var(--ink); color: var(--accent); padding: 0 calc(var(--u) * .7) calc(var(--u) * .3); }
+    .tp i { display: block; flex: 1; height: calc(var(--u) * 1.8); background: var(--win-2); }
+    .q { display: flex; align-items: center; gap: calc(var(--u) * 1.6); font: calc(var(--u) * 4)/1 var(--f-pixel); white-space: nowrap; }
+    .q .seg { flex: 1; }
+    .seg i { height: calc(var(--u) * 3.2); }
+  </style>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = R.w('10 other tips', 50);
+    const END = 53.78, W = p => R.w(p, R.START - 0.1);
+    const A = R.win({ title: 'tips.txt', right: '0/10', variant: 'paper', x: 9, y: 22, w: 82, h: 'auto', layer: 'tips',
+      body: `<div class="tips">${Array.from({ length: 10 }, (_, i) => `<div class="tp h"><b>${String(i + 1).padStart(2, '0')}</b><i style="max-width:${[88, 70, 95, 62, 80, 74, 92, 66, 84, 77][i]}%"></i></div>`).join('')}</div>` });
+    const right = A.querySelector('.win__bar .r');
+    R.open(A, R.START + 0.05, { from: { x: 44, y: 100 } });
+    const ts = R.stagger(A.querySelectorAll('.tp'), W('10') + 0.1, W('how'), { sfx: 'tick', vol: -10, every: 2, layer: 'tips' });
+    ts.forEach((t, i) => R.text(right, t, `${i + 1}/10`));
+    R.sfx('oneup', W('how'), { vol: -10, layer: 'tips' });
+
+    const B = R.win({ title: 'spec.quality', right: '', variant: 'grey', x: 9, y: 62, w: 82, h: 'auto', layer: 'quality',
+      body: `<div class="q"><span>before</span>${R.seg(10)}<span class="pc">31%</span></div>` });
+    const cells = B.querySelectorAll('.seg i'), pc = B.querySelector('.pc'), lab = B.querySelector('.q span');
+    cells.forEach((c, i) => { if (i < 3) c.classList.add('on'); });
+    R.open(B, W('build'), { from: { x: 50, y: 45 }, sfx: false }); R.sfx('tick', W('build'), { vol: -8, layer: 'quality' });
+    const a = W('better'), b = W('specifications') + 0.6;
+    for (let i = 3; i < 10; i++) R.tl.set(cells[i], { background: '#F386A1' }, R.T(a + (b - a) * (i - 2) / 7));
+    R.count(pc, a, b - a, 31, 96, v => `${Math.round(v)}%`);
+    R.text(lab, a, 'better');
+    R.sfx('arpup', a, { vol: -12, layer: 'quality' });
+    R.done(END);
+  </script>
+</body>
+</html>

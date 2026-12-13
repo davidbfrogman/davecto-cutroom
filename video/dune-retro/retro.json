@@ -1,0 +1,131 @@
+{
+  "video": "../dune.mov",
+  "size": "1440x2560",
+  "sfxGain": 0,
+  "zoom": "auto",
+  "beats": {
+    "01-hook": {
+      "on": true,
+      "behind": [
+        "plate"
+      ],
+      "scale": {
+        "tag": 0.95
+      },
+      "move": {
+        "tag": [
+          46,
+          -109
+        ]
+      },
+      "ltime": {
+        "tag": {
+          "retime": [
+            2.572,
+            4.9666667
+          ]
+        }
+      }
+    },
+    "02-facets": {
+      "on": true
+    },
+    "03-visionary": {
+      "on": true,
+      "ltime": {
+        "status": {
+          "crop": [
+            14.856,
+            16.004
+          ],
+          "retime": [
+            14.856,
+            15.056
+          ]
+        }
+      }
+    },
+    "04-caladan": {
+      "on": true,
+      "ltime": {
+        "world": {
+          "retime": [
+            18.175,
+            24.866666600000002
+          ]
+        },
+        "move": {
+          "retime": [
+            16.708,
+            24.866666600000002
+          ]
+        }
+      },
+      "behind": [
+        "world",
+        "move"
+      ]
+    },
+    "05-desert": {
+      "on": true,
+      "allow": [
+        "face",
+        "safe"
+      ]
+    },
+    "06-tools": {
+      "on": true,
+      "behind": [
+        "kit"
+      ]
+    },
+    "07-gray": {
+      "on": true,
+      "behind": [
+        "moral"
+      ]
+    },
+    "08-one-planet": {
+      "on": true,
+      "behind": [
+        "map"
+      ],
+      "scale": {
+        "spice": 0.75
+      },
+      "move": {
+        "spice": [
+          0,
+          13
+        ]
+      }
+    },
+    "09-cheaper": {
+      "on": true,
+      "behind": [
+        "chart"
+      ],
+      "scale": {
+        "chart": 0.85
+      },
+      "move": {
+        "chart": [
+          0,
+          -5
+        ]
+      }
+    },
+    "10-house": {
+      "on": true,
+      "scale": {
+        "card": 0.7
+      },
+      "move": {
+        "card": [
+          0,
+          21
+        ]
+      }
+    }
+  }
+}

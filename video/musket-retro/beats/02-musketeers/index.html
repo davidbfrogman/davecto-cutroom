@@ -1,0 +1,61 @@
+<!doctype html>
+<!-- 02-musketeers: "musketeers of software engineering." Title card (ink): the three musketeers step into a portrait
+     band one by one on "musketeers" (gold, red, teal feathers), MUSKETEERS lands, "of software engineering" types, and
+     on "engineering" all three raise their rapiers: ALL FOR ONE. -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>02-musketeers</title>
+  <link rel="stylesheet" href="retro.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="musk.js"></script>
+  <style>
+    .plate { overflow: hidden; }
+    .ink { background: var(--ink); color: var(--paper); }
+    .dg { position: absolute; background-image: radial-gradient(var(--paper) 30%, transparent 34%); background-size: calc(var(--u) * 2.2) calc(var(--u) * 2.2); opacity: .09; }
+    .big { position: absolute; font-family: var(--f-display); font-weight: 700; letter-spacing: -0.06em; line-height: .82; white-space: nowrap; }
+    .cap { position: absolute; font: calc(var(--u) * 5.4)/1 var(--f-pixel); white-space: nowrap; }
+    .mono2 { position: absolute; font: 400 calc(var(--u) * 2.5)/1 var(--f-mono); letter-spacing: .05em; opacity: .7; white-space: nowrap; }
+    .band { position: absolute; background: var(--win); border: var(--hair) solid var(--paper); box-shadow: calc(var(--u) * .6) calc(var(--u) * .6) 0 var(--accent); }
+    .num { position: absolute; font: calc(var(--u) * 3.4)/1 var(--f-pixel); color: var(--ink); padding: calc(var(--u) * .3) calc(var(--u) * .8); }
+    .chipx { position: absolute; font-size: calc(var(--u) * 5); }
+  </style>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = R.w("musketeers of software", 2.5);
+    const END = 4.68, W = p => R.w(p, R.START - 0.1);
+    const MUS = W('musketeers'), OF = W('of'), SOFT = W('software'), ENG = W('engineering');
+    const P = R.box('plate ink h', { x: 0, y: 0, w: 100, h: 177.78, layer: 'card' });
+    R.box('dg', { parent: P, x: 0, y: 0, w: 100, h: 177.78 });
+    R.box('crop', { parent: P, x: 8, y: 23, w: 84, h: 114, html: '<b></b>'.repeat(4) });
+    R.box('mono2', { parent: P, x: 11, y: 26.5, html: 'all_for_one.sys · v3.0' });
+    R.box('cap', { parent: P, x: 11, y: 31.5, html: 'the three' });
+    const big = R.box('big h', { parent: P, x: 10, y: 38, html: 'MUSKETEERS', style: { fontSize: R.u(14.2), color: 'var(--accent)' } });
+    const sub = R.box('cap type', { parent: P, x: 11, y: 51.5, html: 'of software engineering' });
+    // the portrait band, one musketeer per slot
+    R.box('band', { parent: P, x: 9, y: 60, w: 82, h: 52 });
+    const xs = [10, 37, 64], ms = [1, 2, 3].map((v, i) => {
+      const m = MK.box(['stand', 'salute'], { v, parent: P, x: xs[i], y: 66, cell: .45 });
+      m.classList.add('h');
+      R.box('num', { parent: P, x: xs[i] + 1, y: 62, html: `0${v}` });
+      return m;
+    });
+    const all = R.box('chip-inv chipx h', { parent: P, x: 11, y: 117, html: '✣ ALL FOR ONE' });
+
+    R.open(P, R.START + 0.05, { from: { x: 44, y: 90 }, sfx: 'sweep' });
+    R.show(big, MUS + 0.15); R.sfx('stab', MUS + 0.15, { vol: -9, layer: 'card' });
+    ms.forEach((m, i) => { const t = MUS + 0.2 + i * 0.22; R.show(m, t); R.sfx('jump', t, { vol: -12, layer: 'card' }); });
+    ms.forEach(m => MK.pose(m, [[R.START, 'stand'], [ENG, 'salute']], END));
+    R.type(sub, OF, 23 / (ENG + 0.35 - OF));
+    R.sfx('sword', ENG, { vol: -6, layer: 'card' }); R.sfx('sword', ENG + 0.07, { vol: -8, layer: 'card' });
+    R.show(all, ENG + 0.1); R.sfx('brass', ENG + 0.1, { vol: -12, layer: 'card' });
+    R.done(END);
+  </script>
+</body>
+</html>

@@ -1,0 +1,133 @@
+{
+  "video": "../spec2.mov",
+  "size": "1440x2560",
+  "sfxGain": 0,
+  "zoom": "auto",
+  "beats": {
+    "01-hook": {
+      "on": true
+    },
+    "02-repo": {
+      "on": true,
+      "allow": [
+        "face",
+        "safe"
+      ]
+    },
+    "03-dave": {
+      "on": true,
+      "move": {
+        "build": [
+          -1,
+          -14
+        ]
+      }
+    },
+    "04-new-repo": {
+      "on": true
+    },
+    "05-stars": {
+      "on": true,
+      "allow": [
+        "face",
+        "safe"
+      ]
+    },
+    "06-growing": {
+      "on": true
+    },
+    "07-bigger": {
+      "on": true,
+      "allow": [
+        "face",
+        "safe"
+      ]
+    },
+    "08-boxed": {
+      "on": true
+    },
+    "09-assume": {
+      "on": true
+    },
+    "10-either": {
+      "on": true,
+      "allow": [
+        "face",
+        "safe"
+      ]
+    },
+    "11-solve": {
+      "on": true
+    },
+    "12-sdd": {
+      "on": true,
+      "allow": [
+        "face",
+        "safe"
+      ]
+    },
+    "13-twenty": {
+      "on": true
+    },
+    "14-spec": {
+      "on": true,
+      "allow": [
+        "face",
+        "safe"
+      ]
+    },
+    "15-subagents": {
+      "on": true,
+      "scale": {
+        "cost": 0.85
+      },
+      "move": {
+        "cost": [
+          -5,
+          -33.5
+        ]
+      }
+    },
+    "16-better-app": {
+      "on": true,
+      "scale": {
+        "quality": 0.8
+      },
+      "move": {
+        "quality": [
+          0,
+          -8.5
+        ]
+      }
+    },
+    "17-start": {
+      "on": true,
+      "allow": [
+        "face",
+        "safe"
+      ]
+    },
+    "18-tips": {
+      "on": true,
+      "scale": {
+        "quality": 0.75
+      },
+      "move": {
+        "quality": [
+          0,
+          5
+        ]
+      }
+    },
+    "19-comment": {
+      "on": true,
+      "allow": [
+        "face",
+        "safe"
+      ]
+    },
+    "20-follow": {
+      "on": true
+    }
+  }
+}

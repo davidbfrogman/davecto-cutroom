@@ -1,0 +1,59 @@
+<!doctype html>
+<!-- 04-rocket: "…and it's the second major vibe coding platform…"
+     news    TechCrunch, Nov 29 2026: "Rocket, an Indian rival to Lovable and Replit, is shutting down", on "second"
+     graves  two pixel headstones under it: Rocket (Nov 29) on "major", Anything (Dec 6) on "platform" -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>04-rocket</title>
+  <link rel="stylesheet" href="retro.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <style>
+    .clip-img { display: block; width: 100%; height: auto; }
+    .win__body:has(> .clip-img) { padding: 0; }
+    .nm { position: absolute; font: calc(var(--u) * 4.6)/1 var(--f-pixel); white-space: nowrap; background: var(--ink); color: var(--paper); padding: calc(var(--u) * .4) calc(var(--u) * 1) calc(var(--u) * .7); }
+    .nm em { font-style: normal; color: var(--accent); }
+  </style>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = R.w("and it's the second", 9);
+    const END = 12.44, W = p => R.w(p, R.START - 0.1);
+
+    const N = R.win({ title: 'TechCrunch', right: 'Nov 29, 2026', variant: 'paper', x: 9, y: 21, w: 82, h: 'auto', layer: 'news',
+      body: '<img class="clip-img" src="rocket.png">' });
+    R.open(N, W('second'), { from: { x: 50, y: 70 }, sfx: 'notify' });
+
+    // headstones: icons (11 × 13), ink outline, grey stone, pink cross
+    const STONE = [
+      '...kkkkk...',
+      '..kwwwwwk..',
+      '.kwwwnwwwk.',
+      'kwwwwnwwwwk',
+      'kwwnnnnnwwk',
+      'kwwwwnwwwwk',
+      'kwwwwnwwwwk',
+      'kwwwwnwwwwk',
+      'kwwwwwwwwwk',
+      'kwwwwwwwwwk',
+      'kwwwwwwwwwk',
+      'kkkkkkkkkkk',
+      'kkkkkkkkkkk',
+    ];
+    const stone = (x, name, date, t) => {
+      const s = R.box('h', { x, y: 58, html: R.pix(STONE, 1.2), layer: 'graves' });
+      const l = R.box('nm h', { x: x + 15, y: 62, html: `${name}<br><em>${date}</em>`, layer: 'graves' });
+      R.show(s, t); R.show(l, t);
+      R.sfx('fmbass', t, { vol: -5, layer: 'graves' });
+    };
+    stone(10, 'ROCKET', 'nov 29', W('major'));
+    stone(47, 'ANYTHING', 'dec 6', W('platform'));
+    R.done(END);
+  </script>
+</body>
+</html>

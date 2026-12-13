@@ -1,0 +1,61 @@
+<!doctype html>
+<!-- 02-repo: "you might want to check out this free GitHub repo that solves a lot"
+     card  FULL SCREEN (one layer: move / size / retime it in the Studio). An ink card zooms out of the face on
+           "you might"; "> check out" types; FREE (pink) / GitHub / repo slam in on their words, a folder icon
+           drops next to "repo"; "✓ solves a lot" on "solves" -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>02-repo</title>
+  <link rel="stylesheet" href="retro.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <style>
+    /* full-screen card */
+    .plate { background: var(--ink); color: var(--paper); overflow: hidden; }
+    .pdots { position: absolute; inset: 0; background-image: radial-gradient(var(--paper) 30%, transparent 33%);
+      background-size: calc(var(--u) * 1.5) calc(var(--u) * 1.5); opacity: .09; }
+    .big { position: absolute; font-family: var(--f-display); font-weight: 700; letter-spacing: -0.06em; line-height: .8; white-space: nowrap; }
+    .cap { position: absolute; font: calc(var(--u) * 5.4)/1 var(--f-pixel); white-space: nowrap; color: var(--accent); }
+    .micro2 { position: absolute; font: 400 calc(var(--u) * 2.5)/1 var(--f-mono); letter-spacing: .05em; color: rgba(254, 254, 254, .55); white-space: nowrap; }
+    .ok { position: absolute; font: 700 calc(var(--u) * 6.4)/1 var(--f-display); letter-spacing: -0.04em; background: var(--accent); color: var(--ink);
+      padding: calc(var(--u) * 1.4) calc(var(--u) * 2.2) calc(var(--u) * 1.8); white-space: nowrap; }
+  </style>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = R.w('you might want', 3);
+    const END = 6.82, W = p => R.w(p, R.START - 0.1);
+    const P = R.box('plate h', { x: 0, y: 0, w: 100, h: 177.78, layer: 'card' });
+    R.box('pdots', { parent: P, x: 0, y: 0, w: 100, h: 177.78 });
+    R.box('crop', { parent: P, x: 8, y: 24, w: 84, h: 114, html: '<b></b>'.repeat(4), style: { color: '#FEFEFE' } });
+    R.box('micro2', { parent: P, x: 11, y: 27, html: 'github · open source · $0.00' });
+    const cap = R.box('cap type', { parent: P, x: 11, y: 36, html: '&gt; check out this' });
+    const free = R.box('big h', { parent: P, x: 10, y: 48, html: 'FREE', style: { fontSize: R.u(30), color: '#F386A1' } });
+    const gh = R.box('big h', { parent: P, x: 10.5, y: 75, html: 'GitHub', style: { fontSize: R.u(22) } });
+    const repo = R.box('big h', { parent: P, x: 10.5, y: 95, html: 'repo', style: { fontSize: R.u(22) } });
+    // a folder (repo) icon that drops in next to "repo"
+    const folder = R.box('h', { parent: P, x: 60, y: 95.5, html: R.pix((() => {
+      const N = 26, rows = ['.kkkkkkkk.'.padEnd(N, '.'), 'knnnnnnnnk'.padEnd(N, '.'), 'k' + 'n'.repeat(9) + 'k'.repeat(15) + '.',
+        'k' + 'n'.repeat(24) + 'k', 'k'.repeat(N)];
+      for (let i = 0; i < 9; i++) rows.push(i % 2 ? 'kpp' + 'k'.repeat([18, 13, 16, 10][(i >> 1) % 4]).padEnd(22, 'p') + 'pk' : 'k' + 'p'.repeat(24) + 'k');
+      rows.push('k'.repeat(N));
+      return rows;
+    })(), 0.9) });
+    const ok = R.box('ok h', { parent: P, x: 11, y: 121, html: '✓ solves a lot' });
+
+    R.open(P, W('might'), { from: { x: 44, y: 100 }, sfx: 'sweep' });
+    R.type(cap, W('check'), 26);
+    R.show(free, W('free')); R.sfx('kick', W('free'), { vol: -2, layer: 'card' }); R.sfx('stab', W('free'), { vol: -10, layer: 'card' });
+    R.show(gh, W('GitHub')); R.sfx('kick', W('GitHub'), { vol: -4, layer: 'card' });
+    R.show(repo, W('repo')); R.sfx('kick', W('repo'), { vol: -4, layer: 'card' });
+    R.show(folder, W('repo') + 0.13); R.sfx('pop', W('repo') + 0.13, { vol: -6, layer: 'card' });
+    R.show(ok, W('solves')); R.flash(ok, W('solves'), 1); R.sfx('success', W('solves'), { vol: -6, layer: 'card' });
+    R.done(END);
+  </script>
+</body>
+</html>

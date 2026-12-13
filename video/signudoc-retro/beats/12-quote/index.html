@@ -1,0 +1,57 @@
+<!doctype html>
+<!-- 12-quote: "I once got a quote from DocuSign for like 12 grand for a tiny"
+     card  FULL SCREEN (one layer, ink). The quote arrives on "quote" (a paper invoice: e-signature, 1 year, from
+           DocuSign); the total counts $0 → $12,000 on "12 grand" and Han throws his hands up; $12,000 lands huge in
+           pink on "grand"; "for a tiny…" on "tiny" -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>12-quote</title>
+  <link rel="stylesheet" href="retro.css" />
+  <link rel="stylesheet" href="sd.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="chewie.js"></script>
+  <script src="falcon.js"></script>
+  <script src="sw.js"></script>
+  <script src="sd.js"></script>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = R.w('I once got', 35.4);
+    const END = 39.04, W = p => R.w(p, R.START - 0.1);
+    const QUOTE = W('quote'), DOCU = W('DocuSign'), TW = W('12'), GRAND = W('grand'), TINY = W('tiny');
+    const P = R.box('plate ink h', { x: 0, y: 0, w: 100, h: 177.78, layer: 'card' });
+    R.box('dg', { parent: P, x: 0, y: 0, w: 100, h: 177.78 });
+    R.box('crop', { parent: P, x: 8, y: 24, w: 84, h: 114, html: '<b></b>'.repeat(4) });
+    R.box('mono2', { parent: P, x: 11, y: 27.5, html: 'incoming quote · e-signature' });
+    const inv = R.box('sheet h', { parent: P, x: 10, y: 34, w: 44, h: 46 });
+    R.box('lbl', { parent: inv, x: 2.5, y: 2, html: 'QUOTE #0412' });
+    R.box('', { parent: inv, x: 2.5, y: 7, w: 38, h: 0, style: { borderTop: 'var(--hair) solid var(--ink)' } });
+    const rows = [['e-signature', '✓'], ['term', '1 year'], ['seats', 'a few']].map(([a, b], i) =>
+      R.box('term', { parent: inv, x: 2.5, y: 9 + i * 4.6, html: `${a.padEnd(13)}${b}` }));
+    const from = R.box('term h', { parent: inv, x: 2.5, y: 23, html: 'from         DocuSign' });
+    R.box('', { parent: inv, x: 2.5, y: 29, w: 38, h: 0, style: { borderTop: 'var(--hair) solid var(--ink)' } });
+    R.box('lbl', { parent: inv, x: 2.5, y: 31.5, html: 'TOTAL / YR' });
+    const tot = R.box('big', { parent: inv, x: 2.5, y: 36.5, html: '$0', style: { fontSize: R.u(7.5) } });
+    R.count(tot, TW, GRAND - TW, 0, 12000, v => '$' + (Math.round(v / 10) * 10).toLocaleString('en-US'));
+    R.box('sheet', { parent: P, x: 58, y: 34, w: 27, h: 46, style: { background: 'var(--win-2)' } });
+    const han = TK.box(['stand', 'frozen'], { parent: P, x: 60.5, y: 36, cell: .5, fn: TK.han });
+    TK.pose(han, [[R.START, 'stand'], [GRAND, 'frozen']], END);
+    const big = R.box('big h', { parent: P, x: 10, y: 90, html: '$12,000', style: { fontSize: R.u(20), color: 'var(--accent)' } });
+    const tiny = R.box('cap h', { parent: P, x: 10, y: 110, html: '…for a tiny' });
+
+    R.open(P, R.START + 0.05, { from: { x: 53, y: 89 }, sfx: 'sweep' });
+    R.show(inv, QUOTE); R.sfx('notify', QUOTE, { vol: -9, layer: 'card' });
+    R.show(from, DOCU); R.sfx('pop', DOCU, { vol: -9, layer: 'card' });
+    for (let t = TW; t < GRAND; t += 0.067) R.sfx('blip', t, { vol: -16, freq: 500 + (t - TW) * 1500, layer: 'card' });
+    R.show(big, GRAND); R.sfx('orchhit', GRAND, { vol: -9, layer: 'card' });
+    R.show(tiny, TINY); R.sfx('pop', TINY, { vol: -9, layer: 'card' });
+    R.done(END);
+  </script>
+</body>
+</html>

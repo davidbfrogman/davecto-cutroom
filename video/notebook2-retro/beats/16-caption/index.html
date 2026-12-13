@@ -1,0 +1,62 @@
+<!doctype html>
+<!-- 16-caption: "If you start these but never finish them, check the caption below."
+     holo  Help me · caption below window above the head: notebook_04's bar fills one cell on "start" and stalls,
+           STALLED on "never finish"; "Help me," types early, "caption below." on "check", arrows blink on "caption"
+     r2    R2-D2 projecting a pink hologram of Leia beside him: "you're my only hope" -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>16-caption</title>
+  <link rel="stylesheet" href="retro.css" />
+  <link rel="stylesheet" href="np.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="chewie.js"></script>
+  <script src="sw.js"></script>
+  <script src="rebels.js"></script>
+  <script src="sd.js"></script>
+  <script src="np.js"></script>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+R.START = R.w('If you start', 46);
+    const END = 49.70, W = p => R.w(p, R.START - 0.1);
+    const ST = W('start'), NV = W('never'), CH = W('check'), CA = W('caption');
+    const { A, B, R: RT, ox, oy } = NP.win({ title: 'Help me · caption below', right: '● REC', variant: 'paper', x: 9, y: 21, w: 82, h: 44, layer: 'holo' });
+    const land = R.open(A, R.START + 0.1, { from: { x: 38, y: 74 } });
+    R.blink(RT, land, END, 0.5);
+    R.box('lbl', { parent: B, x: 35, y: 1.5, html: 'notebook_04' });
+    const seg = R.box('segbar', { parent: B, x: 35, y: 6, w: 42, h: 3.2, html: '<i></i>'.repeat(12) });
+    const c0 = seg.children[0];
+    R.every(R.START, END, t => c0.classList.toggle('on', t >= ST + 0.15));
+    R.sfx('tick', ST + 0.15, { vol: -7, layer: 'holo' });
+    const pg = R.box('mono2', { parent: B, x: 35, y: 11, html: 'p. 1 / 192' });
+    R.text(pg, ST + 0.15, 'p. 12 / 192');
+    const sl = R.box('tag inv h', { parent: B, x: 58, y: 10.4, html: 'STALLED' });
+    R.show(sl, NV); R.sfx('error', NV, { vol: -11, layer: 'holo' });
+    const h1 = R.box('hand type', { parent: B, x: 35, y: 17, html: 'Help me,', style: { fontSize: R.u(4.6) } });
+    R.type(h1, land + 0.3, 16);
+    const h2 = R.box('hand type', { parent: B, x: 35, y: 22.5, html: 'caption below.', style: { fontSize: R.u(4.6), color: '#F386A1' } });
+    R.type(h2, CH, 22);
+    const ar = R.box('big h', { parent: B, x: 35, y: 28.5, html: '↓ ↓ ↓', style: { fontSize: R.u(7), color: '#F386A1' } });
+    R.show(ar, CA - 0.05); R.blink(ar, CA + 0.3, END, 0.4); R.sfx('neon', CA - 0.05, { vol: -12, layer: 'holo' });
+    // R2 and the hologram
+    const L = R.box('h', { x: ox, y: oy, w: 33, h: 36.9, layer: 'r2' });
+    R.show(L, land);
+    const r2 = TK.box([TK.r2({ light: 'holo' }), TK.r2({ light: 0 })], { parent: L, x: 0, y: 17, cell: .42 });
+    TK.pose(r2, [[R.START, '0|1']], END);
+    R.box('', { parent: L, x: 15, y: 8, w: 14, h: 28.5, style: { background: 'var(--ink)' } });
+    const beam = R.box('', { parent: L, x: 6.7, y: 9, w: 9.5, h: 26.5 });
+    R.box('cone', { parent: beam, x: 0, y: 0, w: 9.5, h: 26.5, style: { clipPath: 'polygon(0% 40%, 0% 46%, 100% 100%, 100% 0%)' } });
+    const H = NP.holo(L, { x: 15, y: 9, w: 14, h: 26.5, a: land, b: END, cone: false });
+    NP.spr(TK.holo(TK.leia()), { parent: H.stage, x: 1, y: 0.8, cell: .3 });
+    [0, 1, 2].forEach(i => R.sfx('blip', land + 0.03 + i * 0.08, { freq: 1300 * 2 ** (-i / 5), vol: -13, layer: 'r2' }));
+    R.sfx('magic', land + 0.15, { vol: -15, layer: 'r2' });
+    R.done(END);
+  </script>
+</body>
+</html>

@@ -1,0 +1,88 @@
+<!doctype html>
+<!-- 11-dish: won't tell you anything about how that dish is gonna turn out.
+     card  ink card: "won't tell you" / ANYTHING / "about how that dish" types; a silver cloche on a plate; on "turn
+           out" it lifts on a roast turkey on a platter (MK.turkey, after the user's reference), smoking; "unit 4/4 ✓ · dish ✗" -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>11-dish</title>
+  <link rel="stylesheet" href="retro.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="musk.js"></script>
+  <style>
+    .plate { overflow: hidden; }
+    .ink { background: var(--ink); color: var(--paper); }
+    .dg { position: absolute; background-image: radial-gradient(var(--paper) 30%, transparent 34%); background-size: calc(var(--u) * 2.2) calc(var(--u) * 2.2); opacity: .09; }
+    .big { position: absolute; font-family: var(--f-display); font-weight: 700; letter-spacing: -0.06em; line-height: .82; white-space: nowrap; }
+    .cap { position: absolute; font: calc(var(--u) * 5.4)/1 var(--f-pixel); white-space: nowrap; }
+    .mono2 { position: absolute; font: 400 calc(var(--u) * 2.5)/1 var(--f-mono); letter-spacing: .05em; opacity: .7; white-space: nowrap; }
+    .lbl { position: absolute; font: calc(var(--u) * 4.6)/1 var(--f-pixel); white-space: nowrap; }
+    .sm { position: absolute; font: calc(var(--u) * 3.6)/1 var(--f-pixel); white-space: nowrap; }
+    .mono { position: absolute; font: 400 calc(var(--u) * 2.3)/1.5 var(--f-mono); white-space: pre; }
+    .abs { position: absolute; }
+    .chipx { position: absolute; font-size: calc(var(--u) * 4.6); }
+    .stamp { position: absolute; font: calc(var(--u) * 5)/1 var(--f-pixel); padding: calc(var(--u) * .5) calc(var(--u) * 1); border: var(--hair) solid var(--ink); background: var(--accent); color: var(--ink); box-shadow: calc(var(--u) * .5) calc(var(--u) * .5) 0 var(--ink-55); white-space: nowrap; }
+    .portrait { position: absolute; background: var(--win); border: var(--hair) solid var(--paper); }
+    .fchip { position: absolute; font: calc(var(--u) * 3.6)/1 var(--f-pixel); color: var(--ink); padding: calc(var(--u) * .4) calc(var(--u) * .8); white-space: nowrap; }
+    .bar { position: absolute; background: var(--accent); height: calc(var(--u) * .6); }
+
+    .smoke { position: absolute; width: calc(var(--u) * 1.8); height: calc(var(--u) * 1.8); background: var(--win-2); }
+
+  </style>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+
+    R.START = R.w("won't tell", 27);
+    const END = 30.58, W = p => R.w(p, R.START - 0.1);
+    const WONT = W("won't"), ANY = W('anything'), ABOUT = W('about'), DISH = W('dish'), IS = W('is'), TURN = W('turn'), OUT = W('out');
+    const P = R.box('plate ink h', { x: 0, y: 0, w: 100, h: 177.78, layer: 'card' });
+    R.box('dg', { parent: P, x: 0, y: 0, w: 100, h: 177.78 });
+    R.box('crop', { parent: P, x: 8, y: 23, w: 84, h: 114, html: '<b></b>'.repeat(4) });
+    R.box('mono2', { parent: P, x: 11, y: 26.5, html: 'integration.test · the dish' });
+    const c1 = R.box('cap type', { parent: P, x: 11, y: 32, html: "won't tell you" });
+    const any = R.box('big h', { parent: P, x: 10, y: 39, html: 'ANYTHING', style: { fontSize: R.u(16.5) } });
+    const c2 = R.box('cap type', { parent: P, x: 11, y: 55, html: 'about how that dish' });
+    const CELL = .5;
+    // the roast turkey on its platter (MK.turkey, after the user's reference); its platter top is 26.4u below its top
+    const TY = 92, TC = .6;
+    const turkey = R.box('tk h', { parent: P, x: 23, y: TY, html: R.pix(MK.turkey(), TC) });
+    // the cloche: a smooth silver dome, highlight band, rim, knob
+    const cl = MK.grid(104, 52);
+    for (let r = 0; r < 44; r++) {
+      const hw = Math.round(Math.sqrt(Math.max(0, 1 - ((43 - r) / 43) ** 2)) * 50);
+      cl.rect(r + 5, 52 - hw, r + 5, 51 + hw, 'w');
+      if (r > 30) cl.rect(r + 5, 52 - hw, r + 5, 51 + hw, 'H');
+    }
+    for (let r = 14; r < 34; r++) { const c = 22 + Math.round((r - 14) * -.3); for (let d = 0; d < 4; d++) if (cl.g[r][c + d] === 'w') cl.put(r, c + d, 'p'); }
+    cl.rect(49, 0, 51, 103, 'K'); cl.rect(0, 46, 4, 57, 'K'); cl.rect(1, 48, 1, 55, 'I');
+    const cloche = R.box('', { parent: P, x: 18.8, y: TY - 4.8, html: R.pix(cl.outline(), TC) });
+    const q = R.box('cap h', { parent: P, x: 45, y: TY + 10, html: '???', style: { color: 'var(--ink)' } });
+    R.seed(9);
+    const smoke = Array.from({ length: 9 }, () => R.box('smoke h', { parent: P, x: 0, y: 0 }));
+    const c3 = R.box('cap type', { parent: P, x: 11, y: 125.5, html: 'is gonna turn out.' });
+    const res = R.box('chip-inv chipx h', { parent: P, x: 11, y: 131.5, html: 'unit 4/4 ✓ · dish ✗' });
+    R.open(P, R.START + 0.05, { from: { x: 44, y: 90 }, sfx: 'sweep' });
+    R.type(c1, WONT, 14 / (ANY - WONT));
+    R.show(any, ANY); R.sfx('stab', ANY, { vol: -10, layer: 'card' });
+    R.type(c2, ABOUT, 19 / (DISH + 0.25 - ABOUT));
+    R.show(q, DISH); R.sfx('pop', DISH, { vol: -8, layer: 'card' });
+    R.type(c3, IS, 18 / (OUT + 0.15 - IS));
+    R.path(cloche, [[TURN, 18.8, TY - 4.8], [TURN + 0.27, 18.8, TY - 31.6]], { move: 0.27 });
+    R.hide(q, TURN); R.show(turkey, TURN); R.sfx('tapestop', TURN, { vol: -8, layer: 'card' });
+    smoke.forEach(s => R.show(s, TURN + 0.1));
+    R.every(TURN, END, t => smoke.forEach((s, i) => {
+      R.seed(1000 + i * 7919); R.rnd(); const x = 26 + R.rnd() * 44, ph = R.rnd();
+      const k = ((t - TURN) * 1.2 + ph) % 1;
+      s.style.left = R.u(x.toFixed(1)); s.style.top = R.u((TY + 4 - k * 14).toFixed(1)); s.style.opacity = (0.9 * (1 - k)).toFixed(2);
+    }));
+    R.show(res, OUT + 0.1); R.sfx('error', OUT + 0.1, { vol: -10, layer: 'card' });
+    R.done(END);
+  </script>
+</body>
+</html>

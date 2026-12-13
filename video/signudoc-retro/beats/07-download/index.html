@@ -1,0 +1,50 @@
+<!doctype html>
+<!-- 07-download: "and you can download the whole thing for free."
+     cargo  Cargo hold window above the head: Han beside a download of the whole suite (17 apps); the bar fills from
+            "download" to "for"; on "for" the $69.99/mo price is struck, on "free" $0.00 lands and Han points at it -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>07-download</title>
+  <link rel="stylesheet" href="retro.css" />
+  <link rel="stylesheet" href="sd.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="chewie.js"></script>
+  <script src="falcon.js"></script>
+  <script src="sw.js"></script>
+  <script src="sd.js"></script>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = R.w('and you can download', 21);
+    const END = 24.00, W = p => R.w(p, R.START - 0.1);
+    const DL = W('download'), FOR = W('for'), FREE = W('free');
+    const A = R.win({ title: 'Cargo hold · ArtCraft', right: 'downloading', variant: 'paper', x: 9, y: 22, w: 82, h: 52, layer: 'cargo' });
+    const B = A.querySelector('.win__body'), RT = A.querySelector('.win__bar .r');
+    R.open(A, R.START + 0.1, { from: { x: 56, y: 112 } });
+    const han = TK.box(['stand', 'point'], { parent: B, x: 2, y: 4, cell: .4, fn: TK.han });
+    TK.pose(han, [[R.START, 'stand'], [FREE, 'point']], END);
+    R.box('lbl', { parent: B, x: 25, y: 3, html: 'the whole suite · 17 apps' });
+    const bar = R.box('segbar', { parent: B, x: 25, y: 9, w: 52, h: 5, html: '<i></i>'.repeat(10) });
+    const cells = [...bar.children];
+    const pct = R.box('term', { parent: B, x: 25, y: 15.5, html: '0%' });
+    R.every(R.START, END, t => {
+      const k = R.clamp((t - DL) / (FOR - DL));
+      cells.forEach((c, i) => { c.className = i < Math.round(k * 10) ? 'on' : ''; });
+      pct.textContent = k >= 1 ? '100% · done ✓' : `${Math.round(k * 100)}% · ${(k * 4.2).toFixed(1)} of 4.2 GB`;
+    });
+    for (let i = 1; i <= 10; i += 2) R.sfx('tick', R.lerp(DL, FOR, i / 10), { vol: -10, layer: 'cargo' });
+    R.text(RT, FOR, 'done ✓'); R.sfx('success', FOR, { vol: -11, layer: 'cargo' });
+    const old = R.box('cap struck h', { parent: B, x: 25, y: 22, html: '$69.99/mo', style: { color: 'var(--grey)' } });
+    R.show(old, FOR); R.sfx('strike', FOR + 0.1, { vol: -10, layer: 'cargo' });
+    const zero = R.box('big h', { parent: B, x: 25, y: 29, html: '$0.00', style: { fontSize: R.u(13), color: 'var(--accent)' } });
+    R.show(zero, FREE); R.sfx('coin', FREE, { vol: -8, layer: 'cargo' });
+    R.done(END);
+  </script>
+</body>
+</html>

@@ -1,0 +1,53 @@
+<!doctype html>
+<!-- 15-tear: "You could tear a page out of this notebook and not care."
+     pad     scratch.pad · p.37 window above the head: a scribbled page on the spiral pad; a pink tear line rips across
+             its top on "tear", the page flies off and away on "out"; care: 100% drops to 0% on "not care"
+     chewie  Chewie grabs the page on "tear" and throws it, arm up, on "out"
+     han     Han Solo at the right, shrugging on "not care" -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>15-tear</title>
+  <link rel="stylesheet" href="retro.css" />
+  <link rel="stylesheet" href="np.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="chewie.js"></script>
+  <script src="sw.js"></script>
+  <script src="rebels.js"></script>
+  <script src="sd.js"></script>
+  <script src="np.js"></script>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+R.START = R.w('You could tear', 43);
+    const END = 47.00, W = p => R.w(p, R.START - 0.1);
+    const TE = W('tear'), OU = W('out'), NO = W('not');
+    const { A, B, R: RT, ox, oy } = NP.win({ title: 'scratch.pad · p.37', right: 'care: 100%', variant: 'paper', x: 9, y: 21, w: 82, h: 40, layer: 'pad' });
+    const land = R.open(A, R.START + 0.1, { from: { x: 38, y: 74 } });
+    NP.nb(B, 4, { x: 19, y: 2.5, w: 37, h: 29 });
+    const pg = R.box('page', { parent: B, x: 20.2, y: 3.7, w: 34.6, h: 26.6 });
+    pg.dataset.bleed = '';
+    R.box('hand', { parent: pg, x: 3, y: 4, html: 'v2 logo??' });
+    R.box('', { parent: pg, x: 3, y: 10, w: 28, h: 15, html: `<svg viewBox="0 0 100 50" preserveAspectRatio="none" style="width:100%;height:100%"><path d="M4 40 C 20 2, 34 48, 50 18 S 80 6, 96 36 M 10 10 L 30 10 L 30 24 L 10 24 Z" fill="none" stroke="#F386A1" stroke-width="3"/></svg>` });
+    const rip = R.box('h', { parent: pg, x: 0, y: 0.6, w: 34.6, h: 2.4, html: `<svg viewBox="0 0 100 10" preserveAspectRatio="none" style="width:100%;height:100%"><path d="M0 5 L6 1 L12 8 L18 2 L24 9 L30 2 L36 8 L42 1 L48 8 L54 2 L60 9 L66 1 L72 8 L78 2 L84 9 L90 2 L100 6" fill="none" stroke="#F386A1" stroke-width="3"/></svg>` });
+    R.show(rip, TE); R.sfx('sword', TE, { vol: -9, layer: 'pad' });
+    R.path(pg, [[OU, 20.2, 3.7], [OU + 0.6, 66, -40]]);
+    R.every(OU, OU + 0.6, t => { pg.style.transform = `rotate(${Math.round((t - OU) / 0.6 * 4) * 12}deg)`; });
+    R.sfx('kick', OU, { vol: -8, layer: 'pad' }); R.sfx('sweep', OU + 0.05, { vol: -12, layer: 'pad' });
+    R.count(RT, NO, 0.4, 100, 0, v => `care: ${Math.round(v)}%`);
+    R.sfx('cowbell', NO + 0.05, { vol: -11, layer: 'pad' });
+    const ch = TK.chewieBox({ x: ox + 0.5, y: oy + 0.3, cell: .34, layer: 'chewie' });
+    ch.classList.add('h'); R.show(ch, land);
+    TK.act(ch, [[R.START, 'down'], [TE, 'out'], [OU, 'up']], END, { layer: 'chewie' });
+    const han = TK.box(['stand', 'shrug'], { x: ox + 59.5, y: oy + 2, cell: .36, fn: TK.han, layer: 'han' });
+    han.classList.add('h'); R.show(han, land);
+    TK.pose(han, [[R.START, 'stand'], [NO, 'shrug']], END);
+    R.done(END);
+  </script>
+</body>
+</html>

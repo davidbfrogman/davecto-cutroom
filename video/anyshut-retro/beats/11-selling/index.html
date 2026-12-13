@@ -1,0 +1,51 @@
+<!doctype html>
+<!-- 11-selling: "…you're wrong. They've started selling data."
+     wrong  "✕ WRONG" buzzer chip on "wrong"
+     labs   above the head on "started": "AI labs are buying data from dead startups to train their models" (Oct 13, 2026)
+     price  a pink FOR SALE tag on "selling" (up to $100,000, from the report below)
+     slack  below the chest on "data": "Failed Companies Are Selling Old Slack Chats and Email Archives to Train AI" -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>11-selling</title>
+  <link rel="stylesheet" href="retro.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <style>
+    .clip-img { display: block; width: 100%; height: auto; }
+    .win__body:has(> .clip-img) { padding: 0; }
+    .wrong { font-size: calc(var(--u) * 5.6); }
+    .tag { background: var(--accent); color: var(--ink); border: var(--hair) solid var(--ink); box-shadow: calc(var(--u) * .55) calc(var(--u) * .55) 0 var(--ink-55);
+           padding: calc(var(--u) * .8) calc(var(--u) * 1.4) calc(var(--u) * 1); white-space: nowrap; }
+    .tag .k { display: block; font: calc(var(--u) * 3.2)/1 var(--f-pixel); }
+    .tag b { display: block; font: 700 calc(var(--u) * 6.4)/.9 var(--f-display); letter-spacing: -0.05em; margin-top: calc(var(--u) * .5); }
+  </style>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = R.w("you're wrong", 31);
+    const END = 33.78, W = p => R.w(p, R.START - 0.1);
+    const WRONG = W('wrong'), STARTED = W('started'), SELL = W('selling'), DATA = W('data');
+
+    const wr = R.box('chip-inv wrong h', { x: 9, y: 20.5, html: '✕ WRONG', layer: 'wrong' });
+    R.show(wr, WRONG); R.flash(wr, WRONG + 0.07, 2);
+    R.sfx('error', WRONG, { vol: -4, layer: 'wrong' });
+
+    const L = R.win({ title: 'Artificial Intelligence', right: 'Oct 13, 2026', variant: 'paper', x: 14, y: 29, w: 72, h: 'auto', layer: 'labs',
+      body: '<img class="clip-img" src="labs.png">' });
+    R.open(L, STARTED, { from: { x: 25, y: 25 }, sfx: 'notify' });
+
+    const tag = R.box('tag h', { x: 55, y: 60, layer: 'price', html: '<span class="k">FOR SALE ▸ your data</span><b>$100,000</b>' });
+    R.show(tag, SELL); R.sfx('coin', SELL, { vol: -5, layer: 'price' });
+
+    const S = R.win({ title: 'Failed startups', right: 'Apr 17, 2026', variant: 'paper', x: 22, y: 114, w: 56, h: 'auto', layer: 'slack',
+      body: '<img class="clip-img" src="slack.png">' });
+    R.open(S, DATA, { from: { x: 50, y: 70 }, sfx: 'notify' });
+    R.done(END);
+  </script>
+</body>
+</html>
