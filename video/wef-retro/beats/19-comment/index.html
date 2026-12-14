@@ -1,0 +1,65 @@
+<!doctype html>
+<!-- 19-comment: "comment future below and I'll send it to you for free and follow along for more tips on AI."
+     The ending stays on the face: windows above the head, no card.
+     comment  comments window: "future" types into the field on "future", POST pressed on "below" (posted ✓)
+     dm       on "send" the DM lands: THE 2027 CAREER GAME PLAN · 8 moves · 5 prompts · 4 quarters; FREE on "free"
+     leia     Leia beside it, holding out the plans (the pink data card) from "send"
+     follow   + FOLLOW pressed on "follow", MORE TIPS ON AI ▶▶▶ on "tips" -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>19-comment</title>
+  <link rel="stylesheet" href="retro.css" />
+  <link rel="stylesheet" href="np.css" />
+  <link rel="stylesheet" href="wef.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="sw.js"></script>
+  <script src="rebels.js"></script>
+  <script src="np.js"></script>
+  <script src="wef.js"></script>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = R.w("comment future", 0);
+    const END = 70.1, W = p => R.w(p, R.START - 0.1);
+    const FU = W('future'), BL = W('below'), SE = W('send'), FR = W('free'), FO = W('follow'), TI = W('tips');
+
+    // ---- comment ----
+    const { A, B, R: RT } = NP.win({ title: 'comments', right: 'reply: FUTURE', variant: 'paper', x: 9, y: 21, w: 82, h: 20, layer: 'comment' });
+    R.open(A, R.START + 0.04, { from: { x: 41, y: 95 } });
+    const fld = R.box('field', { parent: B, x: 1, y: 1.5, w: 56, h: 9, html: '<span class="ph" style="opacity:.45">Add a comment…</span><span class="type tx">future</span><i class="cur"></i>' });
+    R.tl.set(fld.querySelector('.ph'), { display: 'none' }, R.T(FU));
+    R.type(fld.querySelector('.tx'), FU, 18);
+    R.blink(fld.querySelector('.cur'), R.START, END, 0.6);
+    const post = R.box('btn', { parent: B, x: 60, y: 2.2, html: 'POST' });
+    R.press(post, BL, { vol: -6 });
+    R.text(RT, BL + 0.1, 'posted ✓'); R.sfx('confirm', BL + 0.1, { vol: -10, layer: 'comment' });
+
+    // ---- dm ----
+    const D = NP.win({ title: 'DM · @davecto', right: 'new', variant: 'paper', x: 9, y: 44, w: 58, h: 27, layer: 'dm' });
+    R.open(D.A, SE, { from: { x: 30, y: 35 }, sfx: 'notify' });
+    R.box('cap', { parent: D.B, x: 1.5, y: 1, html: 'THE 2027 CAREER', style: { color: 'var(--ink)', fontSize: R.u(5) } });
+    R.box('cap', { parent: D.B, x: 1.5, y: 6.4, html: 'GAME PLAN', style: { color: 'var(--accent)', fontSize: R.u(5) } });
+    R.box('mono2', { parent: D.B, x: 1.5, y: 13, html: '8 moves · 5 prompts · 4 quarters', style: { color: 'var(--ink)', opacity: .8 } });
+    const fr = R.box('stamp h', { parent: D.B, x: 40, y: 2, html: 'FREE' });
+    R.show(fr, FR); R.sfx('coin', FR, { vol: -9, layer: 'dm' });
+
+    // ---- leia ----
+    const leia = TK.box(['stand', 'give'].map(p => TK.flipH(TK.leia({ pose: p }))), { x: 70, y: 45, cell: .31, layer: 'leia' });
+    leia.classList.add('h'); R.show(leia, SE - 0.25);
+    TK.pose(leia, [[R.START, '0'], [SE, '1']], END);
+
+    // ---- follow ----
+    const fo = R.box('btn h', { x: 9, y: 75, html: '+ FOLLOW', layer: 'follow' });
+    R.show(fo, FO - 0.2); R.press(fo, FO, { vol: -6 });
+    const tp = R.box('tag pk h', { x: 34, y: 76, html: 'MORE TIPS ON AI ▶▶▶', layer: 'follow', style: { fontSize: R.u(4.6) } });
+    R.show(tp, TI); R.sfx('sunset', TI, { vol: -14, layer: 'follow' });
+    R.done(END);
+  </script>
+</body>
+</html>

@@ -1,0 +1,70 @@
+<!doctype html>
+<!-- 02-read: "AI and jobs, and I read the whole thing so you don't have to."
+     plans  plans.upload above the head: AI + JOBS tag on "AI and jobs"; the report's pages fly into R2 from "read" to
+            "thing", the counter runs 000 → 345/345 and the bar fills; READ ✓ on "whole thing"
+     r2     R2-D2 at the dock, dome lights beeping while he takes in the plans
+     stamp  SO YOU DON'T HAVE TO lands on "don't have to" -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>02-read</title>
+  <link rel="stylesheet" href="retro.css" />
+  <link rel="stylesheet" href="np.css" />
+  <link rel="stylesheet" href="wef.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="sw.js"></script>
+  <script src="rebels.js"></script>
+  <script src="np.js"></script>
+  <script src="wef.js"></script>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = R.w("AI and jobs", 0);
+    const END = 7.37, W = p => R.w(p, R.START - 0.1);
+    const JB = W('jobs'), RD = W('read'), WH = W('whole'), TH = R.we('thing', RD), DH = W("don't");
+
+    const { A, B, R: RT, ox, oy } = NP.win({ title: 'plans.upload', right: 'R2 · dock', variant: 'paper', x: 9, y: 21, w: 82, h: 40, layer: 'plans' });
+    const land = R.open(A, R.START + 0.1, { from: { x: 50, y: 95 } });
+    const tag = R.box('tag pk h', { parent: B, x: 30, y: 1.5, html: 'FUTURE OF JOBS · AI + JOBS' });
+    R.show(tag, JB); R.sfx('pop', JB, { vol: -8, layer: 'plans' });
+    // the report: a stack of pages on the right
+    for (let i = 4; i >= 0; i--) R.box('sheet', { parent: B, x: 58 + i * .8, y: 8 + i * .8, w: 17, h: 21 });
+    R.box('lbl', { parent: B, x: 59.6, y: 10.5, html: 'WEF', style: { color: 'var(--ink)' } });
+    R.box('mono2', { parent: B, x: 59.6, y: 15, html: 'JOBS 2027', style: { color: 'var(--ink)', opacity: 1 } });
+    // pages flying left into R2
+    const fly = [];
+    for (let i = 0; i < 6; i++) {
+      const s = R.box('sheet h', { parent: B, x: 58, y: 8, w: 7, h: 9 });
+      const t0 = R.lerp(RD, TH, i / 6), t1 = t0 + 0.27;
+      R.show(s, t0); R.path(s, [[t0, 58, 8], [t1, 17, 14]]); R.hide(s, t1 + 0.02);
+      R.sfx('tick', t1, { vol: -7, layer: 'plans' });
+      fly.push(s);
+    }
+    // counter + bar
+    const ct = R.box('cap', { parent: B, x: 30, y: 9, html: '000/345', style: { color: 'var(--ink)' } });
+    R.count(ct, RD, TH - RD + 0.05, 0, 345, v => `${String(Math.round(v)).padStart(3, '0')}/345`);
+    const seg = R.box('segbar', { parent: B, x: 30, y: 16.5, w: 24, h: 3.6, html: '<i></i>'.repeat(8) });
+    const cells = [...seg.children];
+    R.every(R.START, END, t => { const n = Math.round(8 * R.clamp((t - RD) / (TH - RD))); cells.forEach((c, i) => c.classList.toggle('on', i < n)); });
+    const ok = R.box('tag inv h', { parent: B, x: 30, y: 22.5, html: 'READ ✓ ALL OF IT' });
+    R.show(ok, TH + 0.05); R.sfx('coin', TH + 0.05, { vol: -10, layer: 'plans' });
+    R.text(RT, TH + 0.05, '345/345');
+
+    // R2 at the dock, beeping
+    const r2 = TK.box([0, 1, 2].map(l => TK.r2({ light: l })), { x: ox + 2, y: oy + 6.5, cell: .5, layer: 'r2' });
+    r2.classList.add('h'); R.show(r2, land);
+    TK.pose(r2, [[R.START, '0'], [RD, '0|1'], [TH, '2']], END);
+    [0, 1, 2].forEach(i => R.sfx('blip', RD + 0.1 + i * 0.12, { freq: 1100 * 2 ** (i / 3), vol: -13, layer: 'r2' }));
+
+    // so you don't have to
+    const st = R.box('stamp h', { x: 18, y: 63, html: "SO YOU DON'T HAVE TO", layer: 'stamp' });
+    R.show(st, DH); R.sfx('gated', DH, { vol: -8, layer: 'stamp' });
+    R.done(END);
+  </script>
+</body>
+</html>

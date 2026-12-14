@@ -1,0 +1,144 @@
+{
+  "video": "../wef.mov",
+  "size": "1440x2560",
+  "sfxGain": 0,
+  "zoom": "auto",
+  "beats": {
+    "01-report": {
+      "on": true,
+      "behind": [
+        "cover",
+        "title",
+        "stamp",
+        "pages"
+      ]
+    },
+    "02-read": {
+      "on": true,
+      "behind": [
+        "plans",
+        "r2",
+        "stamp"
+      ]
+    },
+    "03-nervous": {
+      "on": true
+    },
+    "04-three": {
+      "on": true,
+      "allow": [
+        "face",
+        "safe"
+      ]
+    },
+    "05-dave": {
+      "on": true,
+      "behind": [
+        "id",
+        "falcon"
+      ]
+    },
+    "06-one": {
+      "on": true,
+      "allow": [
+        "face",
+        "safe"
+      ]
+    },
+    "07-half": {
+      "on": true,
+      "behind": [
+        "shot",
+        "stat"
+      ]
+    },
+    "08-fourteen": {
+      "on": true,
+      "allow": [
+        "face",
+        "safe"
+      ]
+    },
+    "09-stack": {
+      "on": true,
+      "behind": [
+        "stack",
+        "leia",
+        "chewie",
+        "c3po"
+      ]
+    },
+    "10-two": {
+      "on": true,
+      "allow": [
+        "face",
+        "safe"
+      ]
+    },
+    "11-jobs": {
+      "on": true,
+      "behind": [
+        "fig",
+        "chart",
+        "net"
+      ]
+    },
+    "12-predicted": {
+      "on": true,
+      "behind": [
+        "holo",
+        "r2"
+      ]
+    },
+    "13-bridge": {
+      "on": true,
+      "allow": [
+        "face",
+        "safe"
+      ]
+    },
+    "14-systems": {
+      "on": true,
+      "behind": [
+        "page",
+        "hl1",
+        "hl2"
+      ]
+    },
+    "15-three": {
+      "on": true,
+      "allow": [
+        "face",
+        "safe"
+      ]
+    },
+    "16-seven": {
+      "on": true,
+      "behind": [
+        "count"
+      ]
+    },
+    "17-creative": {
+      "on": true,
+      "behind": [
+        "wanted"
+      ]
+    },
+    "18-breakdown": {
+      "on": true,
+      "behind": [
+        "plan",
+        "leia"
+      ]
+    },
+    "19-comment": {
+      "on": true,
+      "behind": [
+        "comment",
+        "dm",
+        "leia",
+        "follow"
+      ]
+    }
+  }
+}

@@ -1,0 +1,46 @@
+<!doctype html>
+<!-- 15-three: "Three, a creativity shortage."
+     card  FULL SCREEN (one layer, ink). No.03 on "Three"; a big pixel lightbulb lights on "creativity" and
+           A CREATIVITY SHORTAGE types; the CREATIVITY SUPPLY bar drains to two cells on "shortage", LOW blinking -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>15-three</title>
+  <link rel="stylesheet" href="retro.css" />
+  <link rel="stylesheet" href="np.css" />
+  <link rel="stylesheet" href="wef.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="np.js"></script>
+  <script src="wef.js"></script>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = 49.83;                         // the scene cut (by "Three, a creativity")
+    const END = 51.98, W = p => R.w(p, R.START - 0.1);
+    const TH = W('Three'), CR = W('creativity'), SH = W('shortage');
+
+    const P = NP.card('thing no.03 · hard-to-hire skills · p.50');
+    R.open(P, R.START + 0.06, { from: { x: 55, y: 66 }, sfx: 'sweep' });
+    const no = R.box('tag pk h', { parent: P, x: 11, y: 33, html: 'No.03', style: { fontSize: R.u(6) } });
+    R.show(no, TH); R.sfx('stab', TH, { vol: -10, layer: 'card' });
+    const bulb = NP.spr(NP.BULB, { parent: P, x: 60, y: 30, cell: 2.1, lowres: true, cls: 'h' });
+    R.show(bulb, CR); R.sfx('sparkle', CR, { vol: -8, layer: 'card' });
+    const t1 = R.box('big type', { parent: P, x: 11, y: 64, html: 'A CREATIVITY', style: { fontSize: R.u(10) } });
+    const t2 = R.box('big type', { parent: P, x: 11, y: 75, html: 'SHORTAGE', style: { fontSize: R.u(10), color: 'var(--accent)' } });
+    R.type(t1, CR, 26); R.type(t2, SH, 20);
+    R.box('lbl', { parent: P, x: 11, y: 94, html: 'CREATIVITY SUPPLY', style: { color: 'var(--paper)' } });
+    const seg = R.box('segbar', { parent: P, x: 11, y: 99, w: 78, h: 7, html: '<i></i>'.repeat(10) });
+    const cells = [...seg.children];
+    R.every(R.START, END, t => { const n = Math.round(R.lerp(10, 2, R.clamp((t - SH) / 0.6))); cells.forEach((c, i) => c.classList.toggle('on', i < n)); });
+    for (let i = 1; i <= 8; i++) R.sfx('tick', SH + i * 0.075, { vol: -9, layer: 'card' });
+    const low = R.box('cap h', { parent: P, x: 70, y: 109, html: 'LOW', style: { color: 'var(--accent)' } });
+    R.show(low, SH + 0.6); R.blink(low, SH + 0.6, END, 0.5); R.sfx('lowhealth', SH + 0.6, { vol: -13, layer: 'card' });
+    R.done(END);
+  </script>
+</body>
+</html>

@@ -25,7 +25,7 @@ One page for the whole workflow, no terminal needed:
   it (transcript, faces). **Type a path…** does the same from a pasted path.
   Per card: open the editor, lint, contact sheet, render draft / final, play the render, re-transcribe,
   reveal in Finder, delete (the project folder goes to the Trash; the video is never touched).
-- **Finals are kept safe**: every final render of the whole video is also copied to `~/finals/<project>.mp4` (replacing that project's last final), since `out/` is gitignored and goes with its folder. `RETRO_FINALS` sets another folder.
+- **Finals are kept safe**: every final render of the whole video is also copied to `~/finals/<project>.mp4` (replacing that project's last final), since `out/` is gitignored and goes with its folder. The source video goes there too under its own name (`wef.mov` next to `wef-retro.mp4`): copied when it's missing, replaced only when the source is newer. `RETRO_FINALS` sets another folder.
 - **Jobs** (new, transcribe, lint, contact sheet, render) run in the Studio's server with live progress
   and a Cancel button. One render at a time; the rest wait their turn.
 - **Editor** (open a card): play, toggle, drag, size, retime, sounds, undo. Plus **Render** (draft or final,

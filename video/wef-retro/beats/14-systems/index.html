@@ -1,0 +1,43 @@
+<!doctype html>
+<!-- 14-systems: "analytical and systems thinking."
+     page  the report's page 76 above the head, with the two highlighted lines; a pink frame lands on each as it's said
+     hl1   the highlight blown up: "Among these skills, analytical" on "analytical"
+     hl2   "and systems thinking," on "systems" -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>14-systems</title>
+  <link rel="stylesheet" href="retro.css" />
+  <link rel="stylesheet" href="np.css" />
+  <link rel="stylesheet" href="wef.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="np.js"></script>
+  <script src="wef.js"></script>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = R.w("analytical and systems", 0);
+    const END = 49.83, W = p => R.w(p, R.START - 0.1);
+    const SY = W('systems'), TH = W('thinking');
+
+    const pg = WF.shot({ src: 'p76-text.png', iw: 700, ih: 330, title: 'Future of Jobs 2027', right: 'p.76', x: 9, y: 21, w: 82, layer: 'page' });
+    R.open(pg.A, R.START + 0.03, { from: { x: 45, y: 90 }, sfx: 'notify' });
+    WF.ring(pg.S, .195, .865, .28, .085, R.START + 0.25);
+    WF.ring(pg.S, .5, .02, .215, .085, SY);
+
+    const a = WF.shot({ src: 'hl-analytical.png', iw: 573, ih: 92, title: 'highlight 1/2', right: 'the skill', x: 9, y: 34, w: 56, layer: 'hl1' });
+    R.open(a.A, R.START + 0.4, { from: { x: 30, y: 60 } });
+    R.sfx('stab', R.START + 0.4, { vol: -10, layer: 'hl1' });
+    const b = WF.shot({ src: 'hl-systems.png', iw: 437, ih: 110, title: 'highlight 2/2', right: '', x: 47, y: 50.5, w: 44, layer: 'hl2' });
+    R.open(b.A, SY + 0.05, { from: { x: 70, y: 24 } });
+    R.sfx('orchhit', SY + 0.05, { vol: -13, layer: 'hl2' });
+    R.text(b.R, TH, 'confirmed ✓');
+    R.done(END);
+  </script>
+</body>
+</html>
