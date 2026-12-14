@@ -1,0 +1,55 @@
+<!doctype html>
+<!-- 01-report: "The World Economic Forum just dropped a 345-page report on the future of…"
+     cover   the real report cover (Future of Jobs Report 2027) opens above the head on the very first frame
+     title   FUTURE OF JOBS / REPORT 2027 types on across the middle of the cover 0.3 s in
+     stamp   JUST DROPPED · DEC 2026 lands on "dropped"
+     pages   a page counter races 001 → 345 on "345-page" -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>01-report</title>
+  <link rel="stylesheet" href="retro.css" />
+  <link rel="stylesheet" href="np.css" />
+  <link rel="stylesheet" href="wef.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="np.js"></script>
+  <script src="wef.js"></script>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = R.w("The World Economic Forum", 0);
+    const END = 4.28, W = p => R.w(p, R.START - 0.1);
+    const DR = W('dropped'), PG = W('345'), PE = R.we('page', PG), RP = W('report');
+
+    // ---- cover: the report itself, first thing on screen ----
+    const C = WF.shot({ src: 'cover.png', iw: 700, ih: 990, title: 'WEF.pdf', right: 'new', x: 31, y: 20.5, w: 38, layer: 'cover' });
+    R.open(C.A, R.START, { from: { x: 50, y: 100 }, sfx: 'notify' });
+    R.text(C.R, RP, '345 pp');
+
+    // ---- title: the report's name, big, across the cover, almost at once ----
+    const tl = R.box('h', { x: 20, y: 38, w: 60, h: 19, layer: 'title', style: { background: 'var(--ink)', boxShadow: `${R.u(.55)} ${R.u(.55)} 0 var(--ink-55)` } });
+    const t1 = R.box('cap type', { parent: tl, x: 2.4, y: 2.2, html: 'FUTURE OF JOBS', style: { color: 'var(--paper)', fontSize: R.u(7.4) } });
+    const t2 = R.box('cap type', { parent: tl, x: 2.4, y: 10, html: 'REPORT 2027', style: { color: 'var(--accent)', fontSize: R.u(7.4) } });
+    const T0 = R.START + 0.3;
+    R.show(tl, T0); R.type(t1, T0, 40); R.type(t2, T0 + 0.38, 40);
+    R.sfx('stab', T0, { vol: -11, layer: 'title' });
+
+    // ---- stamp: just dropped ----
+    const st = R.box('stamp h', { x: 9, y: 62, html: 'JUST DROPPED · DEC 2026', layer: 'stamp' });
+    R.show(st, DR); R.sfx('gated', DR, { vol: -8, layer: 'stamp' });
+
+    // ---- pages: 001 → 345 ----
+    const pg = R.box('chip-inv h', { x: 56, y: 27, html: 'PAGE 001', layer: 'pages', style: { fontSize: R.u(5.2) } });
+    R.show(pg, PG);
+    R.count(pg, PG, PE + 0.3 - PG, 1, 345, v => `PAGE ${String(Math.round(v)).padStart(3, '0')}`);
+    for (let i = 0; i < 8; i++) R.sfx('blip', PG + i * (PE + 0.3 - PG) / 8, { vol: -10, freq: 600 * 2 ** (i / 6), layer: 'pages' });
+    R.text(pg, PE + 0.32, '345 PAGES'); R.sfx('coin', PE + 0.32, { vol: -12, layer: 'pages' });
+    R.done(END);
+  </script>
+</body>
+</html>

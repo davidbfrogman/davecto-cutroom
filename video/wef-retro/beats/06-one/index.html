@@ -1,0 +1,56 @@
+<!doctype html>
+<!-- 06-one: "One, the death of narrow specialization."
+     card  FULL SCREEN (one layer, ink). No.01 on "One"; Vader steps in on "death" and force-chokes the words
+           NARROW SPECIALIZATION (they type on "narrow", go grey and get struck through in pink on "specialization");
+           a footnote: RIP 1990–2027 -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>06-one</title>
+  <link rel="stylesheet" href="retro.css" />
+  <link rel="stylesheet" href="np.css" />
+  <link rel="stylesheet" href="wef.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="sw.js"></script>
+  <script src="rebels.js"></script>
+  <script src="np.js"></script>
+  <script src="wef.js"></script>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = 16.4;                          // the scene cut (by "One, the death")
+    const END = 19.22, W = p => R.w(p, R.START - 0.1);
+    const ON = W('One'), DE = W('death'), NA = W('narrow'), SP = W('specialization'), SPE = R.we('specialization', NA);
+
+    const P = NP.card('thing no.01 · p.64');
+    R.open(P, R.START + 0.06, { from: { x: 46, y: 81 }, sfx: 'sweep' });
+    const no = R.box('tag pk h', { parent: P, x: 11, y: 33, html: 'No.01', style: { fontSize: R.u(6) } });
+    R.show(no, ON); R.sfx('stab', ON, { vol: -10, layer: 'card' });
+    const dt = R.box('big h', { parent: P, x: 11, y: 43, html: 'THE DEATH OF', style: { fontSize: R.u(10) } });
+    R.show(dt, DE);
+    const w1 = R.box('cap type', { parent: P, x: 11, y: 58, html: 'NARROW', style: { fontSize: R.u(11), color: 'var(--paper)' } });
+    const w2 = R.box('cap type', { parent: P, x: 11, y: 69, html: 'SPECIALIZATION', style: { fontSize: R.u(11), color: 'var(--paper)' } });
+    R.type(w1, NA, 22); R.type(w2, SP, 30);
+    // choked: grey, then struck through
+    [w1, w2].forEach(w => R.tl.set(w, { color: '#858585' }, R.T(SPE + 0.05)));
+    const s1 = R.box('h', { parent: P, x: 10, y: 63, w: 26, h: 1.4, style: { background: 'var(--accent)' } });
+    const s2 = R.box('h', { parent: P, x: 10, y: 74, w: 60, h: 1.4, style: { background: 'var(--accent)' } });
+    R.show(s1, SPE + 0.05); R.show(s2, SPE + 0.15);
+    R.sfx('strike', SPE + 0.05, { vol: -6, layer: 'card' }); R.sfx('strike', SPE + 0.15, { vol: -6, layer: 'card' });
+    const rip = R.box('mono2 h', { parent: P, x: 11, y: 82, html: 'RIP · the one-skill career · 1990–2027' });
+    R.show(rip, SPE + 0.35); R.sfx('gameover', SPE + 0.3, { vol: -14, layer: 'card' });
+    // Vader, choking it
+    const door = R.box('h', { parent: P, x: 58, y: 86, w: 31, h: 50, style: { background: 'var(--grey)' } });
+    const v = TK.box(['stand', 'choke'].map(p => TK.flipH(TK.vader({ pose: p }))), { parent: P, x: 59, y: 91, cell: .48 });
+    v.classList.add('h'); R.show(door, DE); R.show(v, DE);
+    TK.pose(v, [[R.START, '0'], [NA, '1']], END);
+    R.sfx('vhs', NA, { vol: -12, layer: 'card' });
+    R.done(END);
+  </script>
+</body>
+</html>

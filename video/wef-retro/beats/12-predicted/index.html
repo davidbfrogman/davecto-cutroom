@@ -1,0 +1,59 @@
+<!doctype html>
+<!-- 12-predicted: "And just as I predicted two weeks ago,"
+     holo  holo.msg window above the head: R2's recording plays as a pink hologram: MY PREDICTION, a post from
+           "2 WEEKS AGO" (the date ticks back on "two weeks ago") with the skill still redacted (it's the next beat's
+           reveal); CALLED IT ✓ stamps on "ago"
+     r2    R2-D2 projecting it, dome lights blinking -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>12-predicted</title>
+  <link rel="stylesheet" href="retro.css" />
+  <link rel="stylesheet" href="np.css" />
+  <link rel="stylesheet" href="wef.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="sw.js"></script>
+  <script src="rebels.js"></script>
+  <script src="np.js"></script>
+  <script src="wef.js"></script>
+  <style>
+    .red { position: absolute; height: calc(var(--u) * 3); background: var(--accent); }
+  </style>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = 40.77;                         // the scene cut (by "And just as I")
+    const END = 42.80, W = p => R.w(p, R.START - 0.1);
+    const PD = W('predicted'), TW = W('two'), AG = W('ago');
+
+    const { A, B, R: RT, ox, oy } = NP.win({ title: 'holo.msg', right: 'rec · playback', variant: 'paper', x: 9, y: 21, w: 82, h: 38, layer: 'holo' });
+    const land = R.open(A, R.START + 0.1, { from: { x: 45, y: 90 } });
+    R.box('', { parent: B, x: 24, y: 1, w: 54, h: 29.5, style: { background: 'var(--ink)' } });
+    const S = NP.holo(B, { x: 24, y: 1, w: 54, h: 29.5, a: land, b: END, cone: false }).stage;
+    const hd = R.box('cap type', { parent: S, x: 3, y: 2.5, html: 'MY PREDICTION', style: { color: 'var(--accent)' } });
+    R.type(hd, PD, 26);
+    const dt = R.box('mono2 h', { parent: S, x: 3, y: 9.5, html: '@davecto · today', style: { color: 'var(--paper)', opacity: .9 } });
+    R.show(dt, PD + 0.1);
+    R.count(dt, TW, AG - TW, 0, 14, v => `@davecto · ${Math.round(v)} days ago`);
+    R.box('lbl', { parent: S, x: 3, y: 14, html: 'THE SKILL THAT MATTERS NEXT:', style: { color: 'var(--paper)' } });
+    [[3, 19, 22], [27, 19, 12], [3, 23.5, 30]].forEach(([x, y, w], i) => { const r = R.box('red h', { parent: S, x, y, w }); R.show(r, PD + 0.2 + i * 0.12); });
+    const st = R.box('stamp h', { parent: B, x: 46, y: 23.5, html: 'CALLED IT ✓' });
+    R.show(st, AG); R.sfx('secret', AG, { vol: -10, layer: 'holo' });
+    R.text(RT, AG, '14 days ago');
+
+    // R2 and his beam
+    const beam = R.box('h', { x: ox + 10, y: oy + 1, w: 14, h: 29.5, layer: 'r2' });
+    R.box('cone', { parent: beam, x: 0, y: 0, w: 14, h: 29.5, style: { clipPath: 'polygon(0% 42%, 0% 46%, 100% 100%, 100% 0%)' } });
+    const r2 = TK.box([0, 1, 2, 'holo'].map(l => TK.r2({ light: l })), { x: ox + 1, y: oy + 7, cell: .48, layer: 'r2' });
+    r2.classList.add('h'); R.show(r2, land); R.show(beam, land + 0.15);
+    TK.pose(r2, [[R.START, '0|1|2'], [land + 0.15, '3']], END);
+    R.sfx('magic', land + 0.15, { vol: -15, layer: 'r2' });
+    R.done(END);
+  </script>
+</body>
+</html>

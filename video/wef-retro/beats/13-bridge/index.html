@@ -1,0 +1,63 @@
+<!doctype html>
+<!-- 13-bridge: "the skill that is bridging the gap between declining professions and growing professions is"
+     card  FULL SCREEN (one layer, ink). The Death Star shaft: Leia on the DECLINING ledge (grey, on "declining"), the
+           GROWING ledge across the gap (pink, on "growing"). From "bridging" the retractable bridge extends plank by
+           plank; on "growing professions" Leia walks across. THE SKILL = ??? waits under it for the next beat -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>13-bridge</title>
+  <link rel="stylesheet" href="retro.css" />
+  <link rel="stylesheet" href="np.css" />
+  <link rel="stylesheet" href="wef.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="sw.js"></script>
+  <script src="rebels.js"></script>
+  <script src="np.js"></script>
+  <script src="wef.js"></script>
+  <style>
+    .shaft { position: absolute; background: repeating-linear-gradient(180deg, transparent 0 calc(var(--u) * 5), rgba(254,254,254,.13) calc(var(--u) * 5) calc(var(--u) * 5.6)); }
+  </style>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = R.w("the skill that is", 0);
+    const END = 47.26, W = p => R.w(p, R.START - 0.1);
+    const SK = W('skill'), BR = W('bridging'), GP = W('gap'), DC = W('declining'), PR = W('professions'), GR = W('growing'), PR2 = R.w('professions', GR), IS = R.w('is', PR2);
+
+    const P = NP.card('job transitions · ch.4 · declining → growing');
+    R.open(P, R.START + 0.06, { from: { x: 45, y: 90 }, sfx: 'sweep' });
+    const tt = R.box('big type', { parent: P, x: 11, y: 33, html: 'BRIDGING THE GAP', style: { fontSize: R.u(8.6) } });
+    R.type(tt, BR, 22);
+    // the shaft and the two ledges
+    const LY = 88;
+    R.box('shaft', { parent: P, x: 33, y: 46, w: 34, h: 92 });
+    const dl = R.box('', { parent: P, x: 9, y: LY, w: 24, h: 50, style: { background: 'var(--grey)' } });
+    const gl = R.box('', { parent: P, x: 67, y: LY, w: 24, h: 50, style: { background: 'var(--win-2)' } });
+    const dLab = R.box('cap h', { parent: P, x: 10.5, y: LY + 3, html: 'DECLINING', style: { fontSize: R.u(4.4), color: 'var(--paper)' } });
+    const gLab = R.box('cap h', { parent: P, x: 68.5, y: LY + 3, html: 'GROWING', style: { fontSize: R.u(4.4), color: 'var(--ink)' } });
+    R.show(dLab, DC); R.sfx('pop', DC, { vol: -9, layer: 'card' });
+    R.show(gLab, GR); R.tl.set(gl, { background: '#F386A1' }, R.T(GR)); R.sfx('pop', GR, { vol: -9, layer: 'card' });
+    // the bridge, plank by plank
+    const planks = [];
+    for (let i = 0; i < 8; i++) planks.push(R.box('plank h', { parent: P, x: 33 + i * 4.25, y: LY, w: 4.25, h: 2.6 }));
+    R.stagger(planks, BR + 0.1, GR - 0.15, { sfx: 'tick', vol: -6, layer: 'card' });
+    R.sfx('lock', GR - 0.12, { vol: -8, layer: 'card' });
+    const q = R.box('tag inv h', { parent: P, x: 36, y: LY + 6, html: 'THE SKILL = ???' });
+    R.show(q, SK); R.sfx('select', SK, { vol: -10, layer: 'card' });
+    // Leia crosses
+    const CL = .3, LH = 84 * CL;
+    const leia = R.box('h', { parent: P, x: 14, y: LY - LH + .3, html: R.pix(TK.leia({ pose: 'stand' }), CL) });
+    R.show(leia, R.START + 0.1);
+    R.path(leia, [[GR + 0.05, 14, LY - LH + .3], [IS, 72, LY - LH + .3]]);
+    for (let i = 0; i < 6; i++) R.sfx('blip', R.lerp(GR + 0.05, IS, i / 6), { vol: -14, freq: 400, layer: 'card' });
+    R.sfx('solved', IS - 0.05, { vol: -12, layer: 'card' });
+    R.done(END);
+  </script>
+</body>
+</html>

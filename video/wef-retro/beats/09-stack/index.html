@@ -1,0 +1,61 @@
+<!doctype html>
+<!-- 09-stack: "Think marketers who know how to code or engineers who understand sales or accountants who can automate
+     business processes."
+     stack   skill.stack window above the head, three empty bays; STACKED ✓ in the bar on "processes"
+     leia    Leia steps into bay 1 on "marketers" (MARKETER), + CODE snaps on under it on "code"
+     chewie  Chewie into bay 2 on "engineers" (ENGINEER), + SALES on "sales", spanner up
+     c3po    C-3PO into bay 3 on "accountants" (ACCOUNTANT), + AUTOMATION on "automate" -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>09-stack</title>
+  <link rel="stylesheet" href="retro.css" />
+  <link rel="stylesheet" href="np.css" />
+  <link rel="stylesheet" href="wef.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="chewie.js"></script>
+  <script src="sw.js"></script>
+  <script src="rebels.js"></script>
+  <script src="np.js"></script>
+  <script src="wef.js"></script>
+  <style>
+    .bay { position: absolute; border: var(--hair) dashed var(--grey); }
+    .tile.sm { font-size: calc(var(--u) * 2.9); }
+  </style>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = 25.83;                         // the scene cut (by "Think marketers")
+    const END = 32.73, W = p => R.w(p, R.START - 0.1);
+    const MK = W('marketers'), CO = W('code'), EN = W('engineers'), SA = W('sales'), AC = W('accountants'), AU = W('automate'), PR = W('processes');
+
+    const { A, B, R: RT, ox, oy } = NP.win({ title: 'skill.stack', right: 'depth + range', variant: 'paper', x: 9, y: 21, w: 82, h: 35, layer: 'stack' });
+    const land = R.open(A, R.START + 0.06, { from: { x: 40, y: 80 } });
+    const BW = 26.4;
+    for (let i = 0; i < 3; i++) R.box('bay', { parent: B, x: .6 + i * BW, y: .6, w: BW - 1.2, h: 27 });
+    R.text(RT, PR, 'stacked ✓'); R.sfx('fanfare', PR, { vol: -13, layer: 'stack' });
+
+    const cast = [
+      { L: 'leia', role: 'MARKETER', plus: '+ CODE  </>', a: MK, b: CO, rows: ['stand', 'point'].map(p => TK.leia({ pose: p })), cell: .3, dx: .8 },
+      { L: 'chewie', role: 'ENGINEER', plus: '+ SALES  $$$', a: EN, b: SA, rows: ['down', 'up'].map(a => TK.chewie({ arm: a })), cell: .27, dx: .4, dy: -3.4 },
+      { L: 'c3po', role: 'ACCOUNTANT', plus: '+ AUTOMATION', a: AC, b: AU, rows: ['stand', 'point'].map(p => TK.c3po({ pose: p })), cell: .3, dx: .8 },
+    ];
+    cast.forEach((c, i) => {
+      const x0 = ox + i * BW;
+      const spr = TK.box(c.rows, { x: x0 + c.dx, y: oy + 1.6 + (c.dy || 0), cell: c.cell, layer: c.L });
+      spr.classList.add('h'); R.show(spr, c.a);
+      TK.pose(spr, [[R.START, '0'], [c.b, '1']], END);
+      const role = R.box('tile sm h', { x: x0 + 10.6, y: oy + 12, w: 14.6, h: 5, html: c.role, layer: c.L });
+      const plus = R.box('tile sm pk h', { x: x0 + 10.6, y: oy + 17.6, w: 14.6, h: 5, html: c.plus, layer: c.L });
+      R.show(role, c.a); R.sfx('pop', c.a, { vol: -8, layer: c.L });
+      R.show(plus, c.b); R.sfx(['keyget', 'coin', 'powerup'][i], c.b, { vol: -12, layer: c.L });
+    });
+    R.done(END);
+  </script>
+</body>
+</html>

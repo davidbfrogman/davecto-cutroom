@@ -1,0 +1,51 @@
+<!doctype html>
+<!-- 10-two: "Two, the great reshuffle."
+     card  FULL SCREEN (one layer, ink). No.02 on "Two"; THE GREAT RESHUFFLE; a 3 × 3 board of real job titles from
+           the report shuffles places on "reshuffle" (twice), the growing ones in pink -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>10-two</title>
+  <link rel="stylesheet" href="retro.css" />
+  <link rel="stylesheet" href="np.css" />
+  <link rel="stylesheet" href="wef.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="np.js"></script>
+  <script src="wef.js"></script>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = 32.73;                         // the scene cut (by "Two, the great")
+    const END = 34.64, W = p => R.w(p, R.START - 0.1);
+    const TW = W('Two'), GR = W('great'), RS = W('reshuffle');
+
+    const P = NP.card('thing no.02 · ch.2 jobs outlook');
+    R.open(P, R.START + 0.06, { from: { x: 56, y: 103 }, sfx: 'sweep' });
+    const no = R.box('tag pk h', { parent: P, x: 11, y: 33, html: 'No.02', style: { fontSize: R.u(6) } });
+    R.show(no, TW); R.sfx('stab', TW, { vol: -10, layer: 'card' });
+    const t1 = R.box('big h', { parent: P, x: 11, y: 43, html: 'THE GREAT', style: { fontSize: R.u(11) } });
+    const t2 = R.box('big h', { parent: P, x: 11, y: 54, html: 'RESHUFFLE', style: { fontSize: R.u(11), color: 'var(--accent)' } });
+    R.show(t1, GR); R.show(t2, RS);
+    const jobs = [['CASHIER', ''], ['AI\nSPECIALIST', ' pk'], ['DATA\nENTRY', ''], ['SECURITY\nMGMT', ' pk'], ['WEB\nDEV', ''], ['NURSE', ' pk'],
+      ['POSTAL\nWORKER', ''], ['PROCESS\nAUTOMATION', ' pk'], ['BANK\nTELLER', '']];
+    const cellAt = k => [11 + (k % 3) * 26.6, 72 + Math.floor(k / 3) * 17];
+    const tiles = jobs.map(([s, c], k) => { const [x, y] = cellAt(k); return R.box('tile h' + c, { parent: P, x, y, w: 25, h: 15.4, html: s, style: { fontSize: R.u(3.6) } }); });
+    R.stagger(tiles, R.START + 0.15, TW + 0.3, { sfx: 'tick', vol: -9, layer: 'card' });
+    // two shuffles
+    const orders = [[4, 7, 0, 8, 1, 6, 2, 3, 5], [8, 0, 6, 2, 5, 4, 7, 1, 3]];
+    let at = Array.from({ length: 9 }, (_, k) => k);
+    orders.forEach((ord, j) => {
+      const t0 = RS + j * 0.45, t1_ = t0 + 0.3;
+      tiles.forEach((el, k) => { const [x0, y0] = cellAt(at[k]), [x1, y1] = cellAt(ord[k]); R.path(el, [[t0, x0, y0], [t1_, x1, y1]]); });
+      at = ord;
+      R.sfx('boomerang', t0, { vol: -14, layer: 'card' });
+    });
+    R.done(END);
+  </script>
+</body>
+</html>

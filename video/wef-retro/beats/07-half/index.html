@@ -1,0 +1,52 @@
+<!doctype html>
+<!-- 07-half: "Over 50% of the growing jobs combined three or more skills"
+     shot  the report's own sentence (p.64) above the head; the pink highlighter runs along "More than half of growing
+           jobs combine three" from "Over 50%" and on along "or more skill groups" from "combined"
+     stat  GROWING JOBS: the number counts up to 50%+ on "50%"; three skill-group blocks stack on "three or more skills" -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>07-half</title>
+  <link rel="stylesheet" href="retro.css" />
+  <link rel="stylesheet" href="np.css" />
+  <link rel="stylesheet" href="wef.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="np.js"></script>
+  <script src="wef.js"></script>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = R.w("Over 50", 0);
+    const END = 23.04, W = p => R.w(p, R.START - 0.1);
+    const PC = W('%'), GJ = W('growing'), JB = W('jobs'), CB = W('combined'), TH = W('three'), SK = R.w('skills', TH), SKE = R.we('skills', TH);
+
+    // ---- shot: the sentence from the report ----
+    const S = WF.shot({ src: 'half.png', iw: 620, ih: 104, title: 'Future of Jobs 2027', right: 'p.64', x: 9, y: 21, w: 82, layer: 'shot' });
+    R.open(S.A, R.START + 0.05, { from: { x: 47, y: 85 }, sfx: 'notify' });
+    WF.hl(S.S, .118, .09, .77, .22, R.START + 0.3, JB + 0.3);
+    WF.hl(S.S, 0, .36, .335, .22, CB, SK - 0.05);
+    R.sfx('sweep', R.START + 0.3, { vol: -14, layer: 'shot' });
+
+    // ---- stat: 50%+ and three skill groups ----
+    const { A, B } = NP.win({ title: 'growing_jobs.stat', right: 'O*NET', variant: 'paper', x: 9, y: 45, w: 82, h: 27, layer: 'stat' });
+    R.open(A, PC - 0.05, { from: { x: 50, y: 40 } });
+    R.box('lbl', { parent: B, x: 2, y: 1, html: 'GROWING JOBS', style: { color: 'var(--ink)' } });
+    const n = R.box('num', { parent: B, x: 2, y: 5.5, html: '0%', style: { fontSize: R.u(14), color: 'var(--ink)' } });
+    R.count(n, PC, GJ - PC + 0.1, 0, 50, v => `${Math.round(v)}%`);
+    R.text(n, GJ + 0.15, '50%+'); R.sfx('stab', GJ + 0.15, { vol: -11, layer: 'stat' });
+    for (let i = 0; i < 5; i++) R.sfx('blip', PC + i * (GJ - PC) / 5, { vol: -11, freq: 700 * 2 ** (i / 4), layer: 'stat' });
+    R.box('lbl', { parent: B, x: 40, y: 1, html: 'COMBINE', style: { color: 'var(--ink)' } });
+    const blocks = [['TECH', ''], ['BUSINESS', ' dk'], ['PEOPLE', ' pk']].map(([s, c], i) =>
+      R.box('tile h' + c, { parent: B, x: 40, y: 15 - i * 5.2, w: 36, h: 4.8, html: s }));
+    R.stagger(blocks, TH, SK, { sfx: 'thunk', vol: -12, layer: 'stat' });
+    const plus = R.box('tag pk h', { parent: B, x: 61, y: 1, html: '3+ GROUPS' });
+    R.show(plus, SK + 0.12); R.sfx('pop', SK + 0.12, { vol: -8, layer: 'stat' });
+    R.done(END);
+  </script>
+</body>
+</html>

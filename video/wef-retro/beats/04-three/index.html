@@ -1,0 +1,43 @@
+<!doctype html>
+<!-- 04-three: "Here's three things that nobody's talking about."
+     card  FULL SCREEN (one layer, ink). A big pink 3 on "three", THINGS beside it; three numbered slots drop in on
+           "things"; NOBODY'S TALKING ABOUT types on "nobody's", and a muted feed reads "mentions: 0" on "talking" -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>04-three</title>
+  <link rel="stylesheet" href="retro.css" />
+  <link rel="stylesheet" href="np.css" />
+  <link rel="stylesheet" href="wef.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="np.js"></script>
+  <script src="wef.js"></script>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = 10.1;                          // the scene cut (by "Here's three things")
+    const END = 12.26, W = p => R.w(p, R.START - 0.1);
+    const TR = W('three'), TG = W('things'), NB = W("nobody's"), TK_ = W('talking');
+
+    const P = NP.card('future_of_jobs.pdf · the parts nobody quotes');
+    R.open(P, R.START + 0.1, { from: { x: 55, y: 80 }, sfx: 'sweep' });
+    const three = R.box('big h', { parent: P, x: 11, y: 35, html: '3', style: { fontSize: R.u(34), color: 'var(--accent)' } });
+    R.show(three, TR); R.sfx('stab', TR, { vol: -10, layer: 'card' });
+    const th = R.box('big h', { parent: P, x: 36, y: 44, html: 'THINGS', style: { fontSize: R.u(12) } });
+    R.show(th, TG);
+    const slots = ['01', '02', '03'].map((n, i) => R.box('tile h', { parent: P, x: 11 + i * 27, y: 70, w: 24, h: 14, html: n, style: { fontSize: R.u(8) } }));
+    slots[0].classList.add('pk');
+    R.stagger(slots, TG + 0.05, NB - 0.05, { sfx: 'pop', vol: -8, layer: 'card' });
+    const nb = R.box('cap type', { parent: P, x: 11, y: 92, html: "NOBODY'S TALKING ABOUT", style: { fontSize: R.u(6.6) } });
+    R.type(nb, NB, 30);
+    const mt = R.box('mono2 h', { parent: P, x: 11, y: 104, html: 'MENTIONS IN YOUR FEED: 0', style: { opacity: .9 } });
+    R.show(mt, TK_ + 0.1); R.sfx('cancel', TK_ + 0.1, { vol: -12, layer: 'card' });
+    R.done(END);
+  </script>
+</body>
+</html>

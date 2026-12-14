@@ -1,0 +1,25 @@
+/* wef.css: this video's shared beat styles (WEF Future of Jobs 2027). Loads after np.css. Master copy at the project
+   root; copy into each beat folder (sync.sh does it). */
+.win__body:has(> .shot) { padding: 0; }
+.shot { position: relative; overflow: hidden; }
+.shot > img { display: block; width: 100%; height: 100%; }
+/* a highlighter swipe over a line of the screenshot (pink, multiplied so the text shows through) */
+.hl { position: absolute; background: var(--accent); opacity: .55; mix-blend-mode: multiply; transform-origin: 0 50%; }
+/* a pink frame around a row of a chart */
+.ring { position: absolute; border: calc(var(--u) * .55) solid var(--accent); box-shadow: 0 0 0 calc(var(--u) * .2) var(--ink); }
+/* a grey wash over chart rows that don't count */
+.wash { position: absolute; background: var(--win-2); opacity: .78; }
+.src { position: absolute; font: 400 calc(var(--u) * 2.2)/1 var(--f-mono); letter-spacing: .04em; color: var(--ink); white-space: nowrap; }
+.num { position: absolute; font-family: var(--f-display); font-weight: 700; letter-spacing: -0.05em; line-height: .85; white-space: nowrap; }
+.plank { position: absolute; background: var(--accent); border: calc(var(--u) * .25) solid var(--ink); }
+.ledge { position: absolute; border: var(--hair) solid var(--paper); }
+.tile { position: absolute; font: calc(var(--u) * 3.3)/1 var(--f-pixel); display: flex; align-items: center; justify-content: center;
+        text-align: center; background: var(--win-2); color: var(--ink); border: var(--hair) solid var(--ink); white-space: pre; }
+.tile.pk { background: var(--accent); }
+.tile.dk { background: var(--grey); color: var(--paper); }
+.field { position: absolute; background: var(--paper); color: var(--ink); border: var(--hair) solid var(--ink);
+         font: 500 calc(var(--u) * 4.4)/1 var(--f-display); letter-spacing: -0.02em; display: flex; align-items: center;
+         padding: 0 calc(var(--u) * 2); white-space: nowrap; }
+.cur { display: inline-block; width: calc(var(--u) * .5); height: calc(var(--u) * 4.4); background: var(--ink); margin-left: calc(var(--u) * .3); }
+.moves { position: absolute; font: calc(var(--u) * 3.6)/1.25 var(--f-pixel); white-space: nowrap; }
+.moves .n { color: var(--accent); background: var(--ink); padding: 0 calc(var(--u) * .5); margin-right: calc(var(--u) * 1); }

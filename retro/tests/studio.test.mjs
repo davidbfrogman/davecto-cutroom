@@ -113,6 +113,7 @@ describe('final render', () => {
       assert.deepEqual(await page.evaluate(() => window.__retroChimes), ['done']);
       assert.deepEqual(readFileSync(log, 'utf8').trim().split('\n'), [join(root, 'rf-retro', 'out', 'clip-retro.mp4')]);
       assert.deepEqual(readFileSync(join(root, 'finals', 'rf-retro.mp4')), readFileSync(join(root, 'rf-retro', 'out', 'clip-retro.mp4')));   // kept safe
+      assert.deepEqual(readFileSync(join(root, 'finals', 'clip.mp4')), readFileSync(join(root, 'clip.mp4')));   // and the source beside it
       await page.waitForFunction(() => /shown in Finder/.test(document.body.innerText));
       assert.deepEqual(errors, []);
     } finally { await page.close(); await s.stop(); }

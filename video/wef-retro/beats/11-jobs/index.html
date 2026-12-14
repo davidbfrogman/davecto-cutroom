@@ -1,0 +1,79 @@
+<!doctype html>
+<!-- 11-jobs: "AI is projected to create 19 million jobs and displace 18 million jobs by 2032."
+     fig    the report's Figure 2.6 (p.29) above the head, for proof; a pink frame lands on the generative & agentic AI
+            row on "projected"
+     chart  our legible redraw of that figure, opening over it on "create": jobs created (pink, right) and displaced
+            (grey, left) per trend. The AI row is the big one: CREATED grows to +19,000,000 on "19 million",
+            DISPLACED to −18,000,000 on "18 million"; the next two trends (digital access 13M/8M, robotics 10M/9M,
+            from the text on p.29) sit under it, dimmed, for scale
+     net    BY 2032 · NET ≈ +0.4M stamp on "2032" -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>11-jobs</title>
+  <link rel="stylesheet" href="retro.css" />
+  <link rel="stylesheet" href="np.css" />
+  <link rel="stylesheet" href="wef.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="np.js"></script>
+  <script src="wef.js"></script>
+  <style>
+    .cnt { position: absolute; font: calc(var(--u) * 4.6)/1 var(--f-pixel); white-space: nowrap; color: var(--ink); }
+    .bar2 { position: absolute; border: var(--hair) solid var(--ink); }
+    .axis { position: absolute; background: var(--ink); }
+  </style>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = R.w("AI is projected", 0);
+    const END = 40.77, W = p => R.w(p, R.START - 0.1);
+    const PJ = W('projected'), CR = W('create'), N19 = W('19'), J1 = R.w('jobs', N19), N18 = W('18'), J2 = R.w('jobs', N18), YR = W('2032');
+
+    // ---- fig: Figure 2.6, the proof ----
+    const F = WF.shot({ src: 'fig26.png', iw: 1654, ih: 600, title: 'Fig 2.6 · AI & jobs', right: 'p.29', x: 9, y: 21, w: 82, layer: 'fig' });
+    R.open(F.A, R.START + 0.05, { from: { x: 56, y: 100 }, sfx: 'notify' });
+    WF.ring(F.S, .012, .768, .955, .072, PJ); R.sfx('pop', PJ, { vol: -8, layer: 'fig' });
+
+    // ---- chart: the same data, legible ----
+    const { A, B, R: RT } = NP.win({ title: 'jobs by trend · 2027→2032', right: 'Fig 2.6', variant: 'paper', x: 9, y: 21, w: 82, h: 52, layer: 'chart' });
+    R.open(A, CR - 0.05, { from: { x: 50, y: 50 } });
+    const MID = 40, PER = 34 / 19;                     // the zero line (body u) and u per million
+    R.box('lbl', { parent: B, x: 2, y: 1, html: '◀ DISPLACED', style: { color: 'var(--ink-55)' } });
+    R.box('lbl', { parent: B, x: 60, y: 1, html: 'CREATED ▶', style: { color: 'var(--ink-55)' } });
+    R.box('axis', { parent: B, x: MID - .2, y: 5.5, w: .4, h: 38 });
+    // the AI row
+    R.box('tag inv', { parent: B, x: 2, y: 7, html: 'GENERATIVE & AGENTIC AI' });
+    const grow = (el, a, b) => { R.tl.set(el, { scaleX: 0 }, 0); for (let i = 1; i <= 8; i++) R.tl.set(el, { scaleX: i / 8 }, R.T(a + (b - a) * i / 8)); };
+    const cb = R.box('bar2', { parent: B, x: MID, y: 13, w: 19 * PER, h: 7, style: { background: 'var(--accent)', transformOrigin: '0 50%' } });
+    const db = R.box('bar2', { parent: B, x: MID - 18 * PER, y: 13, w: 18 * PER, h: 7, style: { background: 'var(--win-2)', transformOrigin: '100% 50%' } });
+    grow(cb, N19, J1 + 0.25); grow(db, N18, J2 + 0.25);
+    const cc = R.box('cnt h', { parent: B, x: MID + 1.4, y: 14.4, html: '+0' });
+    const dc = R.box('cnt h', { parent: B, x: MID - 18 * PER + 1.4, y: 14.4, html: '−0' });
+    R.show(cc, N19); R.count(cc, N19, J1 + 0.25 - N19, 0, 19e6, v => `+${Math.round(v).toLocaleString('en-US')}`);
+    R.show(dc, N18); R.count(dc, N18, J2 + 0.25 - N18, 0, 18e6, v => `−${Math.round(v).toLocaleString('en-US')}`);
+    for (let i = 0; i < 6; i++) R.sfx('blip', R.lerp(N19, J1 + 0.25, i / 6), { vol: -12, freq: 700 * 2 ** (i / 6), layer: 'chart' });
+    for (let i = 0; i < 6; i++) R.sfx('blip', R.lerp(N18, J2 + 0.25, i / 6), { vol: -12, freq: 500 * 2 ** (-i / 6), layer: 'chart' });
+    R.sfx('coin', J1 + 0.25, { vol: -12, layer: 'chart' }); R.sfx('shrink', J2 + 0.25, { vol: -13, layer: 'chart' });
+    // the next two trends, dimmed, for scale
+    [['DIGITAL ACCESS & CONNECTIVITY', 13, 8, 24], ['ROBOTICS & SENSING', 10, 9, 34]].forEach(([s, c, d, y]) => {
+      const row = R.box('', { parent: B, x: 0, y, w: 80, h: 10, style: { opacity: .5 } });
+      R.box('lbl', { parent: row, x: 2, y: 0, html: s, style: { color: 'var(--ink)' } });
+      R.box('bar2', { parent: row, x: MID, y: 4.2, w: c * PER, h: 4, style: { background: 'var(--accent)' } });
+      R.box('bar2', { parent: row, x: MID - d * PER, y: 4.2, w: d * PER, h: 4, style: { background: 'var(--win-2)' } });
+      R.box('lbl', { parent: row, x: MID + c * PER + 1, y: 4.5, html: `+${c}M`, style: { color: 'var(--ink)' } });
+      R.box('lbl', { parent: row, x: MID - d * PER - 7, y: 4.5, html: `−${d}M`, style: { color: 'var(--ink)' } });
+    });
+    R.text(RT, J2 + 0.3, 'biggest churn');
+
+    // ---- net ----
+    const nt = R.box('stamp h', { x: 44, y: 75, html: 'BY 2032 · NET ≈ +0.4M', layer: 'net' });
+    R.show(nt, YR); R.sfx('gated', YR, { vol: -9, layer: 'net' });
+    R.done(END);
+  </script>
+</body>
+</html>

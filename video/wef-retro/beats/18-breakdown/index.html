@@ -1,0 +1,47 @@
+<!doctype html>
+<!-- 18-breakdown: "If you want my full breakdown on what this could mean for your career in 2027,"
+     plan  career_game_plan_2027.md above the head: THE 2027 CAREER GAME PLAN, and the guide's eight moves tick in one
+           by one from "full breakdown" to "career"; Q1 → Q4 · 2 HRS / WEEK on "2027"
+     leia  General Leia beside it, writing the plan -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>18-breakdown</title>
+  <link rel="stylesheet" href="retro.css" />
+  <link rel="stylesheet" href="np.css" />
+  <link rel="stylesheet" href="wef.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="sw.js"></script>
+  <script src="rebels.js"></script>
+  <script src="np.js"></script>
+  <script src="wef.js"></script>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = 61.93;                         // the scene cut (by "If you want my")
+    const END = 66.18, W = p => R.w(p, R.START - 0.1);
+    const FB = W('full breakdown'), CA = W('career'), YR = W('2027');
+
+    const { A, B, R: RT } = NP.win({ title: 'career_game_plan_2027.md', right: '', variant: 'paper', x: 9, y: 21, w: 64, h: 56, layer: 'plan' });
+    R.open(A, R.START + 0.1, { from: { x: 42, y: 100 } });
+    R.box('cap', { parent: B, x: 1.5, y: 1, html: 'THE 2027 CAREER', style: { color: 'var(--ink)', fontSize: R.u(5.6) } });
+    R.box('cap', { parent: B, x: 1.5, y: 6.2, html: 'GAME PLAN', style: { color: 'var(--accent)', fontSize: R.u(5.6) } });
+    const moves = ['EARN YOUR JOB AGAIN', 'READ YOUR ARROW', 'CHECK YOUR BACKUP PLAN', 'BUILD A STACK', 'PROTECT YOUR BRAIN', 'MANAGE THE MACHINES', 'PROVE IT', 'FUND YOURSELF'];
+    const rows = moves.map((m, i) => R.box('moves h', { parent: B, x: 1.5, y: 13 + i * 4.3, html: `<span class="n">0${i + 1}</span>${m}`, style: { color: 'var(--ink)' } }));
+    const ts = R.stagger(rows, FB, CA, { sfx: 'tick', vol: -6, layer: 'plan' });
+    ts.forEach((t, i) => R.text(RT, t, `${i + 1}/8 moves`));
+    const q = R.box('tag inv h', { parent: B, x: 1.5, y: 44.4, html: 'Q1 → Q4 · 2 HRS / WEEK' });
+    R.show(q, YR); R.sfx('fanfare', YR, { vol: -13, layer: 'plan' });
+
+    const leia = TK.box(['write', 'point'].map(p => TK.flipH(TK.leia({ pose: p }))), { x: 72, y: 46, cell: .3, layer: 'leia' });
+    leia.classList.add('h'); R.show(leia, R.START + 0.2);
+    TK.pose(leia, [[R.START, '0'], [YR, '1']], END);
+    R.done(END);
+  </script>
+</body>
+</html>

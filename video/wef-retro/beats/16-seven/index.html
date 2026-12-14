@@ -1,0 +1,60 @@
+<!doctype html>
+<!-- 16-seven: "Seven of the ten core skills that employers are looking for right now are non-technical,"
+     fig    the report's Figure 3.3 (core skills in 2027, the top ten) below the chest, for proof
+     chart  our legible version, opening over it on "core": the top ten as a 2 × 5 grid of tiles (rank, skill, % of
+            employers); from "employers" to "non" the seven human skills turn pink one by one; on "technical" the
+            three AI / tech ones go dark
+     count  7/10 NON-TECHNICAL above the head, ticking up with the tiles -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>16-seven</title>
+  <link rel="stylesheet" href="retro.css" />
+  <link rel="stylesheet" href="np.css" />
+  <link rel="stylesheet" href="wef.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="np.js"></script>
+  <script src="wef.js"></script>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = R.w("Seven of the ten", 0);
+    const END = 57.06, W = p => R.w(p, R.START - 0.1);
+    const EM = W('employers'), NO = W('non'), TE = W('-technical');
+
+    const F = WF.shot({ src: 'fig33.png', iw: 1480, ih: 522, title: 'Fig 3.3 · core skills 2027', right: 'p.37', x: 9, y: 92, w: 82, layer: 'fig' });
+    R.open(F.A, R.START + 0.05, { from: { x: 55, y: 70 }, sfx: 'notify' });
+    const human = [2, 3, 4, 5, 6, 7, 9], tech = [0, 1, 8];
+    const gap = (NO - EM) / human.length;
+    R.sfx('shrink', TE, { vol: -14, layer: 'chart' });
+
+    // ---- chart: the top ten, legible ----
+    const CO = W('core');
+    const { A, B, R: RT } = NP.win({ title: 'top 10 core skills · 2027', right: 'Fig 3.3', variant: 'paper', x: 9, y: 92, w: 82, h: 46, layer: 'chart' });
+    R.open(A, CO - 0.05, { from: { x: 50, y: 110 } });
+    R.box('lbl', { parent: B, x: 1, y: .6, html: '% OF EMPLOYERS WHO CALL IT CORE', style: { color: 'var(--ink-55)' } });
+    const SK = [['AI LITERACY', 53], ['AI & DATA', 52], ['AGILITY', 46], ['ANALYTICAL', 45], ['CREATIVE', 42],
+      ['LEADERSHIP', 39], ['CURIOSITY', 39], ['COLLABORATION', 39], ['TECH LITERACY', 33], ['SERVICE', 31]];
+    const tiles = SK.map(([n, p], i) => R.box('tile h', { parent: B, x: .8 + Math.floor(i / 5) * 39.4, y: 4.4 + (i % 5) * 7, w: 38.6, h: 6.3,
+      html: `<span>${String(i + 1).padStart(2, '0')} ${n}</span><span>${p}%</span>`,
+      style: { justifyContent: 'space-between', padding: `0 ${R.u(1.2)}`, fontSize: R.u(3.5) } }));
+    R.stagger(tiles, CO + 0.1, EM - 0.1, { sfx: 'tick', vol: -9, every: 2, layer: 'chart' });
+    human.forEach((r, i) => R.tl.set(tiles[r], { background: '#F386A1' }, R.T(EM + i * gap)));
+    tech.forEach(r => R.tl.set(tiles[r], { background: '#858585', color: '#FEFEFE' }, R.T(TE)));
+    human.forEach((r, i) => R.sfx('pop', EM + i * gap, { vol: -10, layer: 'chart' }));
+    R.text(RT, TE, '7 human · 3 tech');
+
+    // ---- count ----
+    const c = R.box('chip-inv h', { x: 9, y: 24, html: '0/10 NON-TECHNICAL', layer: 'count', style: { fontSize: R.u(6) } });
+    R.show(c, CO);
+    human.forEach((r, i) => R.text(c, EM + i * gap, `${i + 1}/10 NON-TECHNICAL`));
+    R.sfx('stab', NO, { vol: -11, layer: 'count' });
+    R.done(END);
+  </script>
+</body>
+</html>
