@@ -1,0 +1,48 @@
+<!doctype html>
+<!-- 09-two: "Two, a lead hunter."
+     guild     bounty.guild, hire 02: a big pink 2, "lead hunter.", what he owes you (up to 10 people every weekday) and what he
+               never does (message anyone)
+     mando     the Mandalorian, who holds up his tracking fob on "hunter" -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>09-two</title>
+  <link rel="stylesheet" href="retro.css" />
+  <link rel="stylesheet" href="np.css" />
+  <link rel="stylesheet" href="ai.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="sw.js"></script>
+  <script src="rebels.js"></script>
+  <script src="crew.js"></script>
+  <script src="chewie.js"></script>
+  <script src="falcon.js"></script>
+  <script src="sd.js"></script>
+  <script src="np.js"></script>
+  <script src="ai.js"></script>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = 28.07;                         // the scene cut (by "Two")
+    const END = R.w("I'd have this thing", 0), W = (p, after) => R.w(p, after ?? R.START - 0.1);
+    const TW = W('Two'), LE = W('lead'), HU = W('hunter');
+    const { A, B, ox, oy } = NP.win({ title: 'bounty.guild', right: 'hire 02', variant: 'paper', x: 9, y: 21, w: 82, h: 52, layer: 'guild' });
+    A.classList.add('dark');
+    const land = R.open(A, R.START + 0.13, { from: { x: 57, y: 103 } });
+    AI.tag('big', '2', TW, { parent: B, x: 30, y: 1, sfx: 'stab', vol: -12, style: { fontSize: R.u(26), color: 'var(--accent)' } });
+    AI.tag('big', 'lead', LE, { parent: B, x: 48, y: 4, sfx: 'pop', style: { fontSize: R.u(10), color: 'var(--paper)' } });
+    AI.tag('big', 'hunter.', HU, { parent: B, x: 48, y: 13.5, sfx: 'pop', style: { fontSize: R.u(10), color: 'var(--paper)' } });
+    AI.tag('cap', 'owes you ▸ up to 10 people', HU + 0.15, { parent: B, x: 30, y: 28, sfx: 'tick', style: { fontSize: R.u(3.8), color: 'var(--paper)' } });
+    AI.tag('cap', 'every weekday', HU + 0.15, { parent: B, x: 30, y: 32.6, sfx: false, style: { fontSize: R.u(3.8), color: 'var(--paper)' } });
+    AI.tag('tag pk', 'never messages anyone', HU + 0.35, { parent: B, x: 30, y: 38, sfx: 'pop' });
+    const m = AI.cast(['stand', 'puck'], p => TK.mando({ pose: p }), { layer: 'mando', x: ox + 2, y: oy + 3, cell: .44, at: land });
+    TK.pose(m, [[land, 'stand'], [HU, 'puck']], END);
+    R.sfx('neon', HU, { vol: -15, layer: 'mando' });
+    R.done(END);
+  </script>
+</body>
+</html>

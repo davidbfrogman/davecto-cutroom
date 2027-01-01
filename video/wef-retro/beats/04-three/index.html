@@ -1,7 +1,8 @@
 <!doctype html>
 <!-- 04-three: "Here's three things that nobody's talking about."
      card  FULL SCREEN (one layer, ink). A big pink 3 on "three", THINGS beside it; three numbered slots drop in on
-           "things"; NOBODY'S TALKING ABOUT types on "nobody's", and a muted feed reads "mentions: 0" on "talking" -->
+           "things"; NOBODY'S TALKING ABOUT types on "nobody's", and a muted feed reads "mentions: 0" on "talking"
+     headline  the hook title, held across the top of the card (in front of it) -->
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
@@ -26,17 +27,20 @@
 
     const P = NP.card('future_of_jobs.pdf · the parts nobody quotes');
     R.open(P, R.START + 0.1, { from: { x: 55, y: 80 }, sfx: 'sweep' });
-    const three = R.box('big h', { parent: P, x: 11, y: 35, html: '3', style: { fontSize: R.u(34), color: 'var(--accent)' } });
+    const three = R.box('big h', { parent: P, x: 11, y: 57, html: '3', style: { fontSize: R.u(34), color: 'var(--accent)' } });
     R.show(three, TR); R.sfx('stab', TR, { vol: -10, layer: 'card' });
-    const th = R.box('big h', { parent: P, x: 36, y: 44, html: 'THINGS', style: { fontSize: R.u(12) } });
+    const th = R.box('big h', { parent: P, x: 36, y: 66, html: 'THINGS', style: { fontSize: R.u(12) } });
     R.show(th, TG);
-    const slots = ['01', '02', '03'].map((n, i) => R.box('tile h', { parent: P, x: 11 + i * 27, y: 70, w: 24, h: 14, html: n, style: { fontSize: R.u(8) } }));
+    const slots = ['01', '02', '03'].map((n, i) => R.box('tile h', { parent: P, x: 11 + i * 27, y: 92, w: 24, h: 14, html: n, style: { fontSize: R.u(8) } }));
     slots[0].classList.add('pk');
     R.stagger(slots, TG + 0.05, NB - 0.05, { sfx: 'pop', vol: -8, layer: 'card' });
-    const nb = R.box('cap type', { parent: P, x: 11, y: 92, html: "NOBODY'S TALKING ABOUT", style: { fontSize: R.u(6.6) } });
+    const nb = R.box('cap type', { parent: P, x: 11, y: 113, html: "NOBODY'S TALKING ABOUT", style: { fontSize: R.u(6.6) } });
     R.type(nb, NB, 30);
-    const mt = R.box('mono2 h', { parent: P, x: 11, y: 104, html: 'MENTIONS IN YOUR FEED: 0', style: { opacity: .9 } });
+    const mt = R.box('mono2 h', { parent: P, x: 11, y: 125, html: 'MENTIONS IN YOUR FEED: 0', style: { opacity: .9 } });
     R.show(mt, TK_ + 0.1); R.sfx('cancel', TK_ + 0.1, { vol: -12, layer: 'card' });
+
+    // the hook title, held over the top of the card
+    WF.headline({ y: 31.5, a: R.START, b: END });
     R.done(END);
   </script>
 </body>

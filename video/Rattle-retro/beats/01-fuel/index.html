@@ -1,0 +1,61 @@
+<!doctype html>
+<!-- 01-fuel: "And Anthropic just pulled the equivalent of Ford developing their own gasoline."
+     fuel      a space fuel depot: Chewie grabs the nozzle on "pulled" and fills the Falcon from a pink pump; litres roll
+               up in the title bar
+     gauge     a big FUEL gauge that rises the whole beat, E → F
+     analogy   the hook spelled out: FORD ▸ makes its own gasoline (on "Ford"), ANTHROPIC ▸ makes its own language
+               (on "gasoline")
+     chewie    Chewie, his own layer
+     title     the video's title at the top, in front (the zoom carries the face too low for it below): "AI is building / languages only AI can speak" -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>01-fuel</title>
+  <link rel="stylesheet" href="retro.css" />
+  <link rel="stylesheet" href="np.css" />
+  <link rel="stylesheet" href="rt.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="sw.js"></script>
+  <script src="rebels.js"></script>
+  <script src="crew.js"></script>
+  <script src="chewie.js"></script>
+  <script src="falcon.js"></script>
+  <script src="sd.js"></script>
+  <script src="np.js"></script>
+  <script src="rt.js"></script>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = 0;
+    const END = 3.67, W = (p, after) => R.w(p, after ?? R.START - 0.1);
+    const PU = W('pulled'), FO = W('Ford'), GA = W('gasoline');
+    const { A, B, R: RTR, ox, oy } = NP.win({ title: 'fuel.depot', right: '0.0 L', variant: 'paper', x: 9, y: 37, w: 82, h: 44, layer: 'fuel' });
+    A.classList.add('dark'); R.show(A, R.START); R.sfx('boot', 0.02, { vol: -14, layer: 'fuel' });
+    SD.stars(B, 28, { x: 0, y: 0, w: 70, h: 34, seed: 3 });
+    R.box('sand', { parent: B, x: 0, y: 36.2, w: 81, h: 1 });
+    NP.spr(TK.falcon(), { parent: B, x: 40, y: 8.6, cell: .48 });
+    const hose = R.box('beam h', { parent: B, x: 10.5, y: 19.8, w: 30, h: .8 });
+    NP.spr(RT.pump(), { parent: B, x: 1.5, y: 15.5, cell: .45 });
+    R.show(hose, PU); R.sfx('thunk', PU, { vol: -9, layer: 'fuel' });
+    R.count(RTR, PU + 0.1, END - PU - 0.2, 0, 41.3, v => v.toFixed(1) + ' L');
+    const ch = TK.chewieBox({ x: ox + 11, y: oy + 8.4, cell: .3, layer: 'chewie' });
+    TK.act(ch, [[R.START, 'down'], [PU, 'out']], END);
+    // the gauge: rises the whole beat
+    R.box('lbl', { x: ox + 72.4, y: oy + 8.2, html: 'FUEL', layer: 'gauge', style: { color: 'var(--paper)', fontSize: R.u(3.4) } });
+    const g = R.box('gauge', { x: ox + 72.6, y: oy + 12, w: 6.6, h: 20.4, layer: 'gauge', html: '<div class="fill"></div>' + [1, 2, 3, 4, 5, 6, 7].map(i => `<div class="notch" style="top:${i * 12.5}%"></div>`).join('') });
+    const fill = g.querySelector('.fill');
+    const pct = R.box('lbl', { x: ox + 72.4, y: oy + 33.4, html: 'E', layer: 'gauge', style: { color: 'var(--accent)', fontSize: R.u(3.2) } });
+    R.every(R.START, END, t => { const k = R.clamp((t - 0.15) / (END - 0.25)); fill.style.height = (k * 100).toFixed(1) + '%'; pct.textContent = k >= 1 ? 'FULL' : Math.round(k * 100) + '%'; });
+    for (let i = 0; i < 14; i++) R.sfx('blip', 0.2 + i * 0.25, { vol: -17, freq: 300 * 2 ** (i / 10), layer: 'gauge' });
+    RT.tag('tag inv', 'FORD ▸ makes its own gasoline', FO, { x: ox + 2, y: oy + 2, layer: 'analogy', style: { fontSize: R.u(4.2) } });
+    RT.tag('tag pk', 'ANTHROPIC ▸ makes its own language', GA, { x: ox + 2, y: oy + 7.6, layer: 'analogy', sfx: 'stab', vol: -12, style: { fontSize: R.u(4.2) } });
+    R.box('hdl', { x: 9, y: 21, layer: 'title', html: '<span class="l1">AI is building</span><span class="l2">languages <b>only AI</b> can speak</span>' });
+    R.done(END);
+  </script>
+</body>
+</html>

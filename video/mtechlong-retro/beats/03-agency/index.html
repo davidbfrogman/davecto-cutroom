@@ -1,0 +1,45 @@
+<!doctype html>
+<!-- 03-agency: "you hired a million-dollar marketing agency."
+     holo   little R2 projects a giant hologram Star Destroyer (the mega agency)
+     r2     R2 at the bottom of the beam
+     price  the bill counts up to $1,000,000
+     real   ◂ ACTUAL SIZE, pointing at R2, on "agency" -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>03-agency</title>
+  <link rel="stylesheet" href="retro.css" />
+  <link rel="stylesheet" href="np.css" />
+  <link rel="stylesheet" href="mt.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="sw.js"></script>
+  <script src="rebels.js"></script>
+  <script src="crew.js"></script>
+  <script src="np.js"></script>
+  <script src="mt.js"></script>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = 6.68;
+    const END = 8.80, W = (p, after) => R.w(p, after ?? R.START - 0.1);
+    const HI = W('hired'), MI = W('million'), AG = W('agency');
+    const { A, B, R: RT, ox, oy } = NP.win({ title: 'hologram.agency', right: 'projecting…', variant: 'paper', x: 9, y: 21, w: 82, h: 48, layer: 'holo' });
+    A.classList.add('dark');
+    const land = R.open(A, R.START + 0.05, { from: { x: 52, y: 94 } });
+    const H = NP.holo(B, { x: 6, y: 1, w: 68, h: 34, a: R.START, b: END });
+    NP.spr(TK.holo(TK.destroyer()), { parent: H.stage, x: 2, y: 1, cell: .69 });
+    R.sfx('choir', HI, { vol: -14, layer: 'holo' });
+    MT.cast(['holo', 1], l => TK.r2({ light: l }), { x: ox + 35, y: oy + 25, cell: .33, layer: 'r2', at: land });
+    const pr = R.box('cap h', { x: ox + 2, y: oy + 32, html: '$0', layer: 'price', style: { color: 'var(--accent)', fontSize: R.u(7.2) } });
+    R.show(pr, HI); R.count(pr, MI, AG - MI - 0.15, 0, 1000000, v => '$' + Math.round(v).toLocaleString('en-US'));
+    for (let i = 0; i < 6; i++) R.sfx('coin', MI + i * 0.13, { vol: -15, layer: 'price' });
+    MT.tag('tag pk', '◂ ACTUAL SIZE', AG, { x: ox + 48, y: oy + 32, layer: 'real', style: { fontSize: R.u(4.6) }, sfx: 'cowbell', vol: -10 });
+    R.done(END);
+  </script>
+</body>
+</html>

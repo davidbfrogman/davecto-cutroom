@@ -1,0 +1,43 @@
+<!doctype html>
+<!-- 22-stefan: "Six, stephen brain for copywriting."
+     card  FULL SCREEN (one layer, grey). Crew member 6: the copywriter is Obi-Wan. Hand wave: "These ARE the words you're
+           looking for." NAME below is the one spelling to check -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>22-stefan</title>
+  <link rel="stylesheet" href="retro.css" />
+  <link rel="stylesheet" href="np.css" />
+  <link rel="stylesheet" href="mt.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="sw.js"></script>
+  <script src="rebels.js"></script>
+  <script src="crew.js"></script>
+  <script src="np.js"></script>
+  <script src="mt.js"></script>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = 61.80;
+    const END = 64.30, W = (p, after) => R.w(p, after ?? R.START - 0.1);
+    const NAME = ['STEFAN', 'BRAIN'];        // whisper heard "stephen brain": fix the spelling here
+    const SI = W('Six'), ST = W('stephen'), BR = W('brain'), FO = W('for'), CO = W('copywriting');
+    const P = NP.card('crew member no.6 · copywriting', { bg: 'greyc' });
+    R.open(P, R.START + 0.05, { from: { x: 58, y: 86 }, sfx: 'sweep' });
+    MT.tag('tag pk', 'No.6', SI + 0.05, { parent: P, x: 11, y: 33, layer: 'card', sfx: 'stab', vol: -11, style: { fontSize: R.u(6) } });
+    MT.tag('big', NAME[0], ST, { parent: P, x: 10, y: 43, layer: 'card', sfx: 'gated', vol: -10, style: { fontSize: R.u(17) } });
+    MT.tag('big', NAME[1], BR, { parent: P, x: 10, y: 58.5, layer: 'card', sfx: false, style: { fontSize: R.u(17) } });
+    MT.tag('cap', 'for copywriting', FO, { parent: P, x: 11, y: 76, layer: 'card', sfx: false, style: { fontSize: R.u(7) } });
+    const o = MT.cast(['stand', 'wave'], p => TK.obi({ pose: p }), { parent: P, x: 62, y: 70, cell: .63, flip: true, layer: 'card', at: BR });
+    TK.pose(o, [[R.START, 'stand'], [CO, 'wave']], END); R.sfx('fairy', CO, { vol: -12, layer: 'card' });
+    MT.tag('say', 'These ARE the<br>words you’re<br>looking for.', CO + 0.1, { parent: P, x: 11, y: 90, layer: 'card', sfx: false, style: { fontSize: R.u(6.2) } });
+    MT.crew(P, 6, CO + 0.3);
+    R.done(END);
+  </script>
+</body>
+</html>

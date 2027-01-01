@@ -1,0 +1,56 @@
+<!doctype html>
+<!-- 15-wrong: "Four, math proofs don't mean a whole lot if you've built the wrong thing."
+     hangar  Chewie builds a TIE fighter plate by plate; he holds the spanner up when it's done ("a whole lot")
+     num     4 / 4 on "Four"
+     proof   wings, engines, cockpit: each ∎ proven on "proofs don't mean", then 100% VERIFIED ✓
+     order   the work order opens on "built": client Rebel Alliance, ship: X-WING... WRONG SHIP stamps on "thing" -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>15-wrong</title>
+  <link rel="stylesheet" href="retro.css" />
+  <link rel="stylesheet" href="np.css" />
+  <link rel="stylesheet" href="rt.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="sw.js"></script>
+  <script src="rebels.js"></script>
+  <script src="crew.js"></script>
+  <script src="chewie.js"></script>
+  <script src="falcon.js"></script>
+  <script src="sd.js"></script>
+  <script src="np.js"></script>
+  <script src="rt.js"></script>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = 54.30;
+    const END = 58.78, W = (p, after) => R.w(p, after ?? R.START - 0.1);
+    const FO = W('Four'), PR = W('proofs'), DO = W("don't"), ME = W('mean'), LO = W('lot'), BU = W('built'), WR = W('wrong'), TI = W('thing');
+    const { A, B, R: RTR, ox, oy } = NP.win({ title: 'hangar.build', right: 'building…', variant: 'grey', x: 9, y: 21, w: 82, h: 32, layer: 'hangar' });
+    const land = R.open(A, R.START + 0.05, { from: { x: 56, y: 80 } });
+    R.box('', { parent: B, x: 0, y: 23.4, w: 81, h: 2, style: { background: 'var(--ink)' } });
+    const tie = NP.spr(TK.tie(), { parent: B, x: 16, y: 4, cell: .5 });
+    TK.assemble(tie, R.START, land, LO - 0.05, END, { cols: 46, block: 4, ghost: .18 });
+    const ch = TK.chewieBox({ parent: B, x: 1.6, y: 0, cell: .25 });
+    TK.act(ch, [[R.START, 'work'], [LO, 'up']], END, { layer: 'hangar' });
+    R.text(RTR, LO, 'done ✓'); R.sfx('fanfare', LO, { vol: -14, layer: 'hangar' });
+    RT.tag('tag inv', '4 / 4', FO, { x: ox + 16, y: oy + 19.4, layer: 'num', sfx: 'stab', vol: -12, style: { fontSize: R.u(4) } });
+    [['∎ wings ..... proven', PR], ['∎ engines ... proven', DO], ['∎ cockpit ... proven', ME]].forEach(([s, t]) =>
+      RT.tag('row', s, t, { x: ox + 42, y: oy + 3 + [PR, DO, ME].indexOf(t) * 4.6, layer: 'proof', sfx: 'tick', vol: -8, style: { fontSize: R.u(3.6) } }));
+    RT.tag('tag pk', '100% VERIFIED ✓', LO, { x: ox + 42, y: oy + 17.4, layer: 'proof', sfx: 'success', vol: -12, style: { fontSize: R.u(4.2) } });
+    const O = R.win({ title: 'work.order #4', right: '', variant: 'paper', x: ox + 40, y: oy + 1, w: 39, h: 22.6, layer: 'order',
+      body: '<div class="mono2" style="position:absolute;left:calc(var(--u)*1.4);top:calc(var(--u)*1.2);opacity:1">client: Rebel Alliance</div>' +
+            '<div class="big" style="left:calc(var(--u)*1.4);top:calc(var(--u)*4.2);font-size:calc(var(--u)*6.4);color:var(--ink)">ship: X-WING</div>' });
+    R.open(O, BU, { from: { x: ox + 55, y: oy + 10 } });
+    const st = RT.tag('stamp', 'WRONG SHIP', TI, { x: ox + 47, y: oy + 16.8, layer: 'order', sfx: 'thunk', vol: -6, style: { fontSize: R.u(6), transform: 'rotate(-5deg)' } });
+    R.sfx('tapestop', TI + 0.05, { vol: -11, layer: 'order' });
+    R.sfx('error', WR, { vol: -11, layer: 'order' });
+    R.done(END);
+  </script>
+</body>
+</html>

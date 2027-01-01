@@ -1,0 +1,58 @@
+<!doctype html>
+<!-- 16-follow: "just check the caption below and follow along for more tips on building with AI."
+     follow    follow.sys above the head: ▼▼▼ caption below blinks on "caption below"; the cursor clicks FOLLOW on
+               "follow" (→ FOLLOWING ✓), then a tips bar fills on "more tips" with the count in the title
+     grogu     Grogu in his pram floats along to the right on "follow along", Force hand up on "AI" -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>16-follow</title>
+  <link rel="stylesheet" href="retro.css" />
+  <link rel="stylesheet" href="np.css" />
+  <link rel="stylesheet" href="cg.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="sw.js"></script>
+  <script src="rebels.js"></script>
+  <script src="crew.js"></script>
+  <script src="chewie.js"></script>
+  <script src="falcon.js"></script>
+  <script src="np.js"></script>
+  <script src="cg.js"></script>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = R.w('just check', 0);
+    const END = 52.63, W = (p, after) => R.w(p, after ?? R.START - 0.1);
+    const CA = W('caption'), FO = W('follow'), AL = W('along'), MO = W('more tips'), AI = W('AI.');
+    const { A, B, R: RT } = NP.win({ title: 'follow.sys', right: 'tips 0', variant: 'paper', x: 9, y: 21, w: 82, h: 28, layer: 'follow' });
+    R.open(A, R.START + 0.1, { from: { x: 57, y: 76 } });
+    const cap = CG.tag('lbl', '▼▼▼ caption below', CA, { parent: B, x: 2, y: 2.4, vol: -9, style: { color: 'var(--ink)', fontSize: R.u(3.6) } });
+    const chev = CG.tag('lbl ok', '▼▼▼', CA, { parent: B, x: 2, y: 2.4, sfx: false, style: { fontSize: R.u(3.6) } });
+    R.blink(chev, CA + 0.2, FO, 0.3);
+    const bt = R.box('bigbtn', { parent: B, x: 38, y: 1.4, html: 'FOLLOW' });
+    const cu = R.box('arrow h', { parent: B, x: 30, y: 15, html: '▲' });
+    R.show(cu, CA + 0.2); R.path(cu, [[CA + 0.25, 30, 15], [FO - 0.04, 50, 7]]);
+    R.press(bt, FO, { vol: -3 });
+    R.text(bt, FO + 0.07, 'FOLLOWING ✓');
+    R.sfx('success', FO + 0.07, { vol: -9, layer: 'follow' });
+    R.box('mono2', { parent: B, x: 2, y: 13.2, html: 'TIPS ON BUILDING WITH AI', style: { color: 'var(--ink)', opacity: 1 } });
+    const sb = R.box('segbar', { parent: B, x: 2, y: 16.4, w: 76, h: 3, html: '<i></i>'.repeat(20) });
+    [...sb.children].forEach((c, i) => { const t = R.lerp(MO, END - 0.15, i / 19); R.tl.set(c, { backgroundColor: '#F386A1' }, R.T(t)); if (i % 4 === 0) R.sfx('blip', t, { vol: -13, freq: 700 + i * 40, layer: 'follow' }); });
+    R.count(RT, MO, END - 0.15 - MO, 0, 128, v => 'tips ' + Math.round(v));
+    const gb = R.box('h', { layer: 'grogu', x: 10, y: 53 });
+    CG.land(gb, CA, { sfx: 'pop', vol: -12, layer: 'grogu' });
+    const g = TK.box(['stand', 'force'], { parent: gb, x: 0, y: 0, cell: .4, fn: TK.grogu });
+    TK.pose(g, [[CA, 'stand'], [AI, 'force']], END);
+    NP.spr(TK.pram(), { parent: gb, x: -1, y: 18 * .4, cell: .4 });
+    R.path(gb, [[FO, 10, 53], [END, 32, 53]]);
+    R.sfx('magic', AI, { vol: -13, layer: 'grogu' });
+    CG.tag('tag pk', 'following along ▸▸', AL, { layer: 'grogu', x: 10, y: 74, vol: -10 });
+    R.done(END);
+  </script>
+</body>
+</html>

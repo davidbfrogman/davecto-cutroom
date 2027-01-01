@@ -1,0 +1,48 @@
+<!doctype html>
+<!-- 10-premium: "Companies are absolutely going to pay a premium for anybody who can map out"
+     pay     payroll.sys above the head: a pay race between "does one task" (grey, stalls) and "maps the system" (pink,
+             runs away) from "absolutely", PREMIUM ▲ stamped on the pink bar on "premium"
+     han     Han Solo beside it (he's in it for the money), pointing at the winner on "premium"
+     mix     the receipt under the race: over half of growing roles mix 3+ skill groups, vs 14% of declining (WEF 2027) -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>10-premium</title>
+  <link rel="stylesheet" href="retro.css" />
+  <link rel="stylesheet" href="np.css" />
+  <link rel="stylesheet" href="pd.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="sw.js"></script>
+  <script src="rebels.js"></script>
+  <script src="crew.js"></script>
+  <script src="chewie.js"></script>
+  <script src="falcon.js"></script>
+  <script src="np.js"></script>
+  <script src="pd.js"></script>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = 31.44;
+    const END = 34.74, W = (p, after) => R.w(p, after ?? R.START - 0.3);
+    const AB = W('absolutely'), PA = W('pay'), PR = W('premium');
+    const { A, B, ox, oy } = NP.win({ title: 'payroll.sys', right: 'offer letters · 2027', variant: 'paper', x: 9, y: 21, w: 82, h: 34, layer: 'pay' });
+    const land = R.open(A, R.START + 0.1, { from: { x: 38, y: 88 }, sfx: 'open' });
+    R.box('hdr', { parent: B, x: 3, y: 1, html: 'does one task', style: { color: 'var(--ink)', fontSize: R.u(3.2) } });
+    PD.hbar(B, { x: 3, y: 4.4, w: 52, h: 3.2, a: AB, b: PA + 0.3, to: 38, fmt: () => '', cls: 'lt gr' });
+    R.box('hdr', { parent: B, x: 3, y: 9, html: 'maps the system', style: { color: 'var(--ink)', fontSize: R.u(3.2) } });
+    PD.hbar(B, { x: 3, y: 12.4, w: 52, h: 3.2, a: AB, b: PR + 0.2, to: 100, fmt: () => '' });
+    R.sfx('riser', AB, { vol: -18, layer: 'pay' });
+    PD.tag('price', 'PREMIUM ▲', PR, { parent: B, x: 37, y: 7.6, sfx: 'coin', vol: -8 });
+    const hn = PD.cast(['stand', 'point'], p => TK.han({ pose: p }), { layer: 'han', x: ox + 60, y: oy + 3.4, cell: .27, at: land + 0.05 });
+    TK.pose(hn, [[land + 0.05, 'stand'], [PR, 'point']], END);
+    R.sfx('oneup', PR + 0.2, { vol: -16, layer: 'han' });
+    PD.proof(null, 'over half of growing roles mix<br>3+ skill groups, vs 14% of<br>declining roles · WEF, Dec 2026', PA, { layer: 'mix', x: ox + 3, y: oy + 17.5 });
+    R.done(END);
+  </script>
+</body>
+</html>

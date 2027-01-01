@@ -1,0 +1,61 @@
+<!doctype html>
+<!-- 12-toll: "This could be a new world of pay-to-play languages built by Anthropic."
+     lane       a hyperspace lane with a toll gate, the Star Destroyer parked on it
+     destroyer  the Star Destroyer, its own layer
+     xwing      your X-wing waits at the gate; on "Anthropic" the arm lifts and it goes through
+     toll       TOLL ▸ pay-to-play on "pay"; two coins on "-to -play"; the fee per build counts up on "languages";
+                ANTHROPIC on "Anthropic" -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>12-toll</title>
+  <link rel="stylesheet" href="retro.css" />
+  <link rel="stylesheet" href="np.css" />
+  <link rel="stylesheet" href="rt.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="sw.js"></script>
+  <script src="rebels.js"></script>
+  <script src="crew.js"></script>
+  <script src="chewie.js"></script>
+  <script src="falcon.js"></script>
+  <script src="sd.js"></script>
+  <script src="np.js"></script>
+  <script src="rt.js"></script>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = R.w('This could be a new world', 0);
+    const END = 46.73, W = (p, after) => R.w(p, after ?? R.START - 0.1);
+    const WO = W('world'), PA = W('pay'), LA = W('languages'), AN = W('Anthropic');
+    const { A, B, R: RTR, ox, oy } = NP.win({ title: 'hyperspace.lane', right: 'toll ahead ▸', variant: 'paper', x: 9, y: 21, w: 82, h: 50, layer: 'lane' });
+    const land = R.open(A, R.START + 0.05, { from: { x: 54, y: 96 } });
+    const sky = R.box('', { parent: B, x: 0, y: 0, w: 80.3, h: 43, style: { overflow: 'hidden' } });
+    RT.stars(sky, { w: 80.3, h: 43, n: 30, seed: 2, a: R.START, b: END, warp: () => .1, speed: 6 });
+    sky.querySelectorAll('.st').forEach(s => { s.style.background = 'var(--ink)'; });
+    R.box('', { parent: B, x: 35, y: 14, w: 1.6, h: 29, style: { background: 'var(--ink)' } });
+    const arm = R.box('gate', { parent: B, x: 36.6, y: 15, w: 2, h: 27, style: { transformOrigin: '50% 0' } });
+    R.tl.set(arm, { rotation: -45 }, R.T(AN + 0.25)); R.tl.set(arm, { rotation: -90 }, R.T(AN + 0.32));
+    R.sfx('keyget', AN + 0.25, { vol: -12, layer: 'lane' });
+    NP.spr(TK.destroyer(), { x: ox + 38, y: oy + 2, cell: .45, layer: 'destroyer' });
+    const xw = NP.spr(TK.xwing(), { x: ox + 8, y: oy + 21, cell: .36, layer: 'xwing' });
+    xw.style.transform = 'rotate(90deg)';
+    R.path(xw, [[AN + 0.35, ox + 8, oy + 21], [END, ox + 62, oy + 21]]);
+    R.sfx('turbo', AN + 0.35, { vol: -12, layer: 'xwing' });
+    const sign = RT.tag('sign', 'TOLL ▸ <b>pay-to-play</b>', PA, { x: ox + 2, y: oy + 2, layer: 'toll', sfx: 'thunk', vol: -8, style: { fontSize: R.u(4.4) } });
+    [0, 1].forEach(i => {
+      const c = RT.spr(RT.coin(), { x: ox + 20, y: oy + 27, cell: .6, lowres: true, layer: 'toll', at: PA + 0.34 + i * 0.16 });
+      R.path(c, [[PA + 0.34 + i * 0.16, ox + 20, oy + 27], [PA + 0.6 + i * 0.16, ox + 32, oy + 16]]); R.hide(c, PA + 0.62 + i * 0.16);
+      R.sfx('coin', PA + 0.6 + i * 0.16, { vol: -12, layer: 'toll' });
+    });
+    const fee = RT.tag('meterl', 'per build ▸ 0.00 cr', LA, { x: ox + 2, y: oy + 9, layer: 'toll', sfx: 'tick', style: { color: 'var(--ink)', background: 'var(--accent)', padding: R.u(.6) } });
+    R.count(fee, LA, AN - LA - 0.1, 0, 4.99, v => 'per build ▸ ' + v.toFixed(2) + ' cr');
+    R.text(sign, AN, 'TOLL ▸ <b>ANTHROPIC</b>'); R.sfx('chordhit', AN, { vol: -12, layer: 'toll' });
+    R.done(END);
+  </script>
+</body>
+</html>

@@ -1,0 +1,55 @@
+<!doctype html>
+<!-- 14-same: "Stop paying Claude to rediscover the same building."
+     bill      invoice.claude above the head: line after line prints for finding the same building again (and again),
+               the token total climbing in the title; on "same building" the repeats turn pink and the total lands
+     jawa      a Jawa trader beside it who throws his arms up (Utinni!) and pockets a coin on every line
+     stamp     SAME BUILDING ×5, pink, on "building" -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>14-same</title>
+  <link rel="stylesheet" href="retro.css" />
+  <link rel="stylesheet" href="np.css" />
+  <link rel="stylesheet" href="cg.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="sw.js"></script>
+  <script src="rebels.js"></script>
+  <script src="crew.js"></script>
+  <script src="chewie.js"></script>
+  <script src="falcon.js"></script>
+  <script src="np.js"></script>
+  <script src="cg.js"></script>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = R.w('Stop paying', 0);
+    const END = 45.80, W = (p, after) => R.w(p, after ?? R.START - 0.1);
+    const PA = W('paying'), CL = W('Claude'), RE = W('rediscover'), SA = W('same'), BL = W('building');
+    const { A, B, R: RT } = NP.win({ title: 'invoice.claude', right: '0 tok', variant: 'paper', x: 9, y: 21, w: 60, h: 44, layer: 'bill' });
+    R.open(A, R.START + 0.1, { from: { x: 58, y: 89 } });
+    const items = [['find the building', 1204], ['find it (again)', 1198], ['find it (again)', 1211], ['find it (again)', 1187], ['find it (again)', 1206]];
+    const at = [R.START + 0.2, PA + 0.05, CL + 0.05, CL + 0.33, RE + 0.12];
+    let tot = 0;
+    const rows = items.map(([s, n], i) => {
+      const el = CG.tag('rcpt', s.padEnd(20, '.') + String(n.toLocaleString('en-US')).padStart(6), at[i], { parent: B, x: 2, y: 2 + i * 4.6, sfx: 'type', vol: -6 });
+      tot += n; R.text(RT, at[i], tot.toLocaleString('en-US') + ' tok');
+      return el;
+    });
+    R.box('', { parent: B, x: 2, y: 25.5, w: 54, h: .35, style: { background: 'var(--ink)' } });
+    rows.slice(1).forEach(el => R.tl.set(el, { backgroundColor: '#F386A1' }, R.T(SA)));
+    R.sfx('error', SA, { vol: -10, layer: 'bill' });
+    CG.tag('rcpt tot', 'TOTAL  ' + tot.toLocaleString('en-US') + ' tok', SA + 0.1, { parent: B, x: 2, y: 28.5, sfx: false });
+    const jw = CG.cast(['stand', 'up'], p => TK.jawa({ pose: p }), { layer: 'jawa', x: 72, y: 40, cell: .45, at: R.START + 0.15 });
+    const plan = [[R.START + 0.15, 'stand']]; at.forEach(t => plan.push([t, 'up'], [t + 0.2, 'stand']));
+    TK.pose(jw, plan, END);
+    at.forEach(t => R.sfx('coin', t + 0.05, { vol: -14, layer: 'jawa' }));
+    CG.tag('stamp', 'SAME BUILDING ×5', BL, { layer: 'stamp', x: 13, y: 57, sfx: 'thunk', vol: -4, style: { transform: 'rotate(-4deg)' } });
+    R.done(END);
+  </script>
+</body>
+</html>

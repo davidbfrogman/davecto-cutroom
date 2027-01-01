@@ -1,0 +1,47 @@
+<!doctype html>
+<!-- 09-declining: "versus the 25% that are declining."
+     gap     skills_gap.chart above the head: "analytical & systems thinking rated important in" over two bars, growing
+             jobs (pink, 76%) then declining jobs (grey) filling to 25% on "25"; on "that" +51 POINTS lands
+             beside them
+     wide    a pink tag under +51: the widest gap of any skill in the report -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>09-declining</title>
+  <link rel="stylesheet" href="retro.css" />
+  <link rel="stylesheet" href="np.css" />
+  <link rel="stylesheet" href="pd.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="sw.js"></script>
+  <script src="rebels.js"></script>
+  <script src="crew.js"></script>
+  <script src="chewie.js"></script>
+  <script src="falcon.js"></script>
+  <script src="np.js"></script>
+  <script src="pd.js"></script>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = 27.92;
+    const END = 31.44, W = (p, after) => R.w(p, after ?? R.START - 0.3);
+    const N25 = W('25'), TT = W('that'), DC = W('declining');
+    const { A, B, ox, oy } = NP.win({ title: 'skills_gap.chart', right: 'WEF 2027 · fig.', variant: 'paper', x: 9, y: 21, w: 82, h: 34, layer: 'gap' });
+    const land = R.open(A, R.START + 0.1, { from: { x: 38, y: 88 }, sfx: 'open' });
+    R.box('hdr', { parent: B, x: 3, y: 1.2, html: 'analytical &amp; systems thinking rated important in…', style: { color: 'var(--ink)', fontSize: R.u(3) } });
+    PD.hbar(B, { x: 3, y: 5, w: 50, h: 3.6, a: land, b: land + 0.45, to: 76, label: 'growing jobs', cls: 'lt' });
+    R.sfx('filterup', land, { vol: -16, layer: 'gap' });
+    PD.hbar(B, { x: 3, y: 14.5, w: 50, h: 3.6, a: N25, b: N25 + 0.4, to: 25, label: 'declining jobs', cls: 'lt gr' });
+    R.sfx('arpdown', N25, { vol: -16, layer: 'gap' });
+    const gp = PD.tag('', '', TT, { parent: B, x: 58, y: 3.5, sfx: 'stab', vol: -12 });
+    R.box('hl', { parent: gp, x: 0, y: 0, html: '<b>+51</b>', style: { fontSize: R.u(9.5) } });
+    R.box('hdr', { parent: gp, x: .5, y: 10.5, html: 'POINTS', style: { color: 'var(--ink)', fontSize: R.u(3.6) } });
+    PD.tag('tag pk', 'WIDEST GAP<br>OF ANY SKILL', DC, { layer: 'wide', x: ox + 57.5, y: oy + 19, sfx: 'success', vol: -12, style: { fontSize: R.u(3.2), lineHeight: 1.1 } });
+    R.done(END);
+  </script>
+</body>
+</html>

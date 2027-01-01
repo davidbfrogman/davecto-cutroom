@@ -1,0 +1,51 @@
+<!doctype html>
+<!-- 06-cloud: "Think of it like an AI-powered, Adobe's creative cloud."
+     city   Cloud City above the head: the creative cloud, literally
+     power  AI-POWERED on "AI", the city's rim lights start chasing
+     apps   four app tiles fly in and dock on "Adobe's creative cloud"
+     name   CREATIVE CLOUD on "creative" -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>06-cloud</title>
+  <link rel="stylesheet" href="retro.css" />
+  <link rel="stylesheet" href="np.css" />
+  <link rel="stylesheet" href="mt.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="sw.js"></script>
+  <script src="rebels.js"></script>
+  <script src="crew.js"></script>
+  <script src="sd.js"></script>
+  <script src="np.js"></script>
+  <script src="mt.js"></script>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = 14.94;
+    const END = 18.85, W = (p, after) => R.w(p, after ?? R.START - 0.1);
+    const AI = W('AI'), AD = W("Adobe's"), CR = W('creative'), CL = W('cloud');
+    const { A, B, R: RT, ox, oy } = NP.win({ title: 'cloud.city', right: 'alt. 59,000 km', variant: 'paper', x: 9, y: 21, w: 82, h: 36.5, layer: 'city' });
+    const land = R.open(A, R.START + 0.05, { from: { x: 57, y: 74 } });
+    B.style.background = 'var(--accent)';
+    const clouds = [[4, 20, 22], [12, 24, 26], [48, 19, 24], [58, 22.5, 18], [0, 9, 14], [60, 10, 16], [32, 25.6, 30]].map(([x, y, w]) => [R.box('', { parent: B, x, y, w, h: 1.6, style: { background: 'var(--paper)', opacity: .8 } }), x]); clouds.forEach(([e]) => { e.dataset.bleed = ''; });
+    R.every(R.START, END, t => clouds.forEach(([e, x], i) => { e.style.left = R.u((x + (t - R.START) * (i % 2 ? .9 : -.7)).toFixed(2)); }));
+    const city = NP.spr(SD.cloudcity(), { parent: B, x: 24.5, y: 7, cell: .52 });
+    const rim = [...city.querySelectorAll('i.n')];
+    R.every(AI, END, t => rim.forEach((e, i) => { e.style.background = (i + Math.floor(t * 7.5)) % 3 ? '' : 'var(--paper)'; }));
+    MT.tag('tag inv', 'AI-POWERED', AI, { x: ox + 2, y: oy + 22.4, layer: 'power', sfx: 'powerup', vol: -12, style: { fontSize: R.u(4.6) } });
+    const tile = [['Ai', 3, 1.5], ['Ps', 67, 1.5], ['Pr', 8, 12], ['Id', 62, 12]];
+    tile.forEach(([s, x, y], i) => {
+      const e = R.box('h', { x: ox + x, y: oy + y, w: 10, h: 9.4, html: s, layer: 'apps', style: { background: 'var(--ink)', color: 'var(--accent)', font: '700 calc(var(--u) * 6)/calc(var(--u) * 9) var(--f-display)', textAlign: 'center', border: 'var(--hair) solid var(--paper)' } });
+      const t = AD + i * 0.26; R.show(e, t); R.path(e, [[t, ox + x + (i % 2 ? 12 : -12), oy + y - 3], [t + 0.3, ox + x, oy + y]]);
+      R.sfx('boomerang', t, { vol: -18, layer: 'apps' }); R.sfx('pop', t + 0.3, { vol: -10, layer: 'apps' });
+    });
+    MT.tag('cap', 'CREATIVE CLOUD', CR, { x: ox + 17.5, y: oy + .4, layer: 'name', sfx: 'sunset', vol: -13, style: { color: 'var(--ink)', fontSize: R.u(7.8) } });
+    R.done(END);
+  </script>
+</body>
+</html>

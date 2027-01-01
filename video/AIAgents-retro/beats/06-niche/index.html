@@ -1,0 +1,56 @@
+<!doctype html>
+<!-- 06-niche: "I'd have it find trending stuff in my niche, but I'd also have it"
+     niche     my.niche, beside the speaker: TRENDING in my niche, four topics landing one per word with their bars climbing;
+               the top one goes HOT on "niche", and on "but" the title asks "other niches?"
+     jawa      the Jawa with his scanner held out at the list, "found 4 ▲" -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>06-niche</title>
+  <link rel="stylesheet" href="retro.css" />
+  <link rel="stylesheet" href="np.css" />
+  <link rel="stylesheet" href="ai.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="sw.js"></script>
+  <script src="rebels.js"></script>
+  <script src="crew.js"></script>
+  <script src="chewie.js"></script>
+  <script src="falcon.js"></script>
+  <script src="sd.js"></script>
+  <script src="np.js"></script>
+  <script src="ai.js"></script>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = R.w("I'd have it find", 0);
+    const END = 18.54, W = (p, after) => R.w(p, after ?? R.START - 0.1);
+    const FI = W('find'), TR = W('trending'), SF = W('stuff'), MY = W('my niche'), NI = W('niche'), BT = W('but');
+    const { A, B, R: RT, ox, oy } = NP.win({ title: 'my.niche', right: 'scanning', variant: 'paper', x: 4, y: 22, w: 40, h: 66, layer: 'niche' });
+    const land = R.open(A, R.START + 0.13, { from: { x: 60, y: 48 } });
+    R.blink(RT, land, BT, 0.6);
+    R.box('lbl', { parent: B, x: 1.5, y: 1.4, html: 'TRENDING ▸ my niche', style: { fontSize: R.u(3.2) } });
+    const topics = [['price breakdowns', 312, FI], ['myth vs fact', 188, TR], ['day in the life', 141, SF], ['tool tier lists', 96, MY]];
+    topics.forEach(([nm, pct, t], i) => {
+      const y = 6.8 + i * 7.4;
+      const row = R.box('h', { parent: B, x: 1.5, y, w: 35, h: 6.4 });
+      R.box('mono2', { parent: row, x: 0, y: 0, html: nm, style: { opacity: 1, fontSize: R.u(2.6), color: 'var(--ink)' } });
+      const br = R.box('tbar', { parent: row, x: 0, y: 3.3, w: .5, h: 2.2 });
+      const v = R.box('mono2', { parent: row, x: 27, y: 3.1, html: '▲ 0%', style: { opacity: 1, fontSize: R.u(2.4), color: 'var(--ink)' } });
+      R.show(row, t); R.sfx('tick', t, { vol: -5, layer: 'niche' });
+      const wd = 25 * pct / 312;
+      R.every(t, END, tt => { const k = R.clamp((tt - t) / 0.8); br.style.width = R.u((.5 + wd * k).toFixed(2)); v.textContent = '▲ ' + Math.round(pct * k) + '%'; });
+      if (i === 0) { const hot = AI.tag('tag pk', 'HOT', NI, { parent: row, x: 21, y: -.4, sfx: 'gem', vol: -8, style: { fontSize: R.u(2.4) } }); R.blink(hot, NI, END, 0.5); }
+    });
+    R.text(RT, BT, 'other niches?');
+    const j = AI.cast(['stand', 'tool'], p => TK.jawa({ pose: p }), { layer: 'jawa', x: ox + 2, y: oy + 36, cell: .48, at: land });
+    TK.pose(j, [[land, 'stand'], [TR, 'tool']], END);
+    AI.tag('say', 'found 4 ▲', NI, { layer: 'jawa', x: ox + 18.5, y: oy + 41, sfx: 'talk', vol: -10 });
+    R.done(END);
+  </script>
+</body>
+</html>

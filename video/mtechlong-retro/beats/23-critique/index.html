@@ -1,0 +1,53 @@
+<!doctype html>
+<!-- 23-critique: "Get your ads and landing pages critiqued by"
+     page   your ad and your landing page, side by side; on "critiqued" the page is lifted off the floor by the throat
+     vader  Vader reviews it
+     quote  "I find your lack of CTA disturbing."
+     score  2/10 -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>23-critique</title>
+  <link rel="stylesheet" href="retro.css" />
+  <link rel="stylesheet" href="np.css" />
+  <link rel="stylesheet" href="mt.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="sw.js"></script>
+  <script src="rebels.js"></script>
+  <script src="crew.js"></script>
+  <script src="np.js"></script>
+  <script src="mt.js"></script>
+  <style>
+    .pg { position: absolute; background: var(--paper); border: var(--hair) solid var(--ink); box-shadow: calc(var(--u) * .5) calc(var(--u) * .5) 0 var(--ink-55); }
+  </style>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = 64.30;
+    const END = 67.04, W = (p, after) => R.w(p, after ?? R.START - 0.1);
+    const AD = W('ads'), LA = W('landing'), CQ = W('critiqued');
+    const { A, B, R: RT, ox, oy } = NP.win({ title: 'copy.review', right: 'reviewer: D. Vader', variant: 'paper', x: 9, y: 21, w: 82, h: 52, layer: 'page' });
+    const land = R.open(A, R.START + 0.05, { from: { x: 58, y: 86 } });
+    const pg = R.box('pg h', { parent: B, x: 26, y: 5, w: 30, h: 31, html: '' }); R.show(pg, LA); R.sfx('pop', LA, { vol: -8, layer: 'page' });
+    R.box('', { parent: pg, x: 0, y: 0, w: 29.6, h: 3.4, style: { background: 'var(--ink)' } });
+    R.box('hand', { parent: pg, x: 2, y: 5.5, html: 'Welcome to<br>our website', style: { fontSize: R.u(5), lineHeight: 1 } });
+    [18, 20.6, 23.2].forEach((y, i) => R.box('bar', { parent: pg, x: 2, y, w: [25, 22, 15][i] }));
+    R.box('tag', { parent: pg, x: 2, y: 25.4, html: 'submit', style: { fontSize: R.u(3.6) } });
+    const ad = R.box('pg h', { parent: B, x: 59, y: 5, w: 20, h: 16 }); R.show(ad, AD); R.sfx('pop', AD, { vol: -8, layer: 'page' });
+    R.box('tag inv', { parent: ad, x: 1, y: 1, html: 'AD', style: { fontSize: R.u(3.4) } }); R.box('hand', { parent: ad, x: 1.5, y: 6, html: 'We are<br>passionate', style: { fontSize: R.u(3.4), lineHeight: 1.1 } });
+    R.path(pg, [[CQ, 26, 5], [CQ + 0.3, 27, .8]]); [1, -1, 1, -1].forEach((s, i) => R.tl.set(pg, { rotation: s * 2 }, R.T(CQ + 0.3 + i * 0.13)));
+    const x1 = R.box('h', { parent: pg, x: 1, y: 7.4, w: 27, h: .9, style: { background: 'var(--accent)' } }), x2 = R.box('h', { parent: pg, x: 1, y: 12.2, w: 27, h: .9, style: { background: 'var(--accent)' } });
+    R.show(x1, CQ + 0.12); R.show(x2, CQ + 0.22); R.sfx('strike', CQ + 0.12, { vol: -4, layer: 'page' }); R.sfx('strike', CQ + 0.22, { vol: -4, layer: 'page' });
+    const v = MT.cast(['stand', 'choke'], p => TK.vader({ pose: p }), { x: ox + 1, y: oy + .8, cell: .42, layer: 'vader', at: land, sfx: 'cave', vol: -9 });
+    TK.pose(v, [[R.START, 'stand'], [CQ, 'choke']], END);
+    MT.tag('say', 'I find your lack of CTA disturbing.', CQ + 0.1, { x: ox + 4, y: oy + 37.3, layer: 'quote', sfx: 'bossdoor', vol: -11, style: { fontSize: R.u(4.6), background: 'var(--ink)', color: 'var(--accent)', padding: R.u(1.3) } });
+    MT.tag('stamp', '2/10', CQ + 0.3, { x: ox + 62, y: oy + 25, layer: 'score', sfx: 'thunk', vol: -5, style: { fontSize: R.u(8) } });
+    R.done(END);
+  </script>
+</body>
+</html>

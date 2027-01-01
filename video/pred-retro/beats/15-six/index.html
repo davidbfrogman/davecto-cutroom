@@ -1,0 +1,59 @@
+<!doctype html>
+<!-- 15-six: "Just in the last six months, the price of accessing GPT-4 level intelligence"
+     chart   gpt4-class.price above the head: the cheapest model that passes a GPT-4-class reasoning bar (GPQA ≥ 70),
+             $ per 1M tokens, drawn as it stepped down from 23 Jun to today, a dot on each new floor with the model
+             that set it; the (Proof) line: ModelPriceWatch price index, 27 Dec 2026
+     cnt     the price itself in pink, counting down $0.544 → $0.055 as the line falls -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>15-six</title>
+  <link rel="stylesheet" href="retro.css" />
+  <link rel="stylesheet" href="np.css" />
+  <link rel="stylesheet" href="pd.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="sw.js"></script>
+  <script src="rebels.js"></script>
+  <script src="crew.js"></script>
+  <script src="chewie.js"></script>
+  <script src="falcon.js"></script>
+  <script src="np.js"></script>
+  <script src="pd.js"></script>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = 48.13;
+    const END = 52.88, W = (p, after) => R.w(p, after ?? R.START - 0.3);
+    const LA = W('last six'), MO = W('months'), PR = W('price'), AC = W('accessing'), GP = W('GPT'), IN = W('intelligence');
+    const { A, B, ox, oy } = NP.win({ title: 'gpt4-class.price', right: '$ / 1M tokens', variant: 'paper', x: 9, y: 21, w: 82, h: 54, layer: 'chart' });
+    const land = R.open(A, R.START + 0.1, { from: { x: 54, y: 100 }, sfx: 'open' });
+    R.box('hdr', { parent: B, x: 3, y: 1.6, html: 'cheapest model at GPT-4-class reasoning', style: { color: 'var(--ink)', fontSize: R.u(3.2) } });
+    // axes: $0.60 at y 9 → $0 at y 37; 23 Jun at x 10 → 27 Dec at x 74
+    const py = p => 37 - p / 0.6 * 28, dx = d => 10 + d / 187 * 64;
+    R.box('axis', { parent: B, x: 8, y: 8, w: .4, h: 29.4 });
+    R.box('axis', { parent: B, x: 8, y: 37, w: 68, h: .4 });
+    [['$0.60', .6], ['$0.30', .3]].forEach(([s, p]) => R.box('tick', { parent: B, x: 1, y: py(p) - 1, html: s }));
+    [['JUN', 0], ['AUG', 39], ['OCT', 100], ['DEC', 161]].forEach(([s, d]) => R.box('tick', { parent: B, x: dx(d) - 1, y: 38.4, html: s }));
+    const F = [[0, .544, 'DeepSeek V4 Pro'], [6, .262, 'GPT-OSS 120B'], [32, .113, 'DeepSeek V4 Flash'], [44, .055, 'Qwen3.7-Flash'], [187, .055, '']];
+    const pts = [];
+    F.forEach(([d, p], i) => { if (i) pts.push([dx(d), py(F[i - 1][1])]); pts.push([dx(d), py(p)]); });
+    const a = MO, b = IN + 0.3;
+    PD.route(B, pts, a, b, { th: .9 });
+    R.sfx('arpdown', a, { vol: -16, layer: 'chart' });
+    const cum = [0]; for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.abs(pts[i][0] - pts[i - 1][0]) + Math.abs(pts[i][1] - pts[i - 1][1]));
+    const tAt = i => a + (b - a) * cum[i ? 2 * i : 0] / cum[cum.length - 1];   // when the pen reaches step i's new floor
+    F.slice(0, 4).forEach(([d, p], i) => PD.tag('dot2 k', '', tAt(i), { parent: B, x: dx(d) - .9, y: py(p) - .9, sfx: 'tick', vol: -13 }));
+    PD.tag('hdr', '23 JUN ▸ DeepSeek V4 Pro', a, { parent: B, x: 12, y: 8.6, sfx: false, style: { color: 'var(--ink)', fontSize: R.u(3) } });
+    PD.tag('hdr', '6 AUG ▸ Qwen3.7-Flash', tAt(3) + 0.05, { parent: B, x: 28, y: 26, sfx: false, style: { color: 'var(--ink)', fontSize: R.u(3) } });
+    PD.proof(B, 'ModelPriceWatch price index · 27 Dec 2026', GP, { x: 3, y: 42.2 });
+    const c = PD.tag('hl', '<b>$0.544</b>', a, { layer: 'cnt', x: ox + 47, y: oy + 12, sfx: false, style: { fontSize: R.u(8) } });
+    R.every(a, b + R.F, t => { let k = 0; for (let i = 1; i < 4; i++) if (t >= tAt(i)) k = i; c.firstChild.textContent = '$' + F[k][1].toFixed(3); });
+    R.done(END);
+  </script>
+</body>
+</html>

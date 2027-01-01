@@ -1,0 +1,57 @@
+<!doctype html>
+<!-- 20-send: "or send this to somebody who thinks the cost of tokens is going to triple."
+     msg      a messages window above the head (you stay in shot for the punchline): this video goes out as a pink
+              bubble on "send this", the bar reads "to: somebody" on "somebody"
+     c3po     C-3PO (the somebody) in the window, his bubble typing on from "thinks" ("the cost of tokens is going to
+              TRIPLE!!"), arms up in a panic on "tokens"
+     sources  the footnotes for every stat in the video, small, under his bubble from "thinks" to the last frame -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>20-send</title>
+  <link rel="stylesheet" href="retro.css" />
+  <link rel="stylesheet" href="np.css" />
+  <link rel="stylesheet" href="pd.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="sw.js"></script>
+  <script src="rebels.js"></script>
+  <script src="crew.js"></script>
+  <script src="chewie.js"></script>
+  <script src="falcon.js"></script>
+  <script src="np.js"></script>
+  <script src="pd.js"></script>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = 67.48;
+    const END = 71.448, W = (p, after) => R.w(p, after ?? R.START - 0.3);   // to the video's last frame
+    const SE = W('send'), SO = W('somebody'), TH = W('thinks'), TK2 = W('tokens');
+    const { A, B, ox, oy } = NP.win({ title: 'messages', right: '1 new', variant: 'paper', x: 9, y: 21, w: 82, h: 46, layer: 'msg' });
+    const land = R.open(A, R.START + 0.1, { from: { x: 49, y: 100 }, sfx: 'open' });
+    const rt = A.querySelector('.win__bar .r');
+    R.text(rt, SO, 'to: somebody'); R.sfx('tick', SO, { vol: -12, layer: 'msg' });
+    PD.tag('bubble me', '▶ 3 AI predictions for 2027<small>video · 1:11 · sent ✓</small>', SE, { parent: B, x: 36, y: 1.6, sfx: 'notify', vol: -10, style: { fontSize: R.u(3.4) } });
+    const c3 = PD.cast(['stand', 'panic'], p => TK.c3po({ pose: p }), { layer: 'c3po', x: ox + 3, y: oy + 11, cell: .28, at: Math.max(land, SO), sfx: 'blip', vol: -12 });
+    TK.pose(c3, [[Math.max(land, SO), 'stand'], [TK2, 'panic']], END);
+    const bb = R.box('bubble h', { layer: 'c3po', x: ox + 16, y: oy + 12, html: '<span class="type a1">the cost of tokens is</span><br><span class="type b2 ac">going to TRIPLE!!</span>', style: { fontSize: R.u(3.6) } });
+    R.show(bb, TH);
+    R.type(bb.querySelector('.a1'), TH + 0.05, 30, { sfx: 'type' });
+    R.type(bb.querySelector('.b2'), TK2 + 0.25, 30, { sfx: false });
+    R.sfx('lowhealth', TK2 + 0.1, { vol: -16, layer: 'c3po' });
+    const fn = R.box('h', { layer: 'sources', x: ox + 16, y: oy + 23.2, html:
+      ['¹ Resume Genius · AI Impact on Hiring · Jul 2026',
+       '² Robert Half · hiring survey · Mar 2026',
+       '³ WEF · Future of Jobs Report 2027 · Dec 2026',
+       '⁴ ModelPriceWatch · LLM Price Index · 27 Dec 2026',
+       '⁵ Stanford HAI · AI Index 2026 · Apr 2026']
+        .map(l => `<div class="by" style="position:static;color:var(--ink);font-size:calc(var(--u)*1.9);line-height:1.2">${l}</div>`).join('') });
+    R.show(fn, TH); R.sfx('tick', TH, { vol: -15, layer: 'sources' });
+    R.done(END);
+  </script>
+</body>
+</html>

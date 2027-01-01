@@ -1,0 +1,50 @@
+<!doctype html>
+<!-- 11-map: "the collection of softwares that all need to talk to the other now." (card)
+     card    ink card: the collection of / SOFTWARES (pink); a top-down map of a company's stack (CRM, ADS, EMAIL, SUPPORT,
+             BILLING, DATA, SHOP, ANALYTICS) drops in one box at a time on "collection of softwares", YOU lands at the
+             hub on "that", then pink wires draw between every neighbour on "all need to talk to the other" -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>11-map</title>
+  <link rel="stylesheet" href="retro.css" />
+  <link rel="stylesheet" href="np.css" />
+  <link rel="stylesheet" href="pd.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="sw.js"></script>
+  <script src="rebels.js"></script>
+  <script src="crew.js"></script>
+  <script src="chewie.js"></script>
+  <script src="falcon.js"></script>
+  <script src="np.js"></script>
+  <script src="pd.js"></script>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = 34.74;
+    const END = 37.80, W = (p, after) => R.w(p, after ?? R.START - 0.3);
+    const CO = W('collection'), SO = W('softwares'), TH = W('that'), AL = W('all'), TA = W('talk'), OT = W('other');
+    const P = NP.card('your.stack · top-down · who maps it out?', { bg: 'ink' });
+    R.open(P, R.START + 0.05, { from: { x: 38, y: 90 }, sfx: 'sweep' });
+    PD.tag('big', 'the collection of', R.START + 0.15, { parent: P, x: 10, y: 32, sfx: false, style: { fontSize: R.u(6.2), color: 'var(--paper)' } });
+    PD.tag('big', 'SOFTWARES', SO, { parent: P, x: 9, y: 39.5, sfx: 'stab', vol: -12, style: { fontSize: R.u(14.5), color: 'var(--accent)' } });
+    const XS = [22, 50, 78], YS = [68, 94, 120];
+    // wires first (under the boxes): the three rows, then the three columns
+    const rows = YS.map(y => [[XS[0], y], [XS[2], y]]), cols = XS.map(x => [[x, YS[0]], [x, YS[2]]]);
+    const wires = [...rows, ...cols];
+    wires.forEach((pts, i) => { const a = AL + (OT - AL) * i / wires.length; PD.route(P, pts, a, a + 0.35, { th: .9 }); });
+    R.sfx('arpup', AL, { vol: -16, layer: 'card' });
+    R.sfx('success', OT + 0.05, { vol: -12, layer: 'card' });
+    const names = [['CRM', 0, 0], ['ADS', 1, 0], ['EMAIL', 2, 0], ['SUPPORT', 0, 1], ['BILLING', 2, 1], ['DATA', 0, 2], ['ANALYTICS', 1, 2], ['SHOP', 2, 2]];
+    const boxes = names.map(([n, c, r]) => R.box('node h', { parent: P, x: XS[c] - 9, y: YS[r] - 3.2, w: 18, html: n, style: { textAlign: 'center', padding: 'calc(var(--u) * .9) 0' } }));
+    R.stagger(boxes, CO, TH - 0.1, { sfx: 'tick', vol: -11 });
+    PD.tag('node hub', 'YOU', TH, { parent: P, x: XS[1] - 7, y: YS[1] - 3.8, w: 14, sfx: 'pop', vol: -8, style: { textAlign: 'center', padding: 'calc(var(--u) * .9) 0' } });
+    R.done(END);
+  </script>
+</body>
+</html>

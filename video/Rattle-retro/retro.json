@@ -1,0 +1,170 @@
+{
+  "video": "../Rattle.mov",
+  "size": "1440x2560",
+  "sfxGain": 0,
+  "zoom": "auto",
+  "beats": {
+    "01-fuel": {
+      "on": true,
+      "behind": [
+        "fuel",
+        "gauge",
+        "chewie",
+        "analogy"
+      ]
+    },
+    "02-rattle": {
+      "on": true,
+      "behind": [
+        "news",
+        "repo"
+      ]
+    },
+    "03-trust": {
+      "on": true,
+      "allow": [
+        "face",
+        "safe"
+      ]
+    },
+    "04-dave": {
+      "on": true,
+      "behind": [
+        "pilot",
+        "id"
+      ]
+    },
+    "05-cousin": {
+      "on": true,
+      "behind": [
+        "dinner",
+        "topics",
+        "say",
+        "tags"
+      ],
+      "move": {
+        "tags": [
+          1.19,
+          -5
+        ]
+      }
+    },
+    "06-one": {
+      "on": true,
+      "allow": [
+        "face",
+        "safe"
+      ]
+    },
+    "07-tests": {
+      "on": true,
+      "behind": [
+        "sim",
+        "name",
+        "log"
+      ]
+    },
+    "08-prove": {
+      "on": true,
+      "allow": [
+        "face",
+        "safe"
+      ]
+    },
+    "09-carbonite": {
+      "on": true,
+      "behind": [
+        "chamber",
+        "han",
+        "num",
+        "label"
+      ]
+    },
+    "10-jawa": {
+      "on": true,
+      "behind": [
+        "shop",
+        "year",
+        "jawa",
+        "price"
+      ]
+    },
+    "11-compile": {
+      "on": true,
+      "allow": [
+        "face",
+        "safe"
+      ]
+    },
+    "12-toll": {
+      "on": true,
+      "behind": [
+        "lane",
+        "destroyer",
+        "xwing",
+        "toll"
+      ],
+      "ltime": {
+        "toll": {
+          "retime": [
+            43.311,
+            46.2
+          ]
+        }
+      }
+    },
+    "13-overkill": {
+      "on": true,
+      "behind": [
+        "ds",
+        "num",
+        "apps"
+      ]
+    },
+    "14-zero": {
+      "on": true,
+      "allow": [
+        "face",
+        "safe"
+      ]
+    },
+    "15-wrong": {
+      "on": true,
+      "behind": [
+        "hangar",
+        "num",
+        "proof",
+        "order"
+      ]
+    },
+    "16-bridge": {
+      "on": true,
+      "behind": [
+        "bridge",
+        "proof",
+        "stamp"
+      ]
+    },
+    "17-river": {
+      "on": true,
+      "allow": [
+        "face",
+        "safe"
+      ]
+    },
+    "18-hard": {
+      "on": true,
+      "behind": [
+        "archives",
+        "meter",
+        "quote"
+      ],
+      "move": {
+        "quote": [
+          -30,
+          11
+        ]
+      }
+    }
+  }
+}

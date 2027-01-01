@@ -1,0 +1,51 @@
+<!doctype html>
+<!-- 16-bridge: "And just because AI can prove that you built the mathematically perfect bridge, it"
+     bridge  a top-down map: a river, a road on each bank, and a bridge built plank by plank across it; the title bar
+             counts the proof to 100% from "AI can prove"
+     proof   a pink ∎ seal lands on the deck as each third is proven ("prove", "you built", "mathematically")
+     stamp   MATHEMATICALLY PERFECT ✓ on "perfect" -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>16-bridge</title>
+  <link rel="stylesheet" href="retro.css" />
+  <link rel="stylesheet" href="np.css" />
+  <link rel="stylesheet" href="rt.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="sw.js"></script>
+  <script src="rebels.js"></script>
+  <script src="crew.js"></script>
+  <script src="chewie.js"></script>
+  <script src="falcon.js"></script>
+  <script src="sd.js"></script>
+  <script src="np.js"></script>
+  <script src="rt.js"></script>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = R.w('And just because', 0);
+    const END = 63.52, W = (p, after) => R.w(p, after ?? R.START - 0.1);
+    const AI = W('AI'), PV = W('prove'), YO = W('you'), MA = W('mathematically'), PE = W('perfect');
+    const { A, B, R: RTR, ox, oy } = NP.win({ title: 'bridge.proof · map', right: 'proving… 0%', variant: 'paper', x: 9, y: 20.5, w: 82, h: 37, layer: 'bridge' });
+    const land = R.open(A, R.START + 0.05, { from: { x: 56, y: 80 } });
+    const wv = R.box('water', { parent: B, x: 30, y: 0, w: 20, h: 30, style: { borderLeft: 'var(--hair) solid var(--ink)', borderRight: 'var(--hair) solid var(--ink)' } });
+    R.every(R.START, END, t => { wv.style.backgroundPositionY = R.u(((t - R.START) * 3).toFixed(2)); });
+    R.box('lbl', { parent: B, x: 35.4, y: .8, html: 'river', style: { color: 'var(--paper)', fontSize: R.u(3.4) } });
+    R.box('road', { parent: B, x: 0, y: 12.4, w: 30, h: 4.8 });
+    R.box('road', { parent: B, x: 50, y: 12.4, w: 31, h: 4.8 });
+    const PL = Array.from({ length: 13 }, (_, i) => R.box('plank h', { parent: B, x: 27 + i * 2, y: 11.2, w: 2.1, h: 7.2 }));
+    R.stagger(PL, land + 0.05, PV + 0.15, { sfx: 'pushblock', vol: -16, every: 3 });
+    R.count(RTR, AI, PE - AI - 0.05, 0, 100, v => (v < 100 ? 'proving… ' : 'proved ∎ ') + Math.round(v) + '%');
+    [[29.6, PV], [38.6, YO], [47.6, MA]].forEach(([x, t]) =>
+      RT.tag('stamp', '∎', t, { x: ox + x - 1.4, y: oy + 5.6, layer: 'proof', sfx: 'gem', vol: -8, style: { fontSize: R.u(4.4), padding: `${R.u(.1)} ${R.u(.7)}` } }));
+    RT.tag('stamp', 'MATHEMATICALLY<br>PERFECT ✓', PE, { x: ox + 1.2, y: oy + 19.6, layer: 'stamp', sfx: 'thunk', vol: -6, style: { fontSize: R.u(4.4), lineHeight: 1, transform: 'rotate(-2deg)' } });
+    R.sfx('solved', PE + 0.05, { vol: -12, layer: 'stamp' });
+    R.done(END);
+  </script>
+</body>
+</html>

@@ -1,0 +1,58 @@
+<!doctype html>
+<!-- 03-frozen: "And if you're constantly hitting usage limits in Claude, this is completely avoidable."
+     usage     claude.usage above the head: the usage bar races to 100%, LIMIT REACHED flashes and Han freezes in
+               carbonite (a resets-in clock ticks); on "avoidable" he thaws out and points at the stamp
+     stamp     ✓ AVOIDABLE, pink, over the window's lower right -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>03-frozen</title>
+  <link rel="stylesheet" href="retro.css" />
+  <link rel="stylesheet" href="np.css" />
+  <link rel="stylesheet" href="cg.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="sw.js"></script>
+  <script src="rebels.js"></script>
+  <script src="crew.js"></script>
+  <script src="chewie.js"></script>
+  <script src="falcon.js"></script>
+  <script src="np.js"></script>
+  <script src="cg.js"></script>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = R.w('And if', 0) - 0.07;
+    const END = 10.20, W = (p, after) => R.w(p, after ?? R.START - 0.1);
+    const CN = W('constantly'), LI = W('limits'), CL = W('Claude'), AV = W('avoidable');
+    const { A, B, R: RT } = NP.win({ title: 'claude.usage', right: 'plan ▸ pro', variant: 'paper', x: 9, y: 21, w: 82, h: 39, layer: 'usage' });
+    A.classList.add('dark');
+    const land = R.open(A, R.START + 0.13, { from: { x: 55, y: 74 } });
+    const han = CG.cast(['stand', 'frozen', 'point'], p => p === 'frozen' ? TK.carbon(TK.han({ pose: 'frozen' })) : TK.han({ pose: p }), { parent: B, x: 2, y: 3, cell: .32 });
+    TK.pose(han, [[R.START, 'stand'], [LI, 'frozen'], [AV, 'point']], END);
+    R.sfx('bossdoor', LI, { vol: -9, layer: 'usage' });
+    R.sfx('heart', AV, { vol: -9, layer: 'usage' });
+    R.box('lbl', { parent: B, x: 22, y: 2, html: 'USAGE', style: { color: 'var(--paper)' } });
+    const pc = R.box('lbl ok', { parent: B, x: 62, y: 2, html: '64%' });
+    R.count(pc, CN, LI - CN, 64, 100, v => Math.round(v) + '%');
+    const sb = R.box('segbar', { parent: B, x: 22, y: 6.4, w: 56, h: 4.6, html: '<i></i>'.repeat(16) });
+    [...sb.children].forEach((c, i) => {
+      const t = i < 10 ? land : R.lerp(CN, LI, (i - 10) / 5);
+      R.tl.set(c, { backgroundColor: '#F386A1' }, R.T(t));
+      if (i >= 10) R.sfx('blip', t, { vol: -12, freq: 700 + i * 60, layer: 'usage' });
+    });
+    R.flash(sb, LI, 3);
+    CG.tag('tag pk', 'LIMIT REACHED', LI, { parent: B, x: 22, y: 14, sfx: 'alert', vol: -8 });
+    CG.tag('mono2', 'RESETS IN', LI + 0.2, { parent: B, x: 22, y: 21.5, sfx: false, style: { color: 'var(--paper)' } });
+    const clk = CG.tag('cap', '4:59:59', LI + 0.2, { parent: B, x: 22, y: 24.6, sfx: false, style: { color: 'var(--paper)' } });
+    R.every(LI + 0.2, END, t => { clk.textContent = '4:59:' + String(59 - Math.floor(t - LI - 0.2)).padStart(2, '0'); });
+    R.text(RT, CL, 'claude ▸ paused');
+    CG.tag('stamp', '✓ AVOIDABLE', AV, { layer: 'stamp', x: 48, y: 49.5, sfx: 'success', vol: -8, style: { transform: 'rotate(-4deg)' } });
+    R.done(END);
+  </script>
+</body>
+</html>

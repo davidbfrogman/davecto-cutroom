@@ -1,0 +1,22 @@
+/* mt.css: this video's shared beat styles (mtechlong, "six crew members"). Loads after np.css. Master copy at the
+   project root; sync.sh copies it into each beat folder. */
+.greyc { background: var(--grey); color: var(--paper); }
+.space { background: var(--ink); color: var(--paper); }
+.st { position: absolute; height: calc(var(--u) * .45); background: var(--paper); }
+.say { position: absolute; background: var(--paper); color: var(--ink); border: var(--hair) solid var(--ink); white-space: nowrap;
+       box-shadow: calc(var(--u) * .5) calc(var(--u) * .5) 0 var(--ink-55); font: 600 calc(var(--u) * 5)/1.08 var(--f-display);
+       letter-spacing: -0.035em; padding: calc(var(--u) * 1.6) calc(var(--u) * 2); }
+.slot { position: absolute; border: var(--hair) solid currentColor; font: calc(var(--u) * 4)/calc(var(--u) * 5.2) var(--f-pixel); text-align: center; }
+.slot b { position: absolute; inset: 0; background: var(--ink); color: var(--paper); font-weight: 400; }
+.slot b.now { background: var(--accent); color: var(--ink); }
+.ink .slot b { background: var(--grey); } .ink .slot b.now { background: var(--accent); }
+.pinkc .slot b.now, .greyc .slot b.now { background: var(--paper); }
+.thumb { position: absolute; border: var(--hair) solid var(--ink); background: var(--win-2); overflow: hidden; }
+.thumb span { position: absolute; left: 0; right: 0; bottom: 0; background: var(--ink); color: var(--paper); font: calc(var(--u) * 3.2)/calc(var(--u) * 3.8) var(--f-pixel); text-align: center; }
+.hdl { background: var(--ink); color: var(--paper); padding: calc(var(--u) * 1.7) calc(var(--u) * 2.6); box-shadow: calc(var(--u) * .6) calc(var(--u) * .6) 0 var(--ink-55); }
+.hdl .l1 { display: block; font: 700 calc(var(--u) * 9.6)/.84 var(--f-display); letter-spacing: -0.055em; white-space: nowrap; }
+.hdl .l1 b { color: var(--accent); font-weight: 700; }
+.hdl .l2 { display: block; margin-top: calc(var(--u) * 1.5); font: 600 calc(var(--u) * 5)/.9 var(--f-display); letter-spacing: -0.035em; white-space: nowrap; }
+.ring2 { position: absolute; border: calc(var(--u) * .6) solid var(--accent); }
+.lens { border-radius: 50%; }
+.dark .win__body { background: var(--ink); color: var(--paper); }

@@ -1,0 +1,58 @@
+<!doctype html>
+<!-- 17-river: "doesn't mean you built it across the right river."
+     card  FULL SCREEN (one layer, ink). The map zooms out: YOU on the left, CUSTOMERS on the right, two rivers. The
+           perfect bridge (∎) is over the first one; the road runs across it and dead-ends at the second river (✗ on
+           "the"); the second river lights pink, "needed it here", and "the RIGHT river?" lands on "right"/"river" -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>17-river</title>
+  <link rel="stylesheet" href="retro.css" />
+  <link rel="stylesheet" href="np.css" />
+  <link rel="stylesheet" href="rt.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="sw.js"></script>
+  <script src="rebels.js"></script>
+  <script src="crew.js"></script>
+  <script src="chewie.js"></script>
+  <script src="falcon.js"></script>
+  <script src="sd.js"></script>
+  <script src="np.js"></script>
+  <script src="rt.js"></script>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = R.w("doesn't mean", 0);
+    const END = 65.86, W = (p, after) => R.w(p, after ?? R.START - 0.1);
+    const BU = W('built'), AC = W('across'), TE = W('the', AC), RI = W('right'), RV = W('river');
+    const P = NP.card('zoom out · the whole map', { bg: 'ink' });
+    R.open(P, R.START + 0.05, { from: { x: 56, y: 80 }, sfx: 'sweep' });
+    RT.tag('big', 'doesn’t mean you built it', R.START + 0.1, { parent: P, x: 10, y: 33, sfx: false, style: { fontSize: R.u(6.6), color: 'var(--paper)' } });
+    R.box('', { parent: P, x: 9, y: 45, w: 82, h: 58, style: { background: 'var(--grey)' } });
+    const rA = R.box('water', { parent: P, x: 29, y: 45, w: 9, h: 58 });
+    const rB = R.box('water', { parent: P, x: 63, y: 45, w: 11, h: 58 });
+    R.every(R.START, END, t => { const p = R.u(((t - R.START) * 3).toFixed(2)); rA.style.backgroundPositionY = p; rB.style.backgroundPositionY = p; });
+    RT.tag('tag inv', 'YOU', R.START + 0.15, { parent: P, x: 11, y: 81, sfx: false, style: { color: 'var(--paper)', fontSize: R.u(4.2) } });
+    RT.tag('tag pk', 'CUSTOMERS', R.START + 0.15, { parent: P, x: 75, y: 81, sfx: false, style: { fontSize: R.u(3.3) } });
+    const br = R.box('h', { parent: P, x: 26.6, y: 71, w: 14, h: 7 });
+    for (let i = 0; i < 7; i++) R.box('plank', { parent: br, x: i * 2, y: 0, w: 2.1, h: 7 });
+    R.show(br, BU); R.sfx('pushblock', BU, { vol: -10 });
+    RT.tag('stamp', '∎ perfect', BU + 0.1, { parent: P, x: 24, y: 63, sfx: 'gem', vol: -8, style: { fontSize: R.u(4.4) } });
+    const road = R.box('road h', { parent: P, x: 9, y: 72.4, w: 0, h: 4.2 });
+    R.show(road, AC);
+    R.every(AC, END, t => { const k = R.clamp((t - AC) / (TE - AC)); road.style.width = R.u((54 * k).toFixed(2)); });
+    R.tl.set(br, { zIndex: 2 }, R.T(AC));
+    RT.tag('big', '✗', TE, { parent: P, x: 56.4, y: 70, sfx: 'error', vol: -10, style: { fontSize: R.u(9), color: 'var(--accent)' } });
+    R.tl.set(rB, { outline: 'calc(var(--u) * .9) solid var(--accent)' }, R.T(RI));
+    RT.tag('tag pk', 'needed it here ▾', RI, { parent: P, x: 53, y: 49, sfx: 'secret', vol: -14, style: { fontSize: R.u(3.6) } });
+    RT.tag('big', 'the RIGHT', RI, { parent: P, x: 10, y: 110, sfx: false, style: { fontSize: R.u(10.4), color: 'var(--accent)' } });
+    RT.tag('big', 'river?', RV, { parent: P, x: 56, y: 110, sfx: 'gated', vol: -12, style: { fontSize: R.u(10.4), color: 'var(--accent)' } });
+    R.done(END);
+  </script>
+</body>
+</html>

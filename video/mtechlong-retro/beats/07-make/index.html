@@ -1,0 +1,56 @@
+<!doctype html>
+<!-- 07-make: "Create logos, custom fonts, edit videos,"
+     card  FULL SCREEN (one layer, grey). The Jawas at work, three benches: a logo draws itself, "Aa" flips through
+           typefaces, a film strip gets a playhead, each on its word -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>07-make</title>
+  <link rel="stylesheet" href="retro.css" />
+  <link rel="stylesheet" href="np.css" />
+  <link rel="stylesheet" href="mt.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="sw.js"></script>
+  <script src="rebels.js"></script>
+  <script src="crew.js"></script>
+  <script src="np.js"></script>
+  <script src="mt.js"></script>
+  <style>
+    .bench { position: absolute; background: var(--paper); color: var(--ink); border: var(--hair) solid var(--ink); box-shadow: calc(var(--u) * .6) calc(var(--u) * .6) 0 var(--ink-55); overflow: hidden; }
+    .aa { position: absolute; white-space: nowrap; line-height: 1; }
+  </style>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = 18.85;
+    const END = 21.74, W = (p, after) => R.w(p, after ?? R.START - 0.1);
+    const LO = W('logos'), FO = W('custom'), ED = W('edit'), VI = W('videos');
+    const P = NP.card('the workshop · today', { bg: 'greyc' });
+    R.open(P, R.START + 0.05, { from: { x: 57, y: 74 }, sfx: 'sweep' });
+    const row = (y, name, t, k) => {
+      const j = MT.cast(['stand', 'tool', 'up'], p => TK.jawa({ pose: p }), { parent: P, x: 11, y: y + 2.5, cell: .58, layer: 'card', at: t });
+      TK.pose(j, [[R.START, 'stand'], [t, 'stand|tool'], [Math.min(END - 0.1, t + 0.75), 'up']], END);
+      const b = R.box('bench h', { parent: P, x: 31, y, w: 58, h: 29 }); R.show(b, t); R.sfx(['pop', 'pop', 'pop'][k], t, { vol: -8, layer: 'card' });
+      R.box('tag inv', { parent: b, x: 2, y: 2, html: name, style: { fontSize: R.u(5) } });
+      return b;
+    };
+    const b1 = row(35, 'LOGOS', LO - 0.05, 0), b2 = row(67, 'FONTS', FO, 1), b3 = row(99, 'VIDEOS', ED, 2);
+    const svg = R.box('', { parent: b1, x: 28, y: 2.5, w: 24, h: 24, html: '<svg viewBox="0 0 100 100" style="width:100%;height:100%"><path d="M50 6 L90 28 L90 72 L50 94 L10 72 L10 28 Z" fill="none" stroke="#1E1E1E" stroke-width="8" pathLength="100" stroke-dasharray="100"/><path d="M30 66 L50 26 L70 66 L50 54 Z" fill="none" stroke="#F386A1" stroke-width="8" pathLength="100" stroke-dasharray="100"/></svg>' });
+    const ps = [...svg.querySelectorAll('path')];
+    R.every(LO, LO + 0.7, t => ps.forEach((p, i) => p.setAttribute('stroke-dashoffset', (100 - R.clamp((t - LO - i * .25) / .45) * 100).toFixed(0))));
+    R.sfx('glide', LO, { vol: -15, layer: 'card' });
+    const F = ['var(--f-display)', 'var(--f-pixel)', 'var(--f-mono)', 'Georgia, serif', 'var(--f-display)'], aa = R.box('aa', { parent: b2, x: 21, y: 8.5, html: 'AaBb', style: { fontSize: R.u(13.5) } });
+    R.every(FO, END, t => { const k = Math.min(4, Math.floor((t - FO) / .2)); aa.style.fontFamily = F[k]; aa.style.fontWeight = k === 4 ? 800 : 400; aa.style.color = k === 4 ? 'var(--accent)' : 'var(--ink)'; });
+    for (let i = 0; i < 5; i++) R.sfx('select', FO + i * 0.2, { vol: -9, layer: 'card' });
+    for (let i = 0; i < 5; i++) { const c = R.box('', { parent: b3, x: 2 + i * 10.8, y: 11, w: 10, h: 12, style: { background: i % 2 ? 'var(--grey)' : 'var(--ink)' } }); R.box('lbl', { parent: c, x: 3.4, y: 4, html: '▶', style: { color: 'var(--accent)' } }); }
+    const ph = R.box('', { parent: b3, x: 2, y: 9, w: 1, h: 16, style: { background: 'var(--accent)', border: 'calc(var(--u) * .15) solid var(--ink)' } });
+    R.path(ph, [[ED, 2, 9], [END, 54, 9]]); R.sfx('arpwave', VI, { vol: -15, layer: 'card' });
+    R.done(END);
+  </script>
+</body>
+</html>

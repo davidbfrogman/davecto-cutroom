@@ -1,0 +1,47 @@
+<!doctype html>
+<!-- 24-master: "the methodologies of one of the industry's best copywriters."
+     lesson  the rewrite: four checks tick, the headline is struck and rewritten on "best"
+     ghost   Obi-Wan, as a Force ghost, teaching
+     score   the score climbs from 2 to 9.4 -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>24-master</title>
+  <link rel="stylesheet" href="retro.css" />
+  <link rel="stylesheet" href="np.css" />
+  <link rel="stylesheet" href="mt.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="sw.js"></script>
+  <script src="rebels.js"></script>
+  <script src="crew.js"></script>
+  <script src="np.js"></script>
+  <script src="mt.js"></script>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = 67.04;
+    const END = 70.27, W = (p, after) => R.w(p, after ?? R.START - 0.1);
+    const ME = W('methodologies'), ON = W('one'), IN = W("industry's"), BE = W('best'), CO = W('copywriters');
+    const { A, B, R: RT, ox, oy } = NP.win({ title: 'force.ghostwriter', right: 'lesson 1', variant: 'paper', x: 9, y: 21, w: 82, h: 50, layer: 'lesson' });
+    A.classList.add('dark');
+    const land = R.open(A, R.START + 0.05, { from: { x: 58, y: 86 } });
+    ['HOOK', 'PROOF', 'OFFER', 'CTA'].forEach((s, i) => { const t = R.lerp(ME, IN, i / 3); R.box('row', { parent: B, x: 24, y: 2 + i * 5.2, html: '☐ ' + s, style: { fontSize: R.u(5.4), color: 'var(--grey)' } });
+      MT.tag('row', '☑ ' + s, t, { parent: B, x: 24, y: 2 + i * 5.2, layer: 'lesson', sfx: 'confirm', vol: -10, style: { fontSize: R.u(5.4), color: 'var(--accent)', background: 'var(--ink)' } }); });
+    const sh = R.box('sheet', { parent: B, x: 24, y: 25.5, w: 54, h: 15.5 });
+    const h1 = R.box('hand', { parent: sh, x: 2, y: 2.4, html: 'Welcome to our website', style: { fontSize: R.u(4.8) } }); R.tl.set(h1, { textDecoration: 'line-through', color: '#858585' }, R.T(IN)); R.sfx('strike', IN, { vol: -4, layer: 'lesson' });
+    const h2 = R.box('hand type', { parent: sh, x: 2, y: 8.2, html: 'Twice the demos by Friday.', style: { fontSize: R.u(4.1) } }); R.type(h2, BE - 0.25, 34);
+    const o = MT.cast(['stand', 'wave'], p => TK.obi({ pose: p }), { x: ox + 1, y: oy + 2.5, cell: .42, layer: 'ghost', at: land, sfx: 'choir', vol: -15 });
+    TK.pose(o, [[R.START, 'wave'], [ON, 'stand'], [BE, 'wave']], END);
+    o.style.filter = 'drop-shadow(0 0 calc(var(--u) * 1) #FEFEFE) saturate(.35) brightness(1.25)'; R.every(land, END, t => { o.firstElementChild.style.opacity = (.74 + .1 * Math.sin(t * 4)).toFixed(2); });
+    R.box('lbl', { x: ox + 56, y: oy + 2, html: 'SCORE', layer: 'score', style: { color: 'var(--paper)', fontSize: R.u(4.4) } }).classList.add('h');
+    const n = R.box('big h', { x: ox + 55, y: oy + 8, html: '2', layer: 'score', style: { fontSize: R.u(15), color: 'var(--accent)' } });
+    R.show(R.layer('score').firstElementChild, land); R.show(n, land); R.count(n, BE, CO + 0.3 - BE, 2, 9.4, v => v < 2.05 ? '2' : v.toFixed(1)); R.sfx('arpup', BE, { vol: -13, layer: 'score' });
+    R.done(END);
+  </script>
+</body>
+</html>

@@ -1,0 +1,48 @@
+<!doctype html>
+<!-- 14-squad: "create ads, and then manage them on your behalf."
+     squad  three X-wings launch, each one an ad; B's numbers are bad, so it peels off and its budget moves over
+     stats  click-through tags under the wings on "manage"
+     auto   AUTOPILOT: ON (R2 has the stick) on "your behalf" -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>14-squad</title>
+  <link rel="stylesheet" href="retro.css" />
+  <link rel="stylesheet" href="np.css" />
+  <link rel="stylesheet" href="mt.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="sw.js"></script>
+  <script src="rebels.js"></script>
+  <script src="crew.js"></script>
+  <script src="np.js"></script>
+  <script src="mt.js"></script>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = 39.64;
+    const END = 42.00, W = (p, after) => R.w(p, after ?? R.START - 0.1);
+    const AD = W('ads'), MA = W('manage'), TH = W('them'), ON = W('on', TH), BE = W('behalf');
+    const { A, B, R: RT, ox, oy } = NP.win({ title: 'red.squadron', right: '3 ads live', variant: 'paper', x: 9, y: 21, w: 82, h: 41, layer: 'squad' });
+    A.classList.add('dark');
+    const land = R.open(A, R.START + 0.05, { from: { x: 41, y: 74 } });
+    MT.stars(B, { w: 80, h: 34, n: 34, a: R.START, b: END, speed: 1 });
+    ['A', 'B', 'C'].forEach((n, i) => {
+      const x = 4 + i * 27, t = R.START + 0.28 + i * 0.16, g = R.box('', { parent: B, x, y: 36, w: 19, h: 28 }); g.dataset.bleed = '';
+      NP.spr(TK.xwing(), { parent: g, x: 0, y: 5.5, cell: .37 }); R.box('tag pk', { parent: g, x: 5, y: 0, html: 'AD ' + n, style: { fontSize: R.u(4) } });
+      const y = i === 1 ? 1 : .8, k = [[t, x, 36], [t + 0.32, x, y]]; if (i === 1) k.push([TH + 0.15, x, y], [TH + 0.5, x, 38]);
+      R.path(g, k); R.sfx('turbo', t, { vol: -15, layer: 'squad' });
+      const c = MT.tag(i === 1 ? 'tag' : 'tag pk', ['4.1% ▲', '0.3% ▼', '3.8% ▲'][i], MA + i * 0.09, { x: ox + x + 3, y: oy + 28, layer: 'stats', sfx: 'tick', vol: -5, style: { fontSize: R.u(4.2) } });
+      if (i === 1) { R.text(c, TH + 0.2, 'paused'); R.sfx('cancel', TH + 0.2, { vol: -12, layer: 'stats' }); }
+      else R.text(c, TH + 0.45, i ? '+$40/day' : '+$60/day');
+    });
+    MT.tag('stamp', 'AUTOPILOT<br>ON', ON + 0.1, { x: ox + 29.5, y: oy + 9, layer: 'auto', sfx: 'lock', vol: -4, style: { fontSize: R.u(5), lineHeight: 1, textAlign: 'center' } });
+    R.sfx('epiano', BE, { vol: -14, layer: 'auto' });
+    R.done(END);
+  </script>
+</body>
+</html>

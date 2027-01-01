@@ -1,0 +1,55 @@
+<!doctype html>
+<!-- 16-blind: "Have it find any blind spots in my business strategy"
+     scanner   rear.scanner: a radar sweeping round the Falcon; on "blind spots" the wedge behind her shades in and a TIE
+               blinks inside it; on "business strategy" the blind spots it found are listed, one per beat of speech
+     roar      Chewie's warning: "RRAWR! (behind you)" -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>16-blind</title>
+  <link rel="stylesheet" href="retro.css" />
+  <link rel="stylesheet" href="np.css" />
+  <link rel="stylesheet" href="ai.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="sw.js"></script>
+  <script src="rebels.js"></script>
+  <script src="crew.js"></script>
+  <script src="chewie.js"></script>
+  <script src="falcon.js"></script>
+  <script src="sd.js"></script>
+  <script src="np.js"></script>
+  <script src="ai.js"></script>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = 47.32;                         // "Have it find" (the first "have it find" is at 15.36)
+    const END = 50.44, W = (p, after) => R.w(p, after ?? R.START - 0.1);
+    const BL = W('blind'), SP = W('spots'), BU = W('business'), ST = W('strategy');
+    const { A, B, R: RT, ox, oy } = NP.win({ title: 'rear.scanner', right: 'sweeping', variant: 'paper', x: 9, y: 21, w: 82, h: 58, layer: 'scanner' });
+    A.classList.add('dark');
+    R.open(A, R.START + 0.13, { from: { x: 55, y: 103 } });
+    const C = { x: 25, y: 25, r: 23 };
+    const rad = R.box('radar', { parent: B, x: C.x - C.r, y: C.y - C.r, w: C.r * 2, h: C.r * 2 });
+    R.box('radar r2', { parent: B, x: C.x - C.r * .55, y: C.y - C.r * .55, w: C.r * 1.1, h: C.r * 1.1 });
+    const wedge = R.box('wedge h', { parent: B, x: C.x - C.r, y: C.y - C.r, w: C.r * 2, h: C.r * 2 });
+    R.show(wedge, BL); R.sfx('alert', BL, { vol: -12, layer: 'scanner' });
+    const arm = R.box('sweep2', { parent: B, x: C.x, y: C.y - .2, w: C.r, h: .4 });
+    R.every(R.START, END, t => { arm.style.transform = `rotate(${((t - R.START) * 160) % 360}deg)`; });
+    NP.spr(TK.falcon(), { parent: B, x: C.x - 62 * .27 / 2, y: C.y - 58 * .27 / 2, cell: .27 });
+    const tie = AI.spr(TK.tie(), { parent: B, x: 3.5, y: C.y - 4, cell: .22, lowres: true, at: SP, sfx: 'syntom', vol: -14 });
+    const box = R.box('crop ret2 h', { parent: B, x: 2.5, y: C.y - 5.2, w: 12, h: 10.4, html: '<b></b>'.repeat(4) });
+    R.blink(box, SP, END, 0.4);
+    R.text(RT, BL, 'blind spot ✗');
+    R.box('lbl', { parent: B, x: 51, y: 2, html: 'BLIND SPOTS ▸', style: { color: 'var(--paper)', fontSize: R.u(3.2) } });
+    [['1 client = 60% of sales', BU], ['no plan B for March', ST], ['same price since 2024', ST + 0.4]].forEach(([s, t], i) =>
+      AI.tag('spot', s, t, { parent: B, x: 51, y: 8 + i * 10, w: 28, sfx: 'error', vol: -14 }));
+    AI.tag('say', 'RRAWR! (behind you)', ST + 0.2, { layer: 'roar', x: ox + 47, y: oy + 40.5, sfx: 'gatetom', vol: -16, style: { fontSize: R.u(3.4) } });
+    R.done(END);
+  </script>
+</body>
+</html>

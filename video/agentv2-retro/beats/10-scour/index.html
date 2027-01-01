@@ -1,0 +1,59 @@
+<!doctype html>
+<!-- 10-scour: "I'd have this thing scouring Reddit and Facebook and LinkedIn,"
+     map       tracking.fob's top-down chart: three worlds, REDDIT, FACEBOOK, LINKEDIN, each lighting pink on its name with
+               people blipping up around it; the found count climbs in the title bar
+     fob       Mando's tracking fob beside the chart, lamps blinking faster and faster -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>10-scour</title>
+  <link rel="stylesheet" href="retro.css" />
+  <link rel="stylesheet" href="np.css" />
+  <link rel="stylesheet" href="ai.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="sw.js"></script>
+  <script src="rebels.js"></script>
+  <script src="crew.js"></script>
+  <script src="chewie.js"></script>
+  <script src="falcon.js"></script>
+  <script src="sd.js"></script>
+  <script src="np.js"></script>
+  <script src="ai.js"></script>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = R.w("I'd have this thing", 0);
+    const END = R.w('finding people', 0), W = (p, after) => R.w(p, after ?? R.START - 0.1);
+    const SC = W('scouring'), RE = W('Reddit'), FA = W('Facebook'), LI = W('LinkedIn');
+    const { A, B, R: RT, ox, oy } = NP.win({ title: 'tracking.fob', right: 'found 0', variant: 'paper', x: 9, y: 21, w: 82, h: 54, layer: 'map' });
+    A.classList.add('dark');
+    const land = R.open(A, R.START + 0.13, { from: { x: 57, y: 103 } });
+    SD.stars(B, 30, { w: 60, h: 46, seed: 4 });
+    R.box('lbl', { parent: B, x: 2, y: 1.6, html: 'SCOURING ▸', style: { color: 'var(--paper)', fontSize: R.u(3.4) } });
+    const worlds = [['REDDIT', 4, 8, RE], ['FACEBOOK', 22, 24, FA], ['LINKEDIN', 41, 8, LI]];
+    let found = 0;
+    worlds.forEach(([nm, x, y, t], wi) => {
+      NP.spr(AI.planet('J'), { parent: B, x, y, cell: .8, lowres: true });
+      const lit = NP.spr(AI.planet('n'), { parent: B, x, y, cell: .8, lowres: true }); lit.classList.add('h'); R.show(lit, t);
+      const lb = R.box('lbl', { parent: B, x: x - 1, y: y + 15, html: nm, style: { color: 'var(--grey)', fontSize: R.u(3.2) } });
+      R.tl.set(lb, { color: '#F386A1' }, R.T(t));
+      R.sfx('gem', t, { vol: -8, layer: 'map' });
+      R.seed(20 + wi);
+      const dots = Array.from({ length: 5 }, (_, k) => { const a = k * 1.25 + R.rnd(); return R.box('blip h', { parent: B, x: x + 6.6 + Math.cos(a) * 10, y: y + 6.6 + Math.sin(a) * 9 }); });
+      const ts = R.stagger(dots, t + 0.12, t + 0.6, { sfx: 'tick', vol: -9, layer: 'map' });
+      ts.forEach(tt => { found += 1; R.text(RT, tt, 'found ' + found); });
+    });
+    const fob = AI.spr(AI.fob(), { layer: 'fob', x: ox + 64, y: oy + 12, cell: .85, lowres: true, at: land });
+    const lamp = R.box('lamp h', { x: ox + 64 + 7 * .85 - .3, y: oy + 12 + 16 * .85 - .3, w: 2.3, h: 1.4, layer: 'fob' });
+    const beeps = []; for (let t = land + 0.1, g = 0.45; t < END - 0.05; t += g, g = Math.max(0.16, g * 0.86)) beeps.push(t);
+    beeps.forEach((t, i) => { R.show(lamp, t); R.hide(lamp, t + 0.07); R.sfx('blip', t, { vol: -12, freq: 900 + i * 40, layer: 'fob' }); });
+    AI.tag('tag pk', 'tracking', SC, { layer: 'fob', x: ox + 62, y: oy + 38, sfx: false });
+    R.done(END);
+  </script>
+</body>
+</html>

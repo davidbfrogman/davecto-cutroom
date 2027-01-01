@@ -1,0 +1,14 @@
+{
+  "video": "../SnowBRollTones-3.mov",
+  "size": "1440x2560",
+  "sfxGain": 0,
+  "zoom": "auto",
+  "beats": {
+    "01-goal": {
+      "on": true,
+      "hide": [
+        "feel-behind"
+      ]
+    }
+  }
+}

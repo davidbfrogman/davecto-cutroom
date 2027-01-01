@@ -1,0 +1,58 @@
+<!doctype html>
+<!-- 05-cousin: "And here's four things you can debate with your AI obsessed cousin at Christmas."
+     dinner  Christmas dinner: you (Han) at one end of the table, the AI-obsessed cousin (C-3PO) at the other. Han points
+             on "debate", C-3PO flaps on "AI", and it snows on "Christmas"
+     topics  4 DEBATES with four slots filling on "four things"
+     say     C-3PO: "Actually, the AI—"
+     tags    "you" and "AI-obsessed cousin" name tags -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>05-cousin</title>
+  <link rel="stylesheet" href="retro.css" />
+  <link rel="stylesheet" href="np.css" />
+  <link rel="stylesheet" href="rt.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="sw.js"></script>
+  <script src="rebels.js"></script>
+  <script src="crew.js"></script>
+  <script src="chewie.js"></script>
+  <script src="falcon.js"></script>
+  <script src="sd.js"></script>
+  <script src="np.js"></script>
+  <script src="rt.js"></script>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = R.w("And here's", 0);
+    const END = 19.73, W = (p, after) => R.w(p, after ?? R.START - 0.1);
+    const FO = W('four'), DE = W('debate'), AI = W('AI'), OB = W('obsessed'), CH = W('Christmas');
+    const { A, B, ox, oy } = NP.win({ title: 'christmas.dinner', right: 'seat 1 of 2', variant: 'grey', x: 9, y: 20.5, w: 82, h: 32, layer: 'dinner' });
+    const land = R.open(A, R.START + 0.05, { from: { x: 52, y: 80 } });
+    RT.spr(RT.tree(), { parent: B, x: 22, y: 5, cell: .65, lowres: true });
+    const han = RT.cast(['stand', 'point', 'shrug'], p => TK.han({ pose: p }), { parent: B, x: 3, y: 2.6, cell: .27 });
+    TK.pose(han, [[R.START, 'stand'], [DE, 'point'], [OB, 'shrug']], END);
+    const c3 = RT.cast(['stand', 'panic', 'point'], p => TK.c3po({ pose: p }), { parent: B, x: 67, y: 2.8, cell: .265 });
+    TK.pose(c3, [[R.START, 'stand'], [AI, 'panic|point'], [CH, 'point']], END);
+    R.box('', { parent: B, x: 0, y: 17.6, w: 81, h: 8, style: { background: 'var(--ink)' } });
+    R.box('', { parent: B, x: 0, y: 17.6, w: 81, h: 1.1, style: { background: 'var(--paper)' } });
+    R.seed(12);
+    const snow = Array.from({ length: 26 }, () => ({ el: R.box('star h', { parent: B, x: R.rnd() * 79, y: 0 }), y0: R.rnd() * 18, v: 3 + R.rnd() * 3 }));
+    snow.forEach(s => R.show(s.el, CH));
+    R.every(CH, END, t => snow.forEach(s => { s.el.style.top = R.u(((s.y0 + (t - CH) * s.v) % 18).toFixed(2)); }));
+    R.sfx('shimmer', CH, { vol: -14, layer: 'dinner' });
+    const tp = RT.tag('tag inv', '4 DEBATES ▸', FO, { x: ox + 30, y: oy + 1.6, layer: 'topics', style: { fontSize: R.u(3.6) } });
+    const slots = [1, 2, 3, 4].map(i => R.box('tag pk h', { x: ox + 49 + (i - 1) * 4.2, y: oy + 1.6, html: String(i), layer: 'topics', style: { fontSize: R.u(3.6) } }));
+    R.stagger(slots, FO + 0.15, DE - 0.05, { sfx: 'tick', vol: -8 });
+    RT.tag('say', 'Actually, the AI—', AI, { x: ox + 38, y: oy + 6.6, layer: 'say', sfx: 'talk', vol: -12 });
+    RT.tag('tag inv', 'you', DE, { x: ox + 4, y: oy + 19.8, layer: 'tags', sfx: false });
+    RT.tag('tag pk', 'AI-obsessed cousin', OB, { x: ox + 46, y: oy + 19.8, layer: 'tags', sfx: 'pop' });
+    R.done(END);
+  </script>
+</body>
+</html>

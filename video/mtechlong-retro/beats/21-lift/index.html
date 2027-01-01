@@ -1,0 +1,47 @@
+<!doctype html>
+<!-- 21-lift: "Use those insights to create your own content."
+     swamp     Dagobah, below the chest: on "create" the X-wing rises out of the swamp, carrying YOUR CONTENT
+     yoda      Yoda, hand out, lifting it
+     insights  what he's lifting it with: hooks, cuts, pacing (in front: below the chest) -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>21-lift</title>
+  <link rel="stylesheet" href="retro.css" />
+  <link rel="stylesheet" href="np.css" />
+  <link rel="stylesheet" href="mt.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="sw.js"></script>
+  <script src="rebels.js"></script>
+  <script src="crew.js"></script>
+  <script src="np.js"></script>
+  <script src="mt.js"></script>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = 59.72;
+    const END = 61.80, W = (p, after) => R.w(p, after ?? R.START - 0.1);
+    const TH = W('those'), IN = W('insights'), CR = W('create'), OW = W('own'), CO = W('content');
+    const { A, B, R: RT, ox, oy } = NP.win({ title: 'dagobah', right: 'lifting…', variant: 'paper', x: 9, y: 83, w: 82, h: 53, layer: 'swamp' });
+    const land = R.open(A, R.START + 0.05, { from: { x: 48, y: 48 } });
+    B.style.background = 'var(--win-2)';
+    [[30, 3], [41, 5], [76, 4], [2, 3]].forEach(([x, w]) => R.box('', { parent: B, x, y: 0, w, h: 36, style: { background: 'var(--grey)' } }));
+    const g = R.box('', { parent: B, x: 45, y: 37, w: 32, h: 42 }); g.dataset.bleed = '';
+    NP.spr(TK.xwing(), { parent: g, x: 0, y: 0, cell: .6 });
+    R.box('tag pk', { parent: g, x: -2.5, y: 20, html: 'YOUR CONTENT ▶', style: { fontSize: R.u(5.2), border: 'var(--hair) solid var(--ink)' } });
+    R.path(g, [[CR - 0.1, 45, 37], [CO, 45, 1.5]]); R.sfx('riser', CR - 0.2, { vol: -13, layer: 'swamp' }); R.sfx('solved', CO, { vol: -12, layer: 'swamp' });
+    const w = R.box('', { parent: B, x: 0, y: 36, w: 80.3, h: 9.8, style: { background: 'var(--ink)' } });
+    for (let i = 0; i < 9; i++) R.box('st', { parent: w, x: 34 + (i * 17) % 41, y: 1.5 + (i * 5) % 8, w: 5, style: { opacity: .35 } });
+    R.box('', { parent: B, x: 0, y: 34, w: 33, h: 11.8, style: { background: 'var(--grey)', borderTop: 'var(--hair) solid var(--ink)' } });
+    const y = MT.cast(['stand', 'force'], p => TK.yoda({ pose: p }), { x: ox + .5, y: oy + 2, cell: .56, layer: 'yoda', at: land });
+    TK.pose(y, [[R.START, 'stand'], [CR - 0.1, 'force']], END); R.sfx('magic', IN, { vol: -14, layer: 'yoda' });
+    ['HOOKS', 'CUTS', 'PACING'].forEach((s, i) => MT.tag('tag inv', s, TH + i * 0.2, { x: ox + 2 + [0, 12.5, 23][i], y: oy + 38, layer: 'insights', vol: -10, style: { fontSize: R.u(4.4) } }));
+    R.done(END);
+  </script>
+</body>
+</html>

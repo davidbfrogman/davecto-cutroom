@@ -11,53 +11,153 @@
         "title",
         "stamp",
         "pages"
-      ]
+      ],
+      "scale": {
+        "cover": 0.9,
+        "pages": 1.15
+      },
+      "move": {
+        "cover": [
+          -14,
+          -4
+        ],
+        "pages": [
+          8.5,
+          35
+        ]
+      },
+      "zoom": {
+        "kind": "pop",
+        "to": 1.27
+      }
     },
     "02-read": {
       "on": true,
       "behind": [
-        "plans",
-        "r2",
         "stamp"
-      ]
+      ],
+      "scale": {
+        "plans": 0.55,
+        "r2": 0.6
+      },
+      "move": {
+        "plans": [
+          13,
+          -15
+        ],
+        "r2": [
+          28.5,
+          -17.5
+        ]
+      },
+      "zoom": {
+        "kind": "auto",
+        "to": 1.24
+      }
     },
     "03-nervous": {
-      "on": true
+      "on": true,
+      "zoom": {
+        "kind": "auto",
+        "to": 1.24
+      },
+      "move": {
+        "career": [
+          0,
+          12.5
+        ],
+        "headline": [
+          0,
+          17
+        ],
+        "c3po": [
+          8.5,
+          12
+        ]
+      },
+      "scale": {
+        "career": 0.75,
+        "headline": 0.85,
+        "c3po": 0.6
+      }
     },
     "04-three": {
       "on": true,
       "allow": [
         "face",
         "safe"
+      ],
+      "zoom": {
+        "kind": "auto",
+        "to": 1.24
+      },
+      "move": {
+        "headline": [
+          0,
+          0.5
+        ]
+      },
+      "hide": [
+        "headline"
       ]
     },
     "05-dave": {
       "on": true,
-      "behind": [
-        "id",
-        "falcon"
-      ]
+      "zoom": {
+        "kind": "auto",
+        "to": 1.24
+      },
+      "scale": {
+        "headline": 0.65,
+        "id": 0.9
+      },
+      "move": {
+        "headline": [
+          -13,
+          97
+        ],
+        "id": [
+          0,
+          -90.5
+        ],
+        "falcon": [
+          0,
+          -87.5
+        ]
+      }
     },
     "06-one": {
       "on": true,
       "allow": [
         "face",
         "safe"
-      ]
+      ],
+      "zoom": {
+        "kind": "auto",
+        "to": 1.24
+      }
     },
     "07-half": {
       "on": true,
       "behind": [
         "shot",
         "stat"
-      ]
+      ],
+      "zoom": {
+        "kind": "auto",
+        "to": 1.24
+      }
     },
     "08-fourteen": {
       "on": true,
       "allow": [
         "face",
         "safe"
-      ]
+      ],
+      "zoom": {
+        "kind": "auto",
+        "to": 1.24
+      }
     },
     "09-stack": {
       "on": true,
@@ -66,14 +166,22 @@
         "leia",
         "chewie",
         "c3po"
-      ]
+      ],
+      "zoom": {
+        "kind": "auto",
+        "to": 1.24
+      }
     },
     "10-two": {
       "on": true,
       "allow": [
         "face",
         "safe"
-      ]
+      ],
+      "zoom": {
+        "kind": "auto",
+        "to": 1.24
+      }
     },
     "11-jobs": {
       "on": true,
@@ -81,21 +189,33 @@
         "fig",
         "chart",
         "net"
-      ]
+      ],
+      "zoom": {
+        "kind": "auto",
+        "to": 1.24
+      }
     },
     "12-predicted": {
       "on": true,
       "behind": [
         "holo",
         "r2"
-      ]
+      ],
+      "zoom": {
+        "kind": "auto",
+        "to": 1.24
+      }
     },
     "13-bridge": {
       "on": true,
       "allow": [
         "face",
         "safe"
-      ]
+      ],
+      "zoom": {
+        "kind": "auto",
+        "to": 1.24
+      }
     },
     "14-systems": {
       "on": true,
@@ -103,33 +223,53 @@
         "page",
         "hl1",
         "hl2"
-      ]
+      ],
+      "zoom": {
+        "kind": "auto",
+        "to": 1.24
+      }
     },
     "15-three": {
       "on": true,
       "allow": [
         "face",
         "safe"
-      ]
+      ],
+      "zoom": {
+        "kind": "auto",
+        "to": 1.24
+      }
     },
     "16-seven": {
       "on": true,
       "behind": [
         "count"
-      ]
+      ],
+      "zoom": {
+        "kind": "auto",
+        "to": 1.24
+      }
     },
     "17-creative": {
       "on": true,
       "behind": [
         "wanted"
-      ]
+      ],
+      "zoom": {
+        "kind": "auto",
+        "to": 1.24
+      }
     },
     "18-breakdown": {
       "on": true,
       "behind": [
         "plan",
         "leia"
-      ]
+      ],
+      "zoom": {
+        "kind": "auto",
+        "to": 1.24
+      }
     },
     "19-comment": {
       "on": true,
@@ -138,7 +278,11 @@
         "dm",
         "leia",
         "follow"
-      ]
+      ],
+      "zoom": {
+        "kind": "auto",
+        "to": 1.24
+      }
     }
   }
 }

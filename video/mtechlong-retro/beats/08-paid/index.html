@@ -1,0 +1,46 @@
+<!doctype html>
+<!-- 08-paid: "all using the subscription with an AI that you already pay for."
+     bill   docking bay 94: the receipt types itself: AI subscription $20, new tools $0.00
+     han    Han, who for once owes nobody: points at it on "already"
+     paid   ALREADY PAID stamped on "pay"
+     quote  "Even Jabba's happy." -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>08-paid</title>
+  <link rel="stylesheet" href="retro.css" />
+  <link rel="stylesheet" href="np.css" />
+  <link rel="stylesheet" href="mt.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="sw.js"></script>
+  <script src="rebels.js"></script>
+  <script src="crew.js"></script>
+  <script src="np.js"></script>
+  <script src="mt.js"></script>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = 21.74;
+    const END = 25.27, W = (p, after) => R.w(p, after ?? R.START - 0.1);
+    const SU = W('subscription'), AI = W('AI'), AL = W('already'), PA = W('pay');
+    const { A, B, R: RT, ox, oy } = NP.win({ title: 'docking.bay.94', right: 'receipt', variant: 'paper', x: 9, y: 21, w: 82, h: 39, layer: 'bill' });
+    const land = R.open(A, R.START + 0.05, { from: { x: 57, y: 74 } });
+    const s = R.box('sheet', { parent: B, x: 25.5, y: .8, w: 32.5, h: 26 });
+    R.box('mono2', { parent: s, x: 2, y: 1.8, html: 'HUTT BILLING CO.' });
+    [['AI subscription', SU], ['  monthly   $20.00', SU + 0.35], ['new software', AI], ['  extra      $0.00', AI + 0.3]].forEach(([tx, t], i) => { const e = R.box('term type', { parent: s, x: 2, y: 5.2 + i * 3.6, html: tx }); R.type(e, t, 45); });
+    R.box('', { parent: s, x: 2, y: 20.2, w: 28, h: .3, style: { background: 'var(--ink)' } });
+    MT.tag('term', 'YOU OWE     $0.00', AL, { parent: s, x: 2, y: 20.8, layer: 'bill', sfx: 'tick', style: { fontWeight: 800 } });
+    const han = MT.cast(['stand', 'point', 'shrug'], p => TK.han({ pose: p }), { x: ox + 3, y: oy + 1, cell: .37, layer: 'han', at: land });
+    TK.pose(han, [[R.START, 'shrug'], [SU, 'stand'], [AL, 'point']], END);
+    MT.tag('stamp', 'ALREADY<br>PAID', PA, { x: ox + 59, y: oy + 18, layer: 'paid', sfx: 'thunk', vol: -4, style: { fontSize: R.u(6.2), lineHeight: .9 } });
+    R.sfx('keyget', PA + 0.1, { vol: -13, layer: 'paid' });
+    MT.tag('say', 'Even Jabba’s<br>happy.', AL, { x: ox + 58.5, y: oy + 2, layer: 'quote', sfx: false, style: { fontSize: R.u(3.5) } });
+    R.done(END);
+  </script>
+</body>
+</html>

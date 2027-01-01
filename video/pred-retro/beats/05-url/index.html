@@ -1,0 +1,64 @@
+<!doctype html>
+<!-- 05-url: "I think the URL on your resume is about to be the most interesting part of it."
+     cv      résumé.pdf above the head: grey bullet lines, the URL row types on in pink on "URL"; a tilted AI-WRITTEN?
+             stamp hits the bullets on "resume"; on "most interesting" the bullets fade and the URL row lights up and is
+             clicked
+     stat    the receipts beside it: 58% of hiring managers have caught AI-written résumés (Resume Genius, Jul 2026),
+             then 65% say AI-boosted applications make skills harder to verify (Robert Half, Mar 2026) -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>05-url</title>
+  <link rel="stylesheet" href="retro.css" />
+  <link rel="stylesheet" href="np.css" />
+  <link rel="stylesheet" href="pd.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="sw.js"></script>
+  <script src="rebels.js"></script>
+  <script src="crew.js"></script>
+  <script src="chewie.js"></script>
+  <script src="falcon.js"></script>
+  <script src="np.js"></script>
+  <script src="pd.js"></script>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = 14.60;
+    const END = 18.00, W = (p, after) => R.w(p, after ?? R.START - 0.3);
+    const UR = W('URL'), RS = W('resume'), MO = W('most interesting'), PT = W('part');
+    const { A, B, ox, oy } = NP.win({ title: 'résumé.pdf', right: 'page 1 of 1', variant: 'paper', x: 9, y: 21, w: 82, h: 41, layer: 'cv' });
+    const land = R.open(A, R.START + 0.1, { from: { x: 60, y: 90 }, sfx: 'open' });
+    const sh = R.box('sheet2', { parent: B, x: 2.5, y: 2, w: 36, h: 30 });
+    R.box('ln k', { parent: sh, x: 2, y: 2, w: 16, h: 2 });
+    R.box('by', { parent: sh, x: 2, y: 5.2, html: 'Marketing Lead · 9 yrs' });
+    const bl = [9, 11.6, 14.2, 16.8, 19.4].map((y, i) => R.box('ln', { parent: sh, x: 2, y, w: [30, 26, 31, 22, 28][i] }));
+    const url = R.box('row type', { parent: sh, x: 2, y: 23.6, html: '▸ yourname.app/apps', style: { fontSize: R.u(3.6), color: 'var(--accent)' } });
+    R.type(url, UR, 22, { sfx: 'type' });
+    const stp = PD.tag('price', 'AI-WRITTEN?', RS, { parent: B, x: 9, y: 10.5, sfx: 'thunk', vol: -8, layer: 'cv' });
+    bl.forEach(b => R.tl.set(b, { opacity: .3 }, R.T(MO)));
+    R.tl.set(stp, { opacity: .45 }, R.T(MO));
+    const hi = R.box('h', { parent: sh, x: 1, y: 22.6, w: 33.5, h: 5.4, style: { border: 'calc(var(--u) * .5) solid var(--accent)' } });
+    R.show(hi, MO); R.sfx('select', MO, { vol: -8, layer: 'cv' });
+    const cur = PD.tag('hdr', '▲', PT, { parent: sh, x: 26, y: 26, sfx: 'thunk', vol: -10, style: { color: 'var(--ink)', fontSize: R.u(4.4), transform: 'rotate(-30deg)' } });
+    // the receipts: two stats, one after the other
+    const s1 = R.box('', { x: ox + 41.5, y: oy + 1.5, layer: 'stat' });
+    const n1 = R.box('hl', { parent: s1, x: 0, y: 0, html: '<b>0%</b>', style: { fontSize: R.u(9) } });
+    R.box('hdr', { parent: s1, x: 0, y: 9.5, html: 'of hiring managers<br>have caught AI-<br>written résumés', style: { color: 'var(--ink)', fontSize: R.u(3.2), lineHeight: 1.05 } });
+    PD.proof(s1, 'Resume Genius · Jul 2026', null, { x: 0, y: 19, col: true });
+    PD.land(s1, RS - 0.1, { sfx: 'blip', vol: -10, layer: 'stat' });
+    R.count(n1.firstChild, RS - 0.1, 0.5, 0, 58, v => Math.round(v) + '%');
+    R.hide(s1, MO + 0.25);
+    const s2 = R.box('h', { x: ox + 41.5, y: oy + 1.5, layer: 'stat' });
+    const n2 = R.box('hl', { parent: s2, x: 0, y: 0, html: '<b>65%</b>', style: { fontSize: R.u(9) } });
+    R.box('hdr', { parent: s2, x: 0, y: 9.5, html: 'say AI applications<br>make real skills<br>harder to verify', style: { color: 'var(--ink)', fontSize: R.u(3.2), lineHeight: 1.05 } });
+    PD.proof(s2, 'Robert Half · Mar 2026', null, { x: 0, y: 19, col: true });
+    R.show(s2, MO + 0.25); R.sfx('blip', MO + 0.25, { vol: -10, layer: 'stat' });
+    R.done(END);
+  </script>
+</body>
+</html>

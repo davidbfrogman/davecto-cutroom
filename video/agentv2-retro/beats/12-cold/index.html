@@ -1,0 +1,48 @@
+<!doctype html>
+<!-- 12-cold: "I don't want a daily list of cold leads."
+     card      ink card: "a daily list of" with a list of names filling in, COLD LEADS, Han frozen in carbonite, FROZEN ✗ -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>12-cold</title>
+  <link rel="stylesheet" href="retro.css" />
+  <link rel="stylesheet" href="np.css" />
+  <link rel="stylesheet" href="ai.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="sw.js"></script>
+  <script src="rebels.js"></script>
+  <script src="crew.js"></script>
+  <script src="chewie.js"></script>
+  <script src="falcon.js"></script>
+  <script src="sd.js"></script>
+  <script src="np.js"></script>
+  <script src="ai.js"></script>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = R.w("I don't want", 0);
+    const END = R.w('I want a spreadsheet', 0), W = (p, after) => R.w(p, after ?? R.START - 0.1);
+    const DA = W('daily'), LI = W('list'), CO = W('cold'), LE = W('leads');
+    const P = NP.card('lead hunter · not this', { bg: 'ink' });
+    R.open(P, R.START + 0.05, { from: { x: 57, y: 103 }, sfx: 'sweep' });
+    AI.tag('big', 'I don’t want', R.START + 0.1, { parent: P, x: 10, y: 31, sfx: false, style: { fontSize: R.u(6), color: 'var(--paper)' } });
+    AI.tag('big', 'a daily list of', DA, { parent: P, x: 10, y: 38, sfx: 'pop', style: { fontSize: R.u(6), color: 'var(--paper)' } });
+    AI.tag('big', 'COLD LEADS', CO, { parent: P, x: 10, y: 45.5, sfx: false, style: { fontSize: R.u(14.5), color: 'var(--accent)' } });
+    const sh = R.box('sheet h', { parent: P, x: 10, y: 66, w: 30, h: 48 });
+    AI.land(sh, LI, { sfx: 'tick', vol: -6 });
+    const lines = Array.from({ length: 8 }, (_, i) => R.box('bar h', { parent: sh, x: 2, y: 3 + i * 5.4, w: 22 - (i * 7) % 9 }));
+    R.stagger(lines, LI, CO - 0.05, { sfx: 'tick', vol: -10 });
+    lines.forEach(l => R.tl.set(l, { backgroundColor: '#858585' }, R.T(CO)));
+    const ice = R.box('ice h', { parent: sh, x: 0, y: 0, w: 30, h: 48 }); R.show(ice, CO);
+    const han = AI.spr(TK.carbon(TK.han({ pose: 'frozen' })), { parent: P, x: 46, y: 62, cell: .7, at: CO });
+    R.sfx('bossdoor', CO, { vol: -10 });
+    AI.tag('stamp', '✗ FROZEN', LE, { parent: P, x: 12, y: 120, sfx: 'thunk', vol: -4, style: { fontSize: R.u(8), background: 'var(--paper)', transform: 'rotate(-4deg)' } });
+    R.done(END);
+  </script>
+</body>
+</html>

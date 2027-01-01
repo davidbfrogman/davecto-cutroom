@@ -1,7 +1,9 @@
 <!doctype html>
 <!-- 01-report: "The World Economic Forum just dropped a 345-page report on the future of…"
+     headline  the hook: "3 Wild Things / from this 2027 Jobs Report" on the very first frame, across the middle of the
+               cover (it stays up through beat 05, WF.headline)
      cover   the real report cover (Future of Jobs Report 2027) opens above the head on the very first frame
-     title   FUTURE OF JOBS / REPORT 2027 types on across the middle of the cover 0.3 s in
+     title   FUTURE OF JOBS / REPORT 2027, small, types on beside the cover 0.3 s in
      stamp   JUST DROPPED · DEC 2026 lands on "dropped"
      pages   a page counter races 001 → 345 on "345-page" -->
 <html lang="en">
@@ -31,13 +33,16 @@
     R.open(C.A, R.START, { from: { x: 50, y: 100 }, sfx: 'notify' });
     R.text(C.R, RP, '345 pp');
 
-    // ---- title: the report's name, big, across the cover, almost at once ----
-    const tl = R.box('h', { x: 20, y: 38, w: 60, h: 19, layer: 'title', style: { background: 'var(--ink)', boxShadow: `${R.u(.55)} ${R.u(.55)} 0 var(--ink-55)` } });
-    const t1 = R.box('cap type', { parent: tl, x: 2.4, y: 2.2, html: 'FUTURE OF JOBS', style: { color: 'var(--paper)', fontSize: R.u(7.4) } });
-    const t2 = R.box('cap type', { parent: tl, x: 2.4, y: 10, html: 'REPORT 2027', style: { color: 'var(--accent)', fontSize: R.u(7.4) } });
+    // ---- headline: the hook, readable on frame one ----
+    WF.headline({ y: 39, a: R.START, b: END });
+    R.sfx('stab', R.START + 0.04, { vol: -11, layer: 'headline' });
+
+    // ---- title: the report's name, small, beside the cover ----
+    const tl = R.box('h', { x: 57, y: 28.5, w: 33, h: 9.6, layer: 'title', style: { background: 'var(--ink)', boxShadow: `${R.u(.45)} ${R.u(.45)} 0 var(--ink-55)` } });
+    const t1 = R.box('cap type', { parent: tl, x: 1.6, y: 1.5, html: 'FUTURE OF JOBS', style: { color: 'var(--paper)', fontSize: R.u(3.4) } });
+    const t2 = R.box('cap type', { parent: tl, x: 1.6, y: 5.3, html: 'REPORT 2027', style: { color: 'var(--accent)', fontSize: R.u(3.4) } });
     const T0 = R.START + 0.3;
     R.show(tl, T0); R.type(t1, T0, 40); R.type(t2, T0 + 0.38, 40);
-    R.sfx('stab', T0, { vol: -11, layer: 'title' });
 
     // ---- stamp: just dropped ----
     const st = R.box('stamp h', { x: 9, y: 62, html: 'JUST DROPPED · DEC 2026', layer: 'stamp' });

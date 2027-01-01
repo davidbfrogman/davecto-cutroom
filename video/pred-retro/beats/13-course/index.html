@@ -1,0 +1,47 @@
+<!doctype html>
+<!-- 13-course: "Everybody selling you an AI course right now wants you to believe we're about to have"
+     ad      AI_MASTERCLASS.exe above the head: an AI COURSE ad, $1,997 on "course", a blinking ACT NOW ▸ 3 SEATS LEFT
+             on "right now"
+     bro     a stormtrooper (the AI bro again) selling it, pointing at you on "believe" with a bubble:
+             "the Uber moment is coming!!" -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>13-course</title>
+  <link rel="stylesheet" href="retro.css" />
+  <link rel="stylesheet" href="np.css" />
+  <link rel="stylesheet" href="pd.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="sw.js"></script>
+  <script src="rebels.js"></script>
+  <script src="crew.js"></script>
+  <script src="chewie.js"></script>
+  <script src="falcon.js"></script>
+  <script src="np.js"></script>
+  <script src="pd.js"></script>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = 40.74;
+    const END = 44.18, W = (p, after) => R.w(p, after ?? R.START - 0.3);
+    const SE = W('selling'), CO = W('course'), RN = W('right now'), BE = W('believe'), WE = W("we're");
+    const { A, B, ox, oy } = NP.win({ title: 'AI_MASTERCLASS.exe', right: '★★★★★', variant: 'paper', x: 9, y: 21, w: 82, h: 40, layer: 'ad' });
+    const land = R.open(A, R.START + 0.1, { from: { x: 58, y: 100 }, sfx: 'open' });
+    const ad = R.box('sheet2', { parent: B, x: 22, y: 2, w: 55, h: 20.5 });
+    PD.tag('hl', 'AI COURSE', SE, { parent: ad, x: 2.5, y: 5.4, sfx: 'tick', vol: -9, style: { fontSize: R.u(6.4) } });
+    PD.tag('hl', '<b>$1,997</b>', CO, { parent: ad, x: 2.5, y: 11.8, sfx: 'coin', vol: -10, style: { fontSize: R.u(7.5) } });
+    PD.tag('hdr', 'was <s>$4,997</s>', CO + 0.15, { parent: ad, x: 36, y: 15, sfx: false, style: { fontSize: R.u(3.4) } });
+    const an = PD.tag('tag inv', 'ACT NOW ▸ 3 SEATS LEFT', RN, { parent: ad, x: 0, y: 0, sfx: 'alert', vol: -16, style: { fontSize: R.u(3.2) } });
+    R.blink(an, RN + 0.3, END, 0.4);
+    const tk = PD.cast(['stand', 'point'], p => TK.trooper({ pose: p }), { layer: 'bro', x: ox + 4, y: oy + 6, cell: .3, at: land + 0.05 });
+    TK.pose(tk, [[land + 0.05, 'stand'], [BE - 0.1, 'point']], END);
+    PD.tag('say', 'the Uber moment is coming!!', BE, { layer: 'bro', x: ox + 21, y: oy + 23.5, sfx: 'talk', vol: -11 });
+    R.done(END);
+  </script>
+</body>
+</html>

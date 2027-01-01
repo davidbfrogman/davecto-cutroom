@@ -1,0 +1,51 @@
+<!doctype html>
+<!-- 11-free: "but there's a free one called Code Graph that you can run against any code base." (card)
+     card      ink card: "but there's a" / FREE (huge, pink) / "one called" / CODEGRAPH (Code, then Graph on their words);
+               the Millennium Falcon (the scrappy free one) arrives with stars; a checklist lands on its words:
+               ✓ runs on your machine, ✓ any code base, and a GitHub star count racing to 81,041 -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>11-free</title>
+  <link rel="stylesheet" href="retro.css" />
+  <link rel="stylesheet" href="np.css" />
+  <link rel="stylesheet" href="cg.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="sw.js"></script>
+  <script src="rebels.js"></script>
+  <script src="crew.js"></script>
+  <script src="chewie.js"></script>
+  <script src="falcon.js"></script>
+  <script src="np.js"></script>
+  <script src="cg.js"></script>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = R.w("but there's a free", 0);
+    const END = 35.30, W = (p, after) => R.w(p, after ?? R.START - 0.1);
+    const FR = W('free'), ON = W('one called'), CD = W('Code Graph'), GR = W('Graph'), RU = W('run'), AN = W('any code');
+    const P = NP.card('codegraph · github · MIT', { bg: 'ink' });
+    R.open(P, R.START + 0.05, { from: { x: 52, y: 74 }, sfx: 'sweep' });
+    CG.tag('big', 'but there’s a', R.START + 0.1, { parent: P, x: 10, y: 32, sfx: false, style: { fontSize: R.u(6.4), color: 'var(--paper)' } });
+    CG.tag('big', 'FREE', FR, { parent: P, x: 9, y: 39.5, sfx: 'coin', vol: -6, style: { fontSize: R.u(24), color: 'var(--accent)' } });
+    CG.tag('big', 'one called', ON, { parent: P, x: 10, y: 61, sfx: 'tick', vol: -6, style: { fontSize: R.u(6.4), color: 'var(--paper)' } });
+    CG.tag('big', 'CODE', CD, { parent: P, x: 10, y: 69.5, sfx: 'pop', style: { fontSize: R.u(13.5), color: 'var(--paper)' } });
+    CG.tag('big', 'GRAPH', GR, { parent: P, x: 47.5, y: 69.5, sfx: 'neon', vol: -12, style: { fontSize: R.u(13.5), color: 'var(--accent)' } });
+    const sky = R.box('', { parent: P, x: 50, y: 86, w: 41, h: 38, style: { overflow: 'hidden' } });
+    CG.stars(sky, { w: 41, h: 38, n: 22, seed: 3, a: R.START, b: END, speed: 3 });
+    const fa = CG.spr(TK.falcon(), { parent: P, x: 53, y: 88.5, cell: .55, at: GR });
+    R.path(fa, [[GR, 53, 92], [END, 53, 87]]);
+    R.sfx('rev', GR + 0.1, { vol: -12, layer: 'card' });
+    CG.tag('row', '✓ runs on your machine', RU, { parent: P, x: 10, y: 92, sfx: 'success', vol: -11, style: { color: 'var(--paper)', fontSize: R.u(3.6) } });
+    CG.tag('row', '✓ any code base', AN, { parent: P, x: 10, y: 100, sfx: 'success', vol: -11, style: { color: 'var(--paper)', fontSize: R.u(3.6) } });
+    const st = CG.tag('row', '★ 0', GR + 0.2, { parent: P, x: 10, y: 108, sfx: false, style: { color: 'var(--accent)', fontSize: R.u(3.6) } });
+    R.count(st, GR + 0.2, END - 0.35 - GR, 0, 81041, v => '★ ' + Math.round(v).toLocaleString('en-US') + ' stars');
+    R.done(END);
+  </script>
+</body>
+</html>

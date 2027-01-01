@@ -1,0 +1,47 @@
+<!doctype html>
+<!-- 06-one: "One, nobody's asking for another software language."
+     card  FULL SCREEN (one layer, pink). A giant 1 on "One"; "nobody's asking for" on its words; a heap of languages
+           lands; RATTLE drops on top on "another software language", and NOBODY ASKED stamps on "language" -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>06-one</title>
+  <link rel="stylesheet" href="retro.css" />
+  <link rel="stylesheet" href="np.css" />
+  <link rel="stylesheet" href="rt.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="sw.js"></script>
+  <script src="rebels.js"></script>
+  <script src="crew.js"></script>
+  <script src="chewie.js"></script>
+  <script src="falcon.js"></script>
+  <script src="sd.js"></script>
+  <script src="np.js"></script>
+  <script src="rt.js"></script>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = 19.73;
+    const END = 22.46, W = (p, after) => R.w(p, after ?? R.START - 0.1);
+    const ON = W('One'), NB = W("nobody's"), AS = W('asking'), AN = W('another'), LG = W('language');
+    const P = NP.card('debate 1 of 4', { bg: 'pinkc' });
+    R.open(P, R.START + 0.05, { from: { x: 63, y: 60 }, sfx: 'sweep' });
+    RT.tag('big', '1', ON, { parent: P, x: 9, y: 31, sfx: 'orchhit', vol: -12, style: { fontSize: R.u(34), color: 'var(--ink)' } });
+    RT.tag('big', 'nobody’s', NB, { parent: P, x: 37, y: 34, sfx: 'gated', vol: -12, style: { fontSize: R.u(8.4), color: 'var(--ink)' } });
+    RT.tag('big', 'asking for', AS, { parent: P, x: 37, y: 43, sfx: 'gated', vol: -12, style: { fontSize: R.u(8.4), color: 'var(--ink)' } });
+    const langs = [['C', 12, 106], ['C++', 22, 106], ['Java', 37, 106], ['Python', 53, 106], ['Go', 75, 106], ['Rust', 14, 97], ['Ruby', 29, 97], ['Swift', 45, 97],
+      ['Kotlin', 62, 97], ['Zig', 21, 88], ['TypeScript', 35, 88], ['Haskell', 62, 88], ['Lisp', 30, 79], ['Elixir', 47, 79]];
+    const T = langs.map(([s, x, y]) => R.box('tag inv h', { parent: P, x, y, html: s, style: { fontSize: R.u(5.2), color: 'var(--paper)' } }));
+    R.stagger(T, AS + 0.1, AN, { sfx: 'tick', vol: -8 });
+    RT.tag('tag', '+ RATTLE', AN + 0.15, { parent: P, x: 36, y: 66, sfx: 'pop', style: { fontSize: R.u(6.6), background: 'var(--paper)', border: 'var(--hair) solid var(--ink)' } });
+    const st = RT.tag('stamp', 'NOBODY ASKED', LG, { parent: P, x: 18, y: 118, sfx: 'thunk', vol: -6, style: { fontSize: R.u(9), background: 'var(--ink)', color: 'var(--accent)', transform: 'rotate(-4deg)' } });
+    R.sfx('tapestop', LG + 0.05, { vol: -12 });
+    R.done(END);
+  </script>
+</body>
+</html>

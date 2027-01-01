@@ -1,0 +1,55 @@
+<!doctype html>
+<!-- 01-hook: "Here's my top three AI predictions for 2027 as somebody who's built two seven-figure software companies,"
+     fc      forecast.2027 above the head: AI predictions 2027 lands on its words, three sealed slots 01 02 03 (?) tick in
+             on "three", a forecast gauge fills slowly through the whole beat
+     yoda    Yoda beside the slots, reaching out with the Force on "predictions"
+     cred    a pink stamp "2× SEVEN-FIGURE COMPANIES" over the window's title bar on "two seven-figure"
+     title   the video's title in front, lower half, from the first frame (PD.TITLE in pd.js) -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>01-hook</title>
+  <link rel="stylesheet" href="retro.css" />
+  <link rel="stylesheet" href="np.css" />
+  <link rel="stylesheet" href="pd.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="sw.js"></script>
+  <script src="rebels.js"></script>
+  <script src="crew.js"></script>
+  <script src="chewie.js"></script>
+  <script src="falcon.js"></script>
+  <script src="np.js"></script>
+  <script src="pd.js"></script>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = 0;
+    const END = 5.00, W = (p, after) => R.w(p, after ?? R.START - 0.3);
+    const TH = W('three'), PR = W('predictions'), YR = W('2027'), TW = W('two'), SV = W('seven');
+    const { A, B, ox, oy } = NP.win({ title: 'forecast.2027', right: 'v3.0', variant: 'paper', x: 9, y: 21, w: 82, h: 46, layer: 'fc' });
+    const land = R.open(A, R.START + 0.1, { from: { x: 50, y: 80 }, sfx: 'open' });
+    PD.tag('hl', 'AI predictions', PR, { parent: B, x: 3, y: 2.2, sfx: 'tick', vol: -8, style: { fontSize: R.u(6.2) } });
+    PD.tag('hl', '<b>2027</b>', YR, { parent: B, x: 47.5, y: 2.2, sfx: 'neon', vol: -14, style: { fontSize: R.u(6.2) } });
+    const slots = [0, 1, 2].map(i => {
+      const s = R.box('sheet2 h', { parent: B, x: 3 + i * 17.5, y: 11.5, w: 15, h: 15 });
+      R.box('hl', { parent: s, x: 1.2, y: .8, html: `0${i + 1}`, style: { fontSize: R.u(4.4) } });
+      R.box('hl', { parent: s, x: 8.5, y: 6, html: '<b>?</b>', style: { fontSize: R.u(7.5) } });
+      return s;
+    });
+    R.stagger(slots, Math.max(TH, land), Math.max(TH, land) + 0.5, { sfx: 'tick', vol: -10 });
+    PD.hbar(B, { x: 3, y: 29, w: 50, h: 3, a: land, b: END - 0.1, to: 97.3, label: 'forecast', fmt: v => v.toFixed(1) + '%', cls: 'lt' });
+    const yd = PD.cast(['stand', 'force'], p => TK.yoda({ pose: p }), { layer: 'yoda', x: ox + 57, y: oy + 13.5, cell: .4, at: land + 0.1 });
+    TK.pose(yd, [[land + 0.1, 'stand'], [PR + 0.1, 'force']], END);
+    R.sfx('fairy', PR + 0.15, { vol: -16, layer: 'yoda' });
+    PD.tag('stamp', '2× SEVEN-FIGURE COMPANIES', SV, { layer: 'cred', x: 33, y: 17.5, sfx: 'stab', vol: -13, style: { fontSize: R.u(4) } });
+    R.sfx('coin', TW, { vol: -14, layer: 'cred' });
+    PD.title(R.START);
+    R.done(END);
+  </script>
+</body>
+</html>

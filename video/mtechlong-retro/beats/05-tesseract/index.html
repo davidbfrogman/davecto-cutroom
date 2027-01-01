@@ -1,0 +1,44 @@
+<!doctype html>
+<!-- 05-tesseract: "One, Tesseract, your own little creative department."
+     card  FULL SCREEN (one layer, ink). Crew member 1: TESSERACT, and the little creative department is three Jawas who
+           pop up on "little", "creative", "department", then throw their arms up: UTINNI! -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>05-tesseract</title>
+  <link rel="stylesheet" href="retro.css" />
+  <link rel="stylesheet" href="np.css" />
+  <link rel="stylesheet" href="mt.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="sw.js"></script>
+  <script src="rebels.js"></script>
+  <script src="crew.js"></script>
+  <script src="np.js"></script>
+  <script src="mt.js"></script>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = 12.17;
+    const END = 14.94, W = (p, after) => R.w(p, after ?? R.START - 0.1);
+    const ON = W('One'), TE = W('Tesseract'), LI = W('little'), CR = W('creative'), DE = W('department');
+    const P = NP.card('crew member no.1 · tesseract', { bg: 'ink' });
+    R.open(P, R.START + 0.05, { from: { x: 57, y: 74 }, sfx: 'sweep' });
+    MT.tag('tag pk', 'No.1', ON, { parent: P, x: 11, y: 33, layer: 'card', sfx: 'stab', vol: -11, style: { fontSize: R.u(6) } });
+    const n = R.box('big type', { parent: P, x: 10, y: 43, html: 'TESSERACT', style: { fontSize: R.u(14.4), lineHeight: 1 } }); R.type(n, TE, 24);
+    MT.tag('cap', 'your own <span class="ac">little</span>', LI, { parent: P, x: 11, y: 60, layer: 'card', sfx: false, style: { fontSize: R.u(6.5) } });
+    MT.tag('big', 'CREATIVE DEPARTMENT', CR, { parent: P, x: 10.5, y: 68, layer: 'card', sfx: false, style: { fontSize: R.u(6.9) } });
+    [[LI, 11], [CR, 38], [DE, 65]].forEach(([t, x], i) => {
+      const j = MT.cast(['stand', 'up'], p => TK.jawa({ pose: p }), { parent: P, x, y: 85, cell: .82, layer: 'card', at: t, sfx: 'jump', vol: -9 });
+      TK.pose(j, [[R.START, 'stand'], [DE + 0.22 + i * 0.07, 'up']], END);
+    });
+    MT.tag('stamp', 'UTINNI!', DE + 0.22, { parent: P, x: 40.5, y: 77, layer: 'card', sfx: 'oneup', vol: -11 });
+    MT.crew(P, 1, DE + 0.1);
+    R.done(END);
+  </script>
+</body>
+</html>

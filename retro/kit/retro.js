@@ -376,6 +376,10 @@
     const holds = {};
     for (const [L, el] of Object.entries(layers)) holds[L] = [...el.children].some(ch => !ch.classList.contains('zoom') && getComputedStyle(ch).visibility !== 'hidden' && getComputedStyle(ch).display !== 'none');
     R.tl.seek(0, false);
+    // A still layer (drawn from the first frame, nothing animated: a held title) spans the whole beat, so it has a
+    // block on the timeline too. It has no tweens to shift, so moving it in time gates when it shows (below).
+    const still = new Set(Object.keys(layers).filter(L => !spans[L] && holds[L]));
+    for (const L of still) spans[L] = [0, total];
     const LT = CFG.ltime || {};
     for (const [L, sp] of Object.entries(spans)) {
       const ls = R.START + sp[0], le = R.START + Math.max(sp[1], sp[0] + R.F), cfg = LT[L] || {};
@@ -396,8 +400,10 @@
     else lo = R.START;
     const base = lo;                                          // the timeline's time 0, as a beat time
     const offPass = L => (CFG.hide || []).includes(L) || (CFG.pass && (CFG.pass === 'back') !== (CFG.behind || []).includes(L));
-    for (const [L, m] of Object.entries(lmap)) if (m.crop && !offPass(L)) {
-      const el = layers[L], c = Math.max(0, m.crop[0] - base), d = Math.max(c, m.crop[1] - base);
+    for (const [L, m] of Object.entries(lmap)) {
+      const from = still.has(L) && moved(m) ? m.la : -Infinity;   // a still layer moved later appears then, and holds
+      if ((!m.crop && from === -Infinity) || offPass(L)) continue;
+      const el = layers[L], c = Math.max(0, Math.max(from, m.crop ? m.crop[0] : -Infinity) - base), d = Math.max(c, (m.crop ? m.crop[1] : hi) - base);
       R.tl.set(el, { display: c > 1e-3 ? 'none' : '' }, 0); if (c > 1e-3) R.tl.set(el, { display: '' }, c); R.tl.set(el, { display: 'none' }, d);
     }
     R.tl.set({}, {}, hi - base);

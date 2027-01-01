@@ -1,0 +1,48 @@
+/* rt.css: this video's shared beat styles (Rattle). Loads after np.css. Master copy at the project root; sync.sh
+   copies it into each beat folder. */
+.greyc { background: var(--grey); color: var(--paper); }
+.st { position: absolute; height: calc(var(--u) * .45); background: var(--paper); }
+.dark .win__body { background: var(--ink); color: var(--paper); }
+.say { position: absolute; background: var(--paper); color: var(--ink); border: var(--hair) solid var(--ink); white-space: nowrap;
+       box-shadow: calc(var(--u) * .5) calc(var(--u) * .5) 0 var(--ink-55); font: 600 calc(var(--u) * 3.6)/1.08 var(--f-display);
+       letter-spacing: -0.03em; padding: calc(var(--u) * 1) calc(var(--u) * 1.4); }
+.say.pk { background: var(--accent); }
+.hl { position: absolute; font: 700 calc(var(--u) * 5.2)/1.02 var(--f-display); letter-spacing: -0.045em; color: var(--ink); }
+.by { position: absolute; font: 400 calc(var(--u) * 2.3)/1 var(--f-mono); letter-spacing: .04em; color: var(--grey); white-space: nowrap; }
+.code { position: absolute; font: 500 calc(var(--u) * 3.3)/1.55 var(--f-mono); white-space: pre; letter-spacing: -.01em; }
+.code .ac { color: var(--accent); } .code .dim { opacity: .55; }
+.ok { color: var(--accent); }
+.sbox { position: absolute; background: var(--paper); border: var(--hair) solid var(--ink); box-shadow: calc(var(--u) * .7) calc(var(--u) * .7) 0 var(--ink-55); overflow: hidden; }
+.sbox .band { position: absolute; left: 0; right: 0; top: 0; height: 34%; background: repeating-linear-gradient(90deg, var(--ink) 0 calc(var(--u) * 1), var(--accent) calc(var(--u) * 1) calc(var(--u) * 2)); }
+.sbox .nm { position: absolute; left: 8%; right: 8%; top: 42%; font: 700 calc(var(--u) * 3.6)/.95 var(--f-display); letter-spacing: -0.04em; color: var(--ink); }
+.sbox .ft { position: absolute; left: 8%; bottom: 7%; font: calc(var(--u) * 2.8)/1 var(--f-pixel); color: var(--grey); }
+.price { position: absolute; font: calc(var(--u) * 4.2)/1 var(--f-pixel); padding: calc(var(--u) * .4) calc(var(--u) * 1); background: var(--accent); color: var(--ink); border: var(--hair) solid var(--ink); white-space: nowrap; transform: rotate(-6deg); }
+.beam { position: absolute; background: var(--accent); }
+.mini { position: absolute; background: var(--paper); border: var(--hair) solid var(--ink); color: var(--ink); }
+.mini .t { position: absolute; left: 0; right: 0; top: 0; height: calc(var(--u) * 2.6); background: var(--ink); color: var(--paper); font: calc(var(--u) * 2.4)/calc(var(--u) * 2.6) var(--f-pixel); padding-left: calc(var(--u) * .6); white-space: nowrap; }
+.mini .l { position: absolute; left: calc(var(--u) * .8); font: calc(var(--u) * 2.6)/1 var(--f-pixel); white-space: nowrap; }
+.gate { position: absolute; background: repeating-linear-gradient(90deg, var(--accent) 0 calc(var(--u) * 2.4), var(--paper) calc(var(--u) * 2.4) calc(var(--u) * 4.8)); border: var(--hair) solid var(--ink); transform-origin: 0 50%; }
+.sign { position: absolute; background: var(--ink); color: var(--paper); border: var(--hair) solid var(--paper); font: calc(var(--u) * 3.4)/1.1 var(--f-pixel); padding: calc(var(--u) * .6) calc(var(--u) * 1.1); white-space: nowrap; }
+.sign b { color: var(--accent); font-weight: 400; }
+.meterl { position: absolute; font: calc(var(--u) * 3.4)/1 var(--f-pixel); white-space: nowrap; }
+.sand { position: absolute; background: var(--grey); }
+.river { position: absolute; background: var(--accent); }
+.arrow { position: absolute; font: calc(var(--u) * 4.4)/1 var(--f-pixel); color: var(--accent); white-space: nowrap; }
+.id { position: absolute; font: calc(var(--u) * 3.6)/1.25 var(--f-pixel); white-space: nowrap; }
+.id i { font-style: normal; color: var(--grey); }
+.steam { position: absolute; background: var(--paper); opacity: .55; }
+.ico { position: absolute; background: var(--paper); border: var(--hair) solid var(--ink); color: var(--ink); font: calc(var(--u) * 2.5)/1 var(--f-pixel); text-align: center; white-space: nowrap; }
+.ico span { position: absolute; left: 0; right: 0; bottom: calc(var(--u) * .6); }
+.ico em { position: absolute; left: 0; right: 0; top: 18%; font: 700 calc(var(--u) * 4.4)/1 var(--f-display); font-style: normal; letter-spacing: -0.04em; }
+.hdl { position: absolute; background: var(--ink); color: var(--paper); padding: calc(var(--u) * 1.4) calc(var(--u) * 2.4); box-shadow: calc(var(--u) * .6) calc(var(--u) * .6) 0 var(--ink-55); }
+.hdl .l1 { display: block; font: 700 calc(var(--u) * 8)/.84 var(--f-display); letter-spacing: -0.055em; white-space: nowrap; }
+.hdl .l2 { display: block; margin-top: calc(var(--u) * 1.2); font: 600 calc(var(--u) * 4.6)/.9 var(--f-display); letter-spacing: -0.035em; white-space: nowrap; }
+.hdl b { color: var(--accent); font-weight: inherit; }
+.gauge { position: absolute; background: #3A3A3A; border: calc(var(--u) * .5) solid var(--paper); overflow: hidden; }
+.gauge .fill { position: absolute; left: 0; right: 0; bottom: 0; background: var(--accent); }
+.gauge .notch { position: absolute; left: 0; width: 45%; height: calc(var(--u) * .35); background: var(--ink); }
+.water { position: absolute; background-color: #3A3A3A; background-image: repeating-linear-gradient(180deg, transparent 0 calc(var(--u) * 2.4), rgba(254, 254, 254, .45) calc(var(--u) * 2.4) calc(var(--u) * 2.8)); }
+.road { position: absolute; background: var(--win-2); }
+.road::after { content: ''; position: absolute; left: 0; right: 0; top: 45%; height: calc(var(--u) * .35); background: repeating-linear-gradient(90deg, var(--paper) 0 calc(var(--u) * 1.6), transparent calc(var(--u) * 1.6) calc(var(--u) * 3)); }
+.plank { position: absolute; background: var(--paper); border: var(--hair) solid var(--ink); }
+.cell { position: absolute; background: #3A3A3A; color: var(--grey); font: calc(var(--u) * 4.4)/1 var(--f-pixel); display: flex; align-items: center; justify-content: center; }

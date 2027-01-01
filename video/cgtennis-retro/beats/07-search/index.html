@@ -1,0 +1,58 @@
+<!doctype html>
+<!-- 07-search: "searching through files, trying to figure out how your code base works." (card)
+     card      ink card, TK-421's search log: an archive wall of 56 drawers opening one after another, faster and
+               faster, a files-read counter racing to 1,268 and a token counter; "trying to figure it out" lands,
+               then a STILL LOOKING stamp on "works" -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>07-search</title>
+  <link rel="stylesheet" href="retro.css" />
+  <link rel="stylesheet" href="np.css" />
+  <link rel="stylesheet" href="cg.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="sw.js"></script>
+  <script src="rebels.js"></script>
+  <script src="crew.js"></script>
+  <script src="chewie.js"></script>
+  <script src="falcon.js"></script>
+  <script src="np.js"></script>
+  <script src="cg.js"></script>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = R.w('searching through', 0);
+    const END = 23.17, W = (p, after) => R.w(p, after ?? R.START - 0.1);
+    const FI = W('files'), TRY = W('trying'), FG = W('figure'), WO = W('works');
+    const P = NP.card('TK-421 · search log', { bg: 'ink' });
+    R.open(P, R.START + 0.05, { from: { x: 56, y: 66 }, sfx: 'sweep' });
+    CG.tag('big', 'searching through files…', R.START + 0.1, { parent: P, x: 10, y: 32, sfx: false, style: { fontSize: R.u(6.2), color: 'var(--paper)' } });
+    R.box('lbl', { parent: P, x: 10, y: 41.5, html: 'FILES READ', style: { color: 'var(--grey)', fontSize: R.u(3.4) } });
+    const fr = R.box('cap', { parent: P, x: 34, y: 40.8, html: '0', style: { color: 'var(--paper)' } });
+    R.count(fr, FI, END - 0.25 - FI, 0, 1268, v => Math.round(v).toLocaleString('en-US') + ' / 1,268');
+    const COLS = 8, ROWS = 7, x0 = 10, y0 = 49, dw = 10, dh = 9.6;
+    const order = []; for (let i = 0; i < COLS * ROWS; i++) order.push(i);
+    R.seed(7); for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(R.rnd() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
+    const a = FI - 0.15, b = END - 0.3, n = order.length;
+    order.forEach((k, i) => {
+      const c = k % COLS, r = Math.floor(k / COLS), x = x0 + c * dw, y = y0 + r * dh;
+      R.box('drw', { parent: P, x, y, w: dw - 1, h: dh - 1 });
+      const op = R.box('drw op h', { parent: P, x, y, w: dw - 1, h: dh - 1 });
+      const dn = R.box('drw dn h', { parent: P, x, y, w: dw - 1, h: dh - 1 });
+      const t = a + (b - a) * Math.pow(i / (n - 1), 0.62);
+      R.show(op, t); R.hide(op, t + 0.13); R.show(dn, t + 0.13);
+      if (i % 3 === 0) R.sfx('tick', t, { vol: -9, layer: 'card' });
+    });
+    CG.tag('big', 'trying to figure it out', TRY, { parent: P, x: 10, y: 118.5, sfx: 'tick', vol: -6, style: { fontSize: R.u(5.6), color: 'var(--accent)' } });
+    const tk = R.box('lbl h', { parent: P, x: 10, y: 127, html: 'tokens ▸ 0', style: { color: 'var(--paper)', fontSize: R.u(3.6) } });
+    R.show(tk, FG); R.count(tk, FG, END - 0.2 - FG, 180112, 412906, v => 'tokens ▸ ' + Math.round(v).toLocaleString('en-US'));
+    CG.tag('stamp', '? STILL LOOKING', WO, { parent: P, x: 48, y: 125, sfx: 'error', vol: -8, style: { transform: 'rotate(-4deg)', fontSize: R.u(4.2) } });
+    R.done(END);
+  </script>
+</body>
+</html>

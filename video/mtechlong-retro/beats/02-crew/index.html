@@ -1,0 +1,41 @@
+<!doctype html>
+<!-- 02-crew: "here's six cracked tools that'll make it seem like"
+     card  FULL SCREEN (one layer, pink). A giant 6 on "six", CRACKED TOOLS on its words, and the crew you're about to
+           hire pops up in silhouette, one by one -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>02-crew</title>
+  <link rel="stylesheet" href="retro.css" />
+  <link rel="stylesheet" href="np.css" />
+  <link rel="stylesheet" href="mt.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="sw.js"></script>
+  <script src="rebels.js"></script>
+  <script src="crew.js"></script>
+  <script src="np.js"></script>
+  <script src="mt.js"></script>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = R.w("here's", 3);
+    const END = 6.68, W = (p, after) => R.w(p, after ?? R.START - 0.1);
+    const SX = W('six'), CR = W('crack'), TO = W('tools');
+    const P = NP.card('now hiring · crew of six', { bg: 'pinkc' });
+    R.open(P, R.START + 0.05, { from: { x: 52, y: 94 }, sfx: 'sweep' });
+    R.show(R.box('big h', { parent: P, x: 9, y: 38, html: '6', style: { fontSize: R.u(40) } }), SX); R.sfx('orchhit', SX, { vol: -12, layer: 'card' });
+    R.show(R.box('big h', { parent: P, x: 36, y: 42, html: 'CRACKED', style: { fontSize: R.u(12.6) } }), CR); R.sfx('gated', CR, { vol: -10, layer: 'card' });
+    R.show(R.box('big h', { parent: P, x: 36, y: 55, html: 'TOOLS', style: { fontSize: R.u(12.6) } }), TO); R.sfx('gated', TO, { vol: -10, layer: 'card' });
+    R.box('rule0', { parent: P, x: 11, y: 103.5, w: 78, h: .5, style: { background: 'var(--ink)' } }); R.box('rule0', { parent: P, x: 11, y: 132.5, w: 78, h: .5, style: { background: 'var(--ink)' } });
+    const C = [[TK.jawa({ pose: 'up' }), .5], [TK.mando(), .29], [TK.r2(), .5], [TK.trooper(), .3], [TK.yoda(), .45], [TK.obi(), .29]].map(([rows, c], i) =>
+      NP.spr(TK.sil(rows), { parent: P, x: 24 + (i % 3) * 26 - rows[0].length * c / 2, y: (i < 3 ? 103.5 : 132.5) - rows.length * c, cell: c, cls: 'h' }));
+    R.stagger(C, TO + 0.15, END - 0.3, { sfx: 'pop', vol: -9, layer: 'card' });
+    R.done(END);
+  </script>
+</body>
+</html>

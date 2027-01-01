@@ -1,0 +1,43 @@
+<!doctype html>
+<!-- 12-playad: "PlayAd. Your ad manager."
+     card  FULL SCREEN (one layer, ink). Crew member 3: PLAYAD is R2-D2. He beeps; the subtitle translates -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>12-playad</title>
+  <link rel="stylesheet" href="retro.css" />
+  <link rel="stylesheet" href="np.css" />
+  <link rel="stylesheet" href="mt.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="sw.js"></script>
+  <script src="rebels.js"></script>
+  <script src="crew.js"></script>
+  <script src="np.js"></script>
+  <script src="mt.js"></script>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = 34.83;
+    const END = 37.30, W = (p, after) => R.w(p, after ?? R.START - 0.1);
+    const PL = W('Play'), YO = W('Your'), MA = W('manager');
+    const P = NP.card('crew member no.3 · playad', { bg: 'ink' });
+    R.open(P, R.START + 0.05, { from: { x: 41, y: 74 }, sfx: 'sweep' });
+    MT.tag('tag pk', 'No.3', PL - 0.15, { parent: P, x: 11, y: 33, layer: 'card', sfx: 'stab', vol: -11, style: { fontSize: R.u(6) } });
+    MT.tag('big', 'PLAYAD', PL, { parent: P, x: 10, y: 47, layer: 'card', sfx: 'gated', vol: -10, style: { fontSize: R.u(21) } });
+    MT.tag('big', 'YOUR AD MANAGER', YO, { parent: P, x: 10.5, y: 70, layer: 'card', sfx: false, style: { fontSize: R.u(8.8), color: 'var(--accent)' } });
+    const r = MT.cast([0, 1, 2], l => TK.r2({ light: l }), { parent: P, x: 13, y: 81, cell: .94, layer: 'card', at: PL });
+    TK.pose(r, [[R.START, '0'], [YO, '0|1|2']], END);
+    const s = R.box('say h', { parent: P, x: 48, y: 86, w: 41, h: 24 }); R.show(s, YO);
+    const a = R.box('cap type', { parent: s, x: 2.5, y: 3, html: 'BEEP BWOOP!', style: { fontSize: R.u(8) } }); R.type(a, YO, 16);
+    MT.tag('mono2', '[ “your ads are live.<br>&nbsp;&nbsp;go to sleep.” ]', MA, { parent: s, x: 2.5, y: 13.5, layer: 'card', sfx: 'notify', vol: -10, style: { lineHeight: 1.4, opacity: 1, letterSpacing: 0 } });
+    [0, 1, 2, 3].forEach(i => R.sfx('blip', YO + i * 0.13, { vol: -5, freq: [900, 1500, 700, 1900][i], layer: 'card' }));
+    MT.crew(P, 3, MA + 0.2);
+    R.done(END);
+  </script>
+</body>
+</html>

@@ -1,0 +1,66 @@
+<!doctype html>
+<!-- 07-other: "find trending hooks and formats that are working in other niches."
+     map       galaxy.map, a top-down chart of other worlds (fitness, cooking, gaming) with trade routes to YOU: a crate leaves
+               each one on "hooks", "formats" and "working" and flies the route home
+     count     the tally under the map: IMPORTED ▸ hooks · formats, counting up as the crates land -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>07-other</title>
+  <link rel="stylesheet" href="retro.css" />
+  <link rel="stylesheet" href="np.css" />
+  <link rel="stylesheet" href="ai.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="sw.js"></script>
+  <script src="rebels.js"></script>
+  <script src="crew.js"></script>
+  <script src="chewie.js"></script>
+  <script src="falcon.js"></script>
+  <script src="sd.js"></script>
+  <script src="np.js"></script>
+  <script src="ai.js"></script>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = R.w('find trending hooks', 0);
+    const END = 22.67, W = (p, after) => R.w(p, after ?? R.START - 0.1);
+    const HO = W('hooks'), FM = W('formats'), WO = W('working'), OT = W('other niches');
+    const { A, B, R: RT, ox, oy } = NP.win({ title: 'galaxy.map', right: 'other niches', variant: 'paper', x: 4, y: 22, w: 40, h: 66, layer: 'map' });
+    A.classList.add('dark');
+    const land = R.open(A, R.START + 0.13, { from: { x: 24, y: 55 } });
+    SD.stars(B, 26, { w: 38, h: 58, seed: 11 });
+    const you = { x: 14.5, y: 44 }, worlds = [['fitness', 2.5, 3, HO, 'hook'], ['cooking', 25, 10, FM, 'format'], ['gaming', 3, 25, WO, 'hook']];
+    const svg = R.box('', { parent: B, x: 0, y: 0, w: 38.3, h: 58.8, html: `<svg viewBox="0 0 38.3 58.8" width="100%" height="100%">${
+      worlds.map(([, x, y]) => `<line x1="${x + 4.5}" y1="${y + 4.5}" x2="${you.x + 4.5}" y2="${you.y + 4.5}" stroke="#858585" stroke-width=".35" stroke-dasharray="1 .8"/>`).join('')}</svg>` });
+    worlds.forEach(([nm, x, y]) => {
+      NP.spr(AI.planet('J'), { parent: B, x, y, cell: .5, lowres: true });
+      R.box('mono2', { parent: B, x: x - .5, y: y + 9.6, html: nm, style: { color: 'var(--paper)', opacity: 1, fontSize: R.u(2.4) } });
+    });
+    NP.spr(AI.planet('n'), { parent: B, x: you.x, y: you.y, cell: .5, lowres: true });
+    AI.tag('tag pk', 'YOU', land, { parent: B, x: you.x + 10, y: you.y + 3, sfx: false, style: { fontSize: R.u(2.8) } });
+    const cn = R.box('lbl h', { x: 4, y: 90.5, layer: 'count', html: '', style: { fontSize: R.u(3.4), color: 'var(--paper)', background: 'var(--ink)', padding: R.u(1) } });
+    AI.land(cn, land);
+    let got = { hook: 0, format: 0 };
+    const tally = () => `IMPORTED ▸ ${got.hook} hooks · ${got.format} format${got.format === 1 ? '' : 's'}`;
+    cn.textContent = tally();
+    worlds.forEach(([nm, x, y, t, kind], i) => {
+      const c = R.box('h', { parent: B, x: x + 1.5, y: y + 1.5 });
+      NP.spr(AI.crate(), { parent: c, x: 0, y: 0, cell: .45, lowres: true });
+      R.box('tag pk', { parent: c, x: 0, y: 5.8, html: kind, style: { fontSize: R.u(2.4) } });
+      R.show(c, t); R.sfx('sweep', t, { vol: -12, layer: 'map' });
+      const arrive = t + 0.8;
+      R.path(c, [[t, x + 1.5, y + 1.5], [arrive, you.x + 1.5, you.y + 1.5]]);
+      R.hide(c, arrive + 0.07);
+      got = { ...got, [kind]: got[kind] + 1 }; R.text(cn, arrive, tally());
+      R.sfx('coin', arrive, { vol: -12, layer: 'count' });
+    });
+    R.text(RT, OT, 'working ✓');
+    R.done(END);
+  </script>
+</body>
+</html>

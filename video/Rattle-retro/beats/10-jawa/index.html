@@ -1,0 +1,53 @@
+<!doctype html>
+<!-- 10-jawa: "People don't remember, but you used to have to pay Microsoft or Borland to"
+     shop    a Jawa's trading post, 1992: the shelf fills on the company names (boxed compilers)
+     year    "remember 1992?" on "remember"
+     jawa    the Jawa holds out a hand on "pay" and throws both arms up ("Utinni!") on "Borland"
+     price   pink credit tags on each box, coins on "pay" -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>10-jawa</title>
+  <link rel="stylesheet" href="retro.css" />
+  <link rel="stylesheet" href="np.css" />
+  <link rel="stylesheet" href="rt.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="sw.js"></script>
+  <script src="rebels.js"></script>
+  <script src="crew.js"></script>
+  <script src="chewie.js"></script>
+  <script src="falcon.js"></script>
+  <script src="sd.js"></script>
+  <script src="np.js"></script>
+  <script src="rt.js"></script>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = R.w("People don't", 0);
+    const END = 39.46, W = (p, after) => R.w(p, after ?? R.START - 0.1);
+    const RE = W('remember'), PA = W('pay'), MI = W('Microsoft'), BO = W('Borland');
+    const { A, B, ox, oy } = NP.win({ title: 'jawa.trading.post', right: 'no refunds', variant: 'paper', x: 9, y: 21, w: 82, h: 52, layer: 'shop' });
+    const land = R.open(A, R.START + 0.05, { from: { x: 54, y: 96 } });
+    R.box('', { parent: B, x: 22, y: 41, w: 58, h: 1.2, style: { background: 'var(--ink)' } });
+    const box = (x, t, name) => {
+      const b = RT.tag('sbox', `<div class="band"></div><div class="nm">${name}</div><div class="ft">for MS-DOS · 3.5″</div>`, t, { x: ox + x, y: oy + 14, w: 24, h: 27, layer: 'shop', sfx: 'pushblock', vol: -12 });
+      return b;
+    };
+    box(25, MI, 'Microsoft C/C++ 7.0');
+    box(53, BO, 'Borland C++ 3.1');
+    RT.tag('tag inv', 'remember 1992?', RE, { x: ox + 2, y: oy + 2, layer: 'year', sfx: 'vhs', vol: -14, style: { fontSize: R.u(4.4) } });
+    const jw = RT.cast(['stand', 'tool', 'up'], p => TK.jawa({ pose: p }), { x: ox + 3, y: oy + 16.2, cell: .58, layer: 'jawa', at: land });
+    TK.pose(jw, [[land, 'stand'], [PA, 'tool'], [BO, 'up']], END);
+    RT.tag('say', 'Utinni!', BO + 0.1, { x: ox + 2, y: oy + 9, layer: 'jawa', sfx: 'talk', vol: -12 });
+    RT.tag('price', '499 cr', MI + 0.3, { x: ox + 39, y: oy + 11, layer: 'price', sfx: 'coin', vol: -12 });
+    RT.tag('price', '749 cr', BO + 0.3, { x: ox + 67, y: oy + 11, layer: 'price', sfx: 'coin', vol: -12 });
+    [0, 1, 2].forEach(i => RT.spr(RT.coin(), { x: ox + 21 + i * 1.6, y: oy + 37 - i * 2.4, cell: .45, lowres: true, layer: 'price', at: PA + i * 0.09, sfx: i ? false : 'coin', vol: -12 }));
+    R.done(END);
+  </script>
+</body>
+</html>

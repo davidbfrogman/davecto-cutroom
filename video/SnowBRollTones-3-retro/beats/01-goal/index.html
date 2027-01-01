@@ -1,0 +1,88 @@
+<!doctype html>
+<!-- 01-goal: the whole b-roll (empty chair in the fog, he walks in at ~3 s and sits).
+     Not Retro OS: a quiet editorial look for an aesthetic clip. Own fonts (fonts/), own palette taken from
+     the shot (fog cream, bark brown, the rust of his trousers). No sounds.
+     haze         a soft fog glow behind the type so it reads over the branches
+     goal         "Where you're standing now / was once the goal" (Instrument Serif), there on frame one,
+                  drifting up a touch over the clip
+     btw          "btw" on a hairline rule under it
+     celebrate    reply A, word by word (Anton): "Then why can't I ever let myself celebrate?"
+     feel-behind  reply B, same place and timing: "Then why do I still feel behind?" (hidden by default;
+                  show one reply at a time) -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>01-goal</title>
+  <link rel="stylesheet" href="retro.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <style>
+    @font-face { font-family: "Instrument Serif"; src: url("fonts/InstrumentSerif-Regular.ttf"); font-display: block; }
+    @font-face { font-family: "Instrument Serif"; src: url("fonts/InstrumentSerif-Italic.ttf"); font-style: italic; font-display: block; }
+    @font-face { font-family: "Anton"; src: url("fonts/Anton-Regular.ttf"); font-display: block; }
+    :root {
+      --fog: 236, 228, 214;           /* the fog, for the glow */
+      --bark: #34281F;                /* sentence one */
+      --bark-soft: #6B5848;           /* btw */
+      --night: #19130F;               /* the reply */
+      --rust: #9A4A1C;                /* his trousers: the reply's last word */
+    }
+    .haze { background: radial-gradient(ellipse 50% 50% at 50% 50%, rgba(var(--fog), .62) 0%, rgba(var(--fog), .38) 45%, rgba(var(--fog), 0) 100%); }
+    .goal { text-align: center; color: var(--bark); font-family: "Instrument Serif", Georgia, serif; font-weight: 400;
+            text-shadow: 0 0 calc(var(--u) * 1.6) rgba(var(--fog), .7); }
+    .goal .l1 { display: block; font-size: calc(var(--u) * 7.6); line-height: 1.05; letter-spacing: -.005em; }
+    .goal .l2 { display: block; font-size: calc(var(--u) * 13.2); line-height: .98; letter-spacing: -.02em; }
+    .goal em { font-style: italic; color: var(--rust); }
+    .btw { display: flex; align-items: center; justify-content: center; gap: calc(var(--u) * 2.6);
+           color: var(--bark-soft); font: italic calc(var(--u) * 5.2)/1 "Instrument Serif", Georgia, serif; }
+    .btw i { display: block; height: max(2px, calc(var(--u) * .16)); width: calc(var(--u) * 16); background: currentColor; opacity: .7; }
+    .reply { text-align: center; color: var(--night); font-family: "Anton", Impact, sans-serif; text-transform: uppercase;
+             text-shadow: 0 0 calc(var(--u) * 1.8) rgba(var(--fog), .55); }
+    .reply .ln { display: block; font-size: calc(var(--u) * 12.4); line-height: 1.0; letter-spacing: .005em; }
+    .reply .ln.big { font-size: calc(var(--u) * 19.5); line-height: .98; color: var(--rust); letter-spacing: .01em; }
+    .reply .wd { display: inline-block; opacity: 0; will-change: transform, opacity, filter; }
+  </style>
+</head>
+<body>
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = 0;
+    const END = 13.43, U = (document.getElementById('stage').offsetWidth || innerWidth) / 100;   // 1u in px
+
+    // ---- haze: soft fog behind the type ----
+    R.box('haze', { x: -12, y: 12, w: 124, h: 96, layer: 'haze' });
+
+    // ---- goal: on screen from the first frame, drifting up 1u over the clip ----
+    const G = R.box('goal', { x: 6, y: 22.5, w: 88, layer: 'goal',
+      html: `<span class="l1">Where you’re standing now</span><span class="l2">was once the <em>goal</em></span>` });
+    R.tl.fromTo(G, { y: 0 }, { y: -U, duration: R.T(END), ease: 'none' }, 0);
+
+    // ---- btw: an aside on a hairline ----
+    const B = R.box('btw', { x: 6, y: 46, w: 88, h: 6, layer: 'btw', html: '<i></i><span>btw</span><i></i>' });
+    R.tl.fromTo(B, { y: 0 }, { y: -U / 2, duration: R.T(END), ease: 'none' }, 0);
+
+    // ---- the replies: word by word, the last word in rust after a breath ----
+    // lines: arrays of words; the last line is the big one. Words land evenly from A, the last one at LAST.
+    const A = 3.2, LAST = 8.9;
+    function reply(layer, lines) {
+      const html = lines.map((ws, i) => `<span class="ln${i === lines.length - 1 ? ' big' : ''}">${ws.map(w => `<span class="wd">${w}</span>`).join(' ')}</span>`).join('');
+      const el = R.box('reply', { x: 4, y: 57, w: 92, layer, html });
+      const wds = [...el.querySelectorAll('.wd')], n = wds.length;
+      const step = (LAST - 0.6 - A) / Math.max(1, n - 2);       // the last word waits an extra beat
+      wds.forEach((w, i) => {
+        const t = i === n - 1 ? LAST : A + i * step, last = i === n - 1;
+        R.tl.fromTo(w, { opacity: 0, y: U * (last ? 1.6 : 1.2), filter: `blur(${U * (last ? 1.2 : .8)}px)` },
+          { opacity: 1, y: 0, filter: 'blur(0px)', duration: last ? 0.7 : 0.45, ease: 'power3.out' }, R.T(t));
+      });
+      return el;
+    }
+    reply('celebrate', [['Then', 'why', 'can’t', 'I'], ['ever', 'let', 'myself'], ['celebrate?']]);
+    reply('feel-behind', [['Then', 'why', 'do', 'I'], ['still', 'feel'], ['behind?']]);
+
+    R.done(END);
+  </script>
+</body>
+</html>

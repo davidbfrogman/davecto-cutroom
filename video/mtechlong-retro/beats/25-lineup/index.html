@@ -1,0 +1,48 @@
+<!doctype html>
+<!-- 25-lineup: "If you want links to all six of these plus four more that I'd recommend taking a look at,"
+     card  FULL SCREEN (one layer, ink). The whole crew, in colour now, each with its tool; on "plus four" +4 and four
+           mystery holograms -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>25-lineup</title>
+  <link rel="stylesheet" href="retro.css" />
+  <link rel="stylesheet" href="np.css" />
+  <link rel="stylesheet" href="mt.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="sw.js"></script>
+  <script src="rebels.js"></script>
+  <script src="crew.js"></script>
+  <script src="chewie.js"></script>
+  <script src="np.js"></script>
+  <script src="mt.js"></script>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = 70.27;
+    const END = 73.94, W = (p, after) => R.w(p, after ?? R.START - 0.1);
+    const LI = W('links'), AL = W('all'), SX = W('six'), PL = W('plus'), FO = W('four'), RE = W('recommend');
+    const P = NP.card('the crew · full roster', { bg: 'ink' });
+    R.open(P, R.START + 0.05, { from: { x: 55, y: 76 }, sfx: 'sweep' });
+    MT.tag('big', 'ALL SIX', LI, { parent: P, x: 10.5, y: 33, layer: 'card', sfx: 'stab', vol: -11, style: { fontSize: R.u(11) } });
+    [[TK.jawa({ pose: 'up' }), .54, 'TESSERACT'], [TK.mando(), .295, 'GOJIBERRY'], [TK.r2(), .55, 'PLAYAD'], [TK.trooper({ pose: 'reveal' }), .3, 'SPYGLASS'], [TK.yoda(), .45, 'VIDEO DB'], [TK.obi({ pose: 'wave' }), .295, 'COPY BRAIN']].forEach(([rows, c, s], i) => {
+      const cx = 23 + (i % 3) * 27, by = i < 3 ? 72 : 105, t = R.lerp(LI + 0.1, SX + 0.25, i / 5);
+      MT.spr(rows, { parent: P, x: cx - rows[0].length * c / 2, y: by - rows.length * c, cell: c, at: t, layer: 'card', sfx: 'pop', vol: -8 });
+      MT.tag('tag pk', s, t, { parent: P, x: cx - 10, y: by + .6, w: 21, layer: 'card', sfx: false, style: { textAlign: 'center', fontSize: R.u(4) } });
+    });
+    R.sfx('fanfare', SX + 0.25, { vol: -13, layer: 'card' });
+    MT.tag('big', '+4', PL, { parent: P, x: 10, y: 114.5, layer: 'card', sfx: 'secret', vol: -11, style: { fontSize: R.u(19), color: 'var(--accent)' } });
+    [TK.leia(), TK.chewie().slice(12), TK.han(), TK.vader()].forEach((r, i) => {
+      const t = R.lerp(FO, RE, i / 3), c = .245, x = 36 + i * 13.6;
+      MT.spr(TK.sil(r, 'J'), { parent: P, x, y: 133.5 - r.length * c, cell: c, at: t, layer: 'card', sfx: 'blip', vol: -8 });
+      MT.tag('cap', '?', t, { parent: P, x: x + 2.4, y: 120, layer: 'card', sfx: false, style: { color: 'var(--accent)', fontSize: R.u(8) } });
+    });
+    R.done(END);
+  </script>
+</body>
+</html>
