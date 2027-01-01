@@ -1,0 +1,59 @@
+<!doctype html>
+<!-- 03-focus: "more customers and be able to focus on the important stuff."
+     card      ink card: "more customers" with a counter running up, then a targeting computer: the trench tunnel rushing at
+               you, pink brackets closing in on "the important stuff", LOCKED on "stuff" -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>03-focus</title>
+  <link rel="stylesheet" href="retro.css" />
+  <link rel="stylesheet" href="np.css" />
+  <link rel="stylesheet" href="ai.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="sw.js"></script>
+  <script src="rebels.js"></script>
+  <script src="crew.js"></script>
+  <script src="chewie.js"></script>
+  <script src="falcon.js"></script>
+  <script src="sd.js"></script>
+  <script src="np.js"></script>
+  <script src="ai.js"></script>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = R.w('more customers', 0);
+    const END = 10.13, W = (p, after) => R.w(p, after ?? R.START - 0.1);
+    const CU = W('customers'), FO = W('focus'), IM = W('important'), ST = W('stuff');
+    const P = NP.card('targeting computer · focus', { bg: 'ink' });
+    R.open(P, R.START + 0.05, { from: { x: 50, y: 73 }, sfx: 'sweep' });
+    AI.tag('big', 'more', R.START + 0.1, { parent: P, x: 10, y: 31, sfx: false, style: { fontSize: R.u(9), color: 'var(--paper)' } });
+    AI.tag('big', 'customers', CU, { parent: P, x: 10, y: 40, sfx: 'pop', style: { fontSize: R.u(9), color: 'var(--accent)' } });
+    const n = AI.tag('cap', '+0', CU, { parent: P, x: 72, y: 32, sfx: false, style: { fontSize: R.u(6), color: 'var(--accent)' } });
+    R.count(n, CU, FO - CU, 0, 37, v => '+' + Math.round(v));
+    for (let i = 0; i < 4; i++) R.sfx('coin', CU + 0.1 + i * 0.2, { vol: -16 });
+    const T = R.box('tgt h', { parent: P, x: 10, y: 57, w: 80, h: 60 });
+    AI.land(T, FO, { sfx: 'filterup', vol: -12 });
+    const cx = 40, cy = 28;
+    const rings = Array.from({ length: 6 }, () => R.box('tun', { parent: T }));
+    R.box('vline', { parent: T, x: cx - .15, y: 0, h: 60 }); R.box('hline', { parent: T, x: 0, y: cy - .15, w: 80 });
+    R.every(FO, END, t => rings.forEach((r, i) => {
+      const s = Math.pow(((t - FO) * 0.9 + i / 6) % 1, 2) * 1.15, w = 80 * s, h = 60 * s;
+      Object.assign(r.style, { left: R.u(cx - w / 2), top: R.u(cy - h / 2), width: R.u(w), height: R.u(h), opacity: Math.min(1, s * 1.6).toFixed(2) });
+    }));
+    const ret = R.box('crop ret', { parent: T, html: '<b></b>'.repeat(4) });
+    R.every(FO, END, t => { const k = R.clamp((t - FO) / (ST - FO)), w = R.lerp(64, 16, k), h = R.lerp(46, 11, k);
+      Object.assign(ret.style, { left: R.u(cx - w / 2), top: R.u(cy - h / 2), width: R.u(w), height: R.u(h) }); });
+    const rg = R.box('mono2', { parent: T, x: 2, y: 2, html: 'range 1,034', style: { color: 'var(--accent)', opacity: 1 } });
+    R.count(rg, FO, ST - FO, 1034, 0, v => 'range ' + Math.round(v).toLocaleString('en-US'));
+    AI.tag('cap', 'the important stuff', IM, { parent: T, x: 22, y: 41, sfx: 'pop', style: { fontSize: R.u(5), color: 'var(--paper)' } });
+    AI.tag('stamp', 'LOCKED ✓', ST, { parent: P, x: 10, y: 122, sfx: 'lock', vol: -4, style: { fontSize: R.u(7) } });
+    R.sfx('chordhit', ST + 0.05, { vol: -14 });
+    R.done(END);
+  </script>
+</body>
+</html>

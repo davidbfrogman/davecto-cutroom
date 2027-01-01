@@ -1,0 +1,45 @@
+<!doctype html>
+<!-- 27-lightspeed: "follow along for more tips on building with AI."
+     ship    the Falcon again, and this time the hyperdrive works: the stars stretch from "follow", it jumps on "building"
+     follow  + FOLLOW pressed on "follow"
+     gauge   MARKETING 10/10 at the jump (the pay-off of beat 01) -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>27-lightspeed</title>
+  <link rel="stylesheet" href="retro.css" />
+  <link rel="stylesheet" href="np.css" />
+  <link rel="stylesheet" href="mt.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="sw.js"></script>
+  <script src="rebels.js"></script>
+  <script src="crew.js"></script>
+  <script src="falcon.js"></script>
+  <script src="np.js"></script>
+  <script src="mt.js"></script>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = 76.26;
+    const END = 78.39, W = (p, after) => R.w(p, after ?? R.START - 0.1);
+    const FO = W('follow'), MO = W('more'), BU = W('building');
+    const { A, B, R: RT, ox, oy } = NP.win({ title: 'falcon.launch', right: 'punch it!', variant: 'paper', x: 9, y: 21, w: 82, h: 40, layer: 'ship' });
+    A.classList.add('dark');
+    const land = R.open(A, R.START + 0.05, { from: { x: 55, y: 76 } });
+    MT.stars(B, { w: 80, h: 33, n: 60, a: R.START, b: END, warp: t => t < FO ? 0 : t < BU ? ((t - FO) / (BU - FO)) ** 2 : 1 });
+    const f = NP.spr(TK.falcon(), { parent: B, x: 6, y: 2, cell: .5 });
+    R.path(f, [[FO, 6, 2], [BU - 0.2, 2, 2], [BU, 18, 2], [BU + 0.14, 90, 2]]); f.dataset.bleed = '';
+    R.sfx('riser', BU - 1.15, { vol: -11, layer: 'ship' }); R.sfx('warp', BU, { vol: -6, layer: 'ship' });
+    const fl = R.box('h', { parent: B, x: 0, y: 0, w: 80.3, h: 32.8, style: { background: 'var(--paper)' } }); R.show(fl, BU + 0.1); R.hide(fl, BU + 0.18);
+    R.text(RT, BU, 'lightspeed ✓');
+    const b = R.box('btn h', { x: 9, y: 63, html: '+ FOLLOW', layer: 'follow', style: { fontSize: R.u(6) } }); R.show(b, R.START + 0.15); R.press(b, FO, { vol: -5 });
+    MT.tag('stamp', 'MARKETING 10/10', BU + 0.18, { x: ox + 14, y: oy + 13, layer: 'gauge', sfx: 'sunset', vol: -12, style: { fontSize: R.u(8) } });
+    R.done(END);
+  </script>
+</body>
+</html>

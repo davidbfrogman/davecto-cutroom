@@ -1,0 +1,41 @@
+<!doctype html>
+<!-- 18-strategist: "5. Video database as your own social strategist."
+     card  FULL SCREEN (one layer, pink). Crew member 5: VIDEO DATABASE is Yoda. "Go viral, you will." -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>18-strategist</title>
+  <link rel="stylesheet" href="retro.css" />
+  <link rel="stylesheet" href="np.css" />
+  <link rel="stylesheet" href="mt.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="sw.js"></script>
+  <script src="rebels.js"></script>
+  <script src="crew.js"></script>
+  <script src="np.js"></script>
+  <script src="mt.js"></script>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = 51.93;
+    const END = 54.86, W = (p, after) => R.w(p, after ?? R.START - 0.1);
+    const VI = W('Video'), DB = W('database'), SO = W('social'), ST = W('strategist');
+    const P = NP.card('crew member no.5 · video database', { bg: 'pinkc' });
+    R.open(P, R.START + 0.05, { from: { x: 48, y: 48 }, sfx: 'sweep' });
+    MT.tag('tag inv', 'No.5', R.START + 0.28, { parent: P, x: 11, y: 33, layer: 'card', sfx: 'stab', vol: -11, style: { fontSize: R.u(6) } });
+    MT.tag('big', 'VIDEO', VI, { parent: P, x: 10, y: 43, layer: 'card', sfx: 'gated', vol: -10, style: { fontSize: R.u(15.6) } });
+    MT.tag('big', 'DATABASE', DB, { parent: P, x: 10, y: 57, layer: 'card', sfx: 'gated', vol: -10, style: { fontSize: R.u(15.6) } });
+    MT.tag('cap', 'your own social strategist', SO - 0.1, { parent: P, x: 11, y: 73, layer: 'card', sfx: false, style: { fontSize: R.u(6.6) } });
+    const y = MT.cast(['stand', 'force'], p => TK.yoda({ pose: p }), { parent: P, x: 11, y: 81, cell: .78, layer: 'card', at: DB + 0.2, sfx: 'magic', vol: -14 });
+    TK.pose(y, [[R.START, 'stand'], [ST, 'force']], END);
+    MT.tag('say', 'Go viral,<br>you will.', ST, { parent: P, x: 54, y: 86, layer: 'card', sfx: 'ocarina', vol: -11, style: { fontSize: R.u(7.4) } });
+    MT.crew(P, 5, ST + 0.2);
+    R.done(END);
+  </script>
+</body>
+</html>

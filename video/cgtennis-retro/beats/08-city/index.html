@@ -1,0 +1,50 @@
+<!doctype html>
+<!-- 08-city: "You're essentially asking your AI to find a building in a city, but instead"
+     city      mos.eisley, a top-down town above the head (huts with domes and doors, sand roads); the AI dot lands
+               at the edge on "AI", the one building it's after turns pink on "find a building", and on "city" the
+               title counts the town up to 18,450 buildings
+     find      FIND ▸ this one, a chip pinned beside the pink hut -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>08-city</title>
+  <link rel="stylesheet" href="retro.css" />
+  <link rel="stylesheet" href="np.css" />
+  <link rel="stylesheet" href="cg.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="sw.js"></script>
+  <script src="rebels.js"></script>
+  <script src="crew.js"></script>
+  <script src="chewie.js"></script>
+  <script src="falcon.js"></script>
+  <script src="np.js"></script>
+  <script src="cg.js"></script>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = 23.17;                          // the scene cut, by "You're essentially"
+    const END = R.w('of giving it', 0), W = (p, after) => R.w(p, after ?? R.START - 0.1);
+    const AI = W('AI'), FI = W('find a building'), CI = W('city');
+    const { A, B, R: RT } = NP.win({ title: 'mos.eisley', right: 'buildings 21', variant: 'paper', x: 9, y: 21, w: 82, h: 47, layer: 'city' });
+    const land = R.open(A, R.START + 0.13, { from: { x: 46, y: 78 } });
+    const C = CG.city(B, { x: 1.5, y: 1.5, w: 77, h: 36, cols: 7, rows: 3 });
+    const tg = C.hut(5, 2);
+    const pk = R.box('hut tgt0 h', { parent: C.el, x: 5 * C.cw + C.cw * .17, y: 2 * C.ch + C.ch * .1, w: C.cw * .66, h: C.ch * .58, html: '<i></i><b></b>' });
+    R.show(pk, FI); R.flash(pk, FI + 0.1, 2);
+    R.sfx('select', FI, { vol: -6, layer: 'city' });
+    const m = CG.marker(B, C.vx(0) + .4, C.ry(0)); CG.land(m, AI, { sfx: 'blip', vol: -9, layer: 'city' });
+    R.blink(m, AI + 0.3, END, 0.4);
+    CG.tag('tag inv', 'AI', AI, { parent: B, x: C.vx(0) + 2.4, y: C.ry(0) - 6.2, sfx: false });
+    R.count(RT, CI, END - 0.1 - CI, 21, 18450, v => 'buildings ' + Math.round(v).toLocaleString('en-US'));
+    R.sfx('arpup', CI - 0.1, { vol: -14, layer: 'city' });
+    const bx = 9.85 + 1.5 + 5 * C.cw, by = 27.25 + 1.5 + 2 * C.ch;
+    CG.tag('tag pk', 'FIND ▸ this one', FI + 0.15, { layer: 'find', x: bx - 20, y: by - 5.5, sfx: 'pop', vol: -9 });
+    R.done(END);
+  </script>
+</body>
+</html>

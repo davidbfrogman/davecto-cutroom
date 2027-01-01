@@ -1,0 +1,46 @@
+<!doctype html>
+<!-- 10-spanner: "Google has an open-source tool called Spanner CG,"
+     ship      spannercg above the head: a Star Destroyer (Google's big one) cruising through the stars; OPEN SOURCE
+               and ☁ Google Cloud Spanner chips land on their words, then the name Spanner CG
+     price     a pink $ cloud instance price tag over the window's top-right corner, on "Spanner CG" -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>10-spanner</title>
+  <link rel="stylesheet" href="retro.css" />
+  <link rel="stylesheet" href="np.css" />
+  <link rel="stylesheet" href="cg.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="sw.js"></script>
+  <script src="rebels.js"></script>
+  <script src="crew.js"></script>
+  <script src="chewie.js"></script>
+  <script src="falcon.js"></script>
+  <script src="np.js"></script>
+  <script src="cg.js"></script>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = 28.73;                          // the scene cut, by "Google"
+    const END = R.w("but there's a free", 0), W = (p, after) => R.w(p, after ?? R.START - 0.5);
+    const OP = W('open'), TO = W('tool'), SC = W('Spanner');
+    const { A, B, R: RT } = NP.win({ title: 'spannercg', right: 'by Google', variant: 'paper', x: 9, y: 21, w: 82, h: 44, layer: 'ship' });
+    A.classList.add('dark');
+    const land = R.open(A, R.START + 0.13, { from: { x: 52, y: 74 }, sfx: 'open' });
+    CG.stars(B, { w: 80, h: 37, n: 34, seed: 11, a: R.START, b: END, speed: 1.6 });
+    const sd = NP.spr(TK.destroyer(), { parent: B, x: 26, y: 12.5, cell: .56 });
+    R.path(sd, [[land, 26, 12.5], [END, 17, 12.5]]);
+    R.sfx('polysweep', land, { vol: -16, layer: 'ship' });
+    CG.tag('tag pk', 'OPEN SOURCE', OP, { parent: B, x: 50, y: 1.6, vol: -8 });
+    CG.tag('tag', '☁ Google Cloud Spanner', TO, { parent: B, x: 38, y: 6.8, vol: -9, style: { fontSize: R.u(3) } });
+    CG.tag('big', 'Spanner CG', SC, { parent: B, x: 2, y: 1.8, sfx: 'stab', vol: -12, style: { fontSize: R.u(7.6), color: 'var(--paper)' } });
+    CG.tag('price', '$ cloud instance', SC + 0.25, { layer: 'price', x: 64, y: 23.5, sfx: 'coin', vol: -12, style: { fontSize: R.u(3.2) } });
+    R.done(END);
+  </script>
+</body>
+</html>

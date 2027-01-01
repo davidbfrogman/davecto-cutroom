@@ -1,0 +1,53 @@
+<!doctype html>
+<!-- 15-comment: "Comment 'graph' and I'll send you the repo and some setup instructions, or"
+     comment   comments above the head: "graph" types into the field on its word, POST ▶ pressed
+     leia      Princess Leia below it holds out a pink data card on "send"; it flies into a dispatch sheet whose lines
+               tick in on their words: the repo, the setup steps -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>15-comment</title>
+  <link rel="stylesheet" href="retro.css" />
+  <link rel="stylesheet" href="np.css" />
+  <link rel="stylesheet" href="cg.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="sw.js"></script>
+  <script src="rebels.js"></script>
+  <script src="crew.js"></script>
+  <script src="chewie.js"></script>
+  <script src="falcon.js"></script>
+  <script src="np.js"></script>
+  <script src="cg.js"></script>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = 45.80;                          // the scene cut, by "Comment"
+    const END = R.w('just check', 0), W = (p, after) => R.w(p, after ?? R.START - 0.1);
+    const GR = W('graph'), AN = W('and'), SE = W('send'), RP = W('repo'), SU = W('setup');
+    const { A, B } = NP.win({ title: 'comments', right: '✎ reply', variant: 'paper', x: 9, y: 21, w: 82, h: 22, layer: 'comment' });
+    R.open(A, R.START + 0.1, { from: { x: 57, y: 76 } });
+    const fld = R.box('field', { parent: B, x: 2, y: 2.6, w: 52, h: 9 });
+    const ty = R.box('type ctext', { parent: fld, x: 1.6, y: 1.2, html: 'graph' });
+    R.type(ty, GR, 16);
+    const cur = R.box('cursor', { parent: fld, x: 16.4, y: 1.6, w: 1.4, h: 5.6 }); R.blink(cur, R.START, END, 0.5);
+    const bt = R.box('btn', { parent: B, x: 58, y: 3.4, html: 'POST ▶' });
+    R.press(bt, AN + 0.15, { vol: -4 });
+    R.sfx('notify', AN + 0.3, { vol: -10, layer: 'comment' });
+    const le = CG.cast(['stand', 'give'], p => TK.leia({ pose: p }), { layer: 'leia', x: 10, y: 46, cell: .3, at: AN + 0.2, sfx: 'pop', vol: -12 });
+    TK.pose(le, [[AN + 0.2, 'stand'], [SE, 'give']], END);
+    const sh = CG.land(R.box('sheet', { layer: 'leia', x: 30, y: 48, w: 40, h: 20 }), SE, { sfx: 'open', vol: -6 });
+    R.box('mini', { parent: sh, x: 0, y: 0, w: 40, h: 2.6, html: '<span class="t">rebel.dispatch ▸ for you</span>' });
+    const dc = R.box('dcard h', { layer: 'leia', x: 19, y: 59 });
+    R.show(dc, SE + 0.05); R.path(dc, [[SE + 0.05, 19, 59], [RP - 0.02, 33, 51]]); R.hide(dc, RP);
+    R.sfx('sweep', SE + 0.05, { vol: -12, layer: 'leia' });
+    CG.tag('row', '✓ the repo', RP, { parent: sh, x: 2.4, y: 5.4, sfx: 'success', vol: -11 });
+    CG.tag('row', '✓ setup steps', SU, { parent: sh, x: 2.4, y: 12, sfx: 'success', vol: -11 });
+    R.done(END);
+  </script>
+</body>
+</html>

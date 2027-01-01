@@ -1,0 +1,48 @@
+<!doctype html>
+<!-- 16-recon: "It'll go look at your competitors' ads, website, pricing, landing pages,"
+     star   the competitor, as the Death Star
+     moon   THAT'S NO MOON… then THAT'S YOUR COMPETITOR
+     lens   the spyglass sweeps over it, stopping at each finding
+     finds  ADS, WEBSITE, PRICING, LANDING PAGES, each on its word -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>16-recon</title>
+  <link rel="stylesheet" href="retro.css" />
+  <link rel="stylesheet" href="np.css" />
+  <link rel="stylesheet" href="mt.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="sw.js"></script>
+  <script src="rebels.js"></script>
+  <script src="crew.js"></script>
+  <script src="np.js"></script>
+  <script src="mt.js"></script>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = 44.64;
+    const END = 49.34, W = (p, after) => R.w(p, after ?? R.START - 0.1);
+    const LO = W('look'), CO = W("competitors'"), AD = W('ads'), WE = W('website'), PR = W('pricing'), LA = W('landing');
+    const { A, B, R: RT, ox, oy } = NP.win({ title: 'spyglass.scope', right: 'range 0417', variant: 'paper', x: 9, y: 21, w: 82, h: 48, layer: 'star' });
+    A.classList.add('dark');
+    const land = R.open(A, R.START + 0.05, { from: { x: 63, y: 90 } });
+    MT.stars(B, { w: 80, h: 41, n: 44, a: R.START, b: END, speed: .4 });
+    const ds = NP.spr(TK.deathstar(), { parent: B, x: 21.5, y: 1.4, cell: .68 });
+    const m = MT.tag('say', 'That’s no moon…', LO, { x: ox + 1.5, y: oy + 1.5, layer: 'moon', sfx: 'cave', vol: -10, style: { fontSize: R.u(4) } });
+    R.text(m, CO, 'That’s your competitor.'); R.sfx('orchhit', CO, { vol: -14, layer: 'moon' });
+    const F = [['ADS', '214 live', 2, 12, 26, 10, AD], ['WEBSITE', 'v7, Tuesday', 59, 7, 42, 6, WE], ['PRICING', '$49 → $79', 2, 28, 25, 24, PR], ['LANDING PAGES', '31 found', 56, 27, 37, 22, LA]];
+    F.forEach(([a, b, x, y, , , t]) => {
+      const e = R.box('h', { x: ox + x, y: oy + y, layer: 'finds', html: '<div class="tag pk" style="position:static;font-size:calc(var(--u)*4.3)">' + a + '</div><div class="tag" style="position:static;font-size:calc(var(--u)*3.5)">' + b + '</div>', style: { border: 'var(--hair) solid var(--ink)' } });
+      R.show(e, t); R.sfx('select', t, { vol: -5, layer: 'finds' }); R.sfx('pop', t + 0.03, { vol: -9, layer: 'finds' });
+    });
+    const L = R.box('ring2 lens h', { x: ox + 24, y: oy + 4, w: 15, h: 15, layer: 'lens', html: '<i style="position:absolute;left:49%;top:0;width:3%;height:100%;background:var(--accent);opacity:.6"></i><i style="position:absolute;top:49%;left:0;height:3%;width:100%;background:var(--accent);opacity:.6"></i>', style: { boxShadow: '0 0 0 calc(var(--u) * .25) var(--ink), inset 0 0 0 99em rgba(254,254,254,.18)' } });
+    R.show(L, land); R.path(L, [[land, ox + 24, oy + 4], [LO, ox + 41, oy + 14], [CO, ox + 30, oy + 22], [CO + 0.8, ox + 33, oy + 8], ...F.map(f => [f[6], ox + f[4], oy + f[5]]), [END, ox + 37, oy + 22]], { move: 0.4 });
+    R.done(END);
+  </script>
+</body>
+</html>

@@ -1,0 +1,59 @@
+<!doctype html>
+<!-- 01-solo: "If you're a business owner and you think that you're not maximizing your AI"
+     ship      the Falcon flying with a crew of one: you're pilot, gunner, sales and support, one job landing per word
+     gauge     AI USAGE, a bar that creeps up slowly the whole beat and never gets near MAX (blinks on "maximizing")
+     title     the video's title below the chest, in front, from the first frame: "3 AI agents / you can run today"
+               (AI.TITLE in ai.js; it stays up through 02) -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>01-solo</title>
+  <link rel="stylesheet" href="retro.css" />
+  <link rel="stylesheet" href="np.css" />
+  <link rel="stylesheet" href="ai.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="sw.js"></script>
+  <script src="rebels.js"></script>
+  <script src="crew.js"></script>
+  <script src="chewie.js"></script>
+  <script src="falcon.js"></script>
+  <script src="sd.js"></script>
+  <script src="np.js"></script>
+  <script src="ai.js"></script>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = 0;
+    const END = 4.00, W = (p, after) => R.w(p, after ?? R.START - 0.1);
+    const BU = W('business'), OW = W('owner'), YO = W('you', 0.9), TH = W('think'), NO = W('not'), MA = W('maximizing'), AIw = W('AI');
+    const { A, B, R: RT, ox, oy } = NP.win({ title: 'falcon.ops', right: 'crew: 1', variant: 'paper', x: 9, y: 20.5, w: 82, h: 22.5, layer: 'ship' });
+    A.classList.add('dark'); R.show(A, R.START); R.sfx('boot', 0.02, { vol: -14, layer: 'ship' });
+    const sky = R.box('', { parent: B, x: 0, y: 0, w: 17, h: 15.3, style: { overflow: 'hidden' } });
+    AI.stars(sky, { w: 17, h: 15.3, n: 14, seed: 3, a: R.START, b: END, speed: 4 });
+    NP.spr(TK.falcon(), { parent: B, x: 1, y: .6, cell: .24 });
+    R.box('', { parent: B, x: 17.6, y: 0, w: .4, h: 15.4, style: { background: 'var(--grey)' } });
+    R.box('mono2', { parent: B, x: 19.5, y: 1.3, html: 'YOU ▸', style: { color: 'var(--paper)', opacity: 1 } });
+    const jobs = [['pilot ✓', BU, 0], ['gunner ✓', OW, 0], ['sales ✓', YO, 1], ['support ✓', TH, 1]];
+    jobs.forEach(([j, t, c], i) => AI.tag('job', j, t, { parent: B, x: 19.5 + c * 12.6, y: 5.2 + (i % 2) * 4.6, sfx: 'tick', vol: -6 }));
+    AI.tag('tag pk', 'all you.', NO, { parent: B, x: 19.5, y: 1, sfx: 'pop', style: { fontSize: R.u(2.8) } });
+    R.text(RT, NO, 'crew: 1 · tired');
+    // the hook gauge: grows slowly the whole beat
+    R.box('lbl', { x: ox + 47, y: oy + 1.4, html: 'AI USAGE', layer: 'gauge', style: { color: 'var(--paper)', fontSize: R.u(3.4) } });
+    const v = R.box('lbl', { x: ox + 66, y: oy + .6, html: '0.0%', layer: 'gauge', style: { color: 'var(--accent)', fontSize: R.u(5.4) } });
+    const bar = R.box('gbar', { x: ox + 47, y: oy + 7.2, w: 31, h: 3.4, layer: 'gauge' });
+    const fill = R.box('fill', { parent: bar, x: 0, y: 0, h: 3.4 - .4 });
+    const mx = R.box('', { x: ox + 47 + 31 - 1.2, y: oy + 6.2, w: 1.2, h: 5.4, layer: 'gauge', style: { background: 'var(--accent)' } });
+    R.every(R.START, END, t => { const p = 14.3 * Math.pow(t / END, 1.2); v.textContent = p.toFixed(1) + '%'; fill.style.width = R.u((31 - .4) * p / 100); });
+    R.blink(mx, MA, END, 0.4); R.sfx('lowhealth', MA, { vol: -14, layer: 'gauge' });
+    R.box('mono2', { x: ox + 47, y: oy + 11.8, html: 'of what it can do', layer: 'gauge', style: { color: 'var(--paper)' } });
+    R.sfx('tick', AIw, { vol: -8, layer: 'gauge' });
+    AI.title(R.START);
+    R.done(END);
+  </script>
+</body>
+</html>

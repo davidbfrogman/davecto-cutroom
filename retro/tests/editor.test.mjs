@@ -2,6 +2,8 @@
    project: a fresh /tmp copy per test, so they don't depend on each other.
    Run: node --test retro/tests/editor.test.mjs   (the whole suite: npm run retro:test) */
 import assert from 'node:assert/strict';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { after, before, describe, test } from 'node:test';
 import { editCfg, fixture, playwright, readCfg, studio } from './helpers.mjs';
 
@@ -25,10 +27,12 @@ async function until(fn, what, ms = 10000) {                 // poll a condition
 }
 
 /** A fresh copy of the fixture, opened in the editor with every beat loaded. Any console or page error fails the test. */
-/** setup(cfg): change the copy's retro.json before the page opens (edits the user made earlier). */
-async function editor(setup = null) {
+/** setup(cfg): change the copy's retro.json before the page opens (edits the user made earlier).
+    beat(html): rewrite 01-hello's index.html in the copy (for a beat the fixture doesn't have). */
+async function editor(setup = null, beat = null) {
   const name = `ed${++n}`, { dir } = fixture(name, fx.root);
   if (setup) editCfg(dir, setup);
+  if (beat) { const f = join(dir, 'beats', '01-hello', 'index.html'); writeFileSync(f, beat(readFileSync(f, 'utf8'))); }
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
   page.errors = [];
   page.on('pageerror', e => page.errors.push(e.message));
@@ -158,6 +162,31 @@ describe('editor', () => {
     assert.ok(Math.abs(moved - dx) < 6, `the block moved ${moved.toFixed(1)} px, wanted about ${dx.toFixed(1)}`);
     assert.ok(Math.abs(after.pop - before.pop - moved) < 4, `pop moved ${(after.pop - before.pop).toFixed(1)} px with the block (${moved.toFixed(1)})`);
     assert.ok(Math.abs(after.open - before.open) < 2 && Math.abs(after.tick - before.tick) < 2, "main's sounds stayed where they were");
+    await e.done();
+  });
+
+  test('a still layer (a title with nothing animated) has a timeline block, and can be hidden and moved', async () => {
+    const e = await editor(null, html => html.replace('R.done(END);', "R.box('chip-inv', { x: 10, y: 80, w: 40, h: 8, html: 'HELD TITLE', layer: 'title' });\n    R.done(END);"));
+    const block = e.page.locator('#tlInner .lyr[data-i="0"][data-l="title"]');
+    await until(async () => (await block.count()) === 1, 'a block for the title');
+    const shown = () => e.page.evaluate(() => {
+      const f = [...document.querySelectorAll('iframe')].find(x => x.contentWindow.RETRO?.beat === '01-hello'), w = f.contentWindow;
+      const at = t => { w.R.tl.seek(t, false); return w.getComputedStyle(w.document.querySelector('.layer[data-layer="title"]')).display !== 'none'; };
+      return { span: [w.R.LAYERS.title.start, w.R.LAYERS.title.end], early: at(0.3), late: at(2) };
+    });
+    const a = await shown();
+    assert.ok(Math.abs(a.span[0] - 0.2) < 0.02 && Math.abs(a.span[1] - 3) < 0.02, `spans the whole beat: ${a.span}`);
+    assert.deepEqual([a.early, a.late], [true, true]);
+    // drag it about a second later: it appears then, and holds to the end
+    const [x, y] = await mid(block), dx = await pps(e.page);
+    await e.page.mouse.move(x, y); await e.page.mouse.down(); await e.page.mouse.move(x + dx / 2, y, { steps: 4 }); await e.page.mouse.move(x + dx, y, { steps: 4 }); await e.page.mouse.up();
+    await until(() => e.beat('01-hello').ltime?.title, 'ltime.title in retro.json');
+    await loaded(e.page);
+    await until(async () => (await shown()).span[0] > 1, 'the title to start later');
+    const b = await shown();
+    assert.deepEqual([b.early, b.late], [false, true]);
+    await e.page.locator('#insp .anim[data-l="title"] .eye').click();
+    await until(() => e.beat('01-hello').hide?.join() === 'title', "hide: ['title']");
     await e.done();
   });
 

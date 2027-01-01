@@ -1,0 +1,43 @@
+<!doctype html>
+<!-- 19-archive: "Use it to find viral videos from"
+     archive  the Jedi Archives below the chest (no room above): a wall of shorts; the search ring hunts through them
+     hit      on "viral" it lands on Grogu, obviously: 48.2M views (in front: it's below the chest, he'd cover it) -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>19-archive</title>
+  <link rel="stylesheet" href="retro.css" />
+  <link rel="stylesheet" href="np.css" />
+  <link rel="stylesheet" href="mt.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="sw.js"></script>
+  <script src="rebels.js"></script>
+  <script src="crew.js"></script>
+  <script src="np.js"></script>
+  <script src="mt.js"></script>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = 54.86;
+    const END = 57.28, W = (p, after) => R.w(p, after ?? R.START - 0.1);
+    const FI = W('find'), VI = W('viral'), VD = W('videos');
+    const { A, B, R: RT, ox, oy } = NP.win({ title: 'jedi.archives', right: 'sort: viral', variant: 'paper', x: 9, y: 83, w: 82, h: 53, layer: 'archive' });
+    const land = R.open(A, R.START + 0.05, { from: { x: 48, y: 48 } });
+    const S = [[TK.tie(), .27, '1.2K'], [TK.person('J'), .55, '830'], [TK.xwing(), .25, '4.1K'], [TK.r2(), .31, '9.7K'], [TK.person('Q'), .55, '312'], [TK.jawa(), .33, '2.2K'], [TK.person('w'), .55, '97'], [TK.grogu({ pose: 'force' }), .31, '48.2M'], [TK.deathstar(), .24, '6.5K'], [TK.person('U'), .55, '1.1K']];
+    const at = i => [1 + (i % 5) * 15.8, 1 + Math.floor(i / 5) * 22.2];
+    const th = S.map(([rows, c, v], i) => { const [x, y] = at(i); const e = R.box('thumb', { parent: B, x, y, w: 15, h: 21.2, html: '<span>' + v + '</span>' }); NP.spr(rows, { parent: e, x: (14.6 - rows[0].length * c) / 2, y: (17 - rows.length * c) / 2, cell: c }); return e; });
+    th.forEach((e, i) => R.tl.set(e, i === 7 ? { backgroundColor: '#F386A1' } : { opacity: .4 }, R.T(VI)));
+    const ring = R.box('ring2 h', { parent: B, x: 0, y: 0, w: 16.4, h: 22.6 }); R.show(ring, land);
+    const p = i => at(i).map(v => v - .7), hop = [0, 3, 9, 6, 2, 8];
+    const ks = hop.map((i, k) => [R.lerp(land, VI - 0.15, k / hop.length), ...p(i)]); R.path(ring, [...ks, [VI - 0.1, ...p(7)], [END, ...p(7)]], { move: 0.07 });
+    ks.forEach(k => R.sfx('select', k[0], { vol: -7, layer: 'archive' })); R.sfx('chest', VI - 0.35, { vol: -13, layer: 'archive' });
+    const c = MT.tag('say', '48.2M VIEWS', VD, { x: 29.5, y: 131, layer: 'hit', sfx: 'victory', vol: -14, style: { background: 'var(--ink)', color: 'var(--accent)', fontSize: R.u(7) } });
+    R.done(END);
+  </script>
+</body>
+</html>

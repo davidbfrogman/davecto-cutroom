@@ -1,0 +1,120 @@
+{
+  "video": "../cgtennis.mov",
+  "size": "1440x2560",
+  "sfxGain": 0,
+  "zoom": "auto",
+  "beats": {
+    "01-spent": {
+      "on": true,
+      "behind": [
+        "gauge"
+      ]
+    },
+    "02-dig": {
+      "on": true,
+      "allow": [
+        "face",
+        "safe"
+      ]
+    },
+    "03-frozen": {
+      "on": true,
+      "behind": [
+        "usage",
+        "stamp"
+      ]
+    },
+    "04-dave": {
+      "on": true,
+      "behind": [
+        "id"
+      ]
+    },
+    "05-what": {
+      "on": true,
+      "allow": [
+        "face",
+        "safe"
+      ]
+    },
+    "06-trace": {
+      "on": true,
+      "behind": [
+        "trace",
+        "trooper"
+      ]
+    },
+    "07-search": {
+      "on": true,
+      "allow": [
+        "face",
+        "safe"
+      ]
+    },
+    "08-city": {
+      "on": true,
+      "behind": [
+        "city",
+        "find"
+      ]
+    },
+    "09-knock": {
+      "on": true,
+      "behind": [
+        "city",
+        "nomap",
+        "knock"
+      ]
+    },
+    "10-spanner": {
+      "on": true,
+      "behind": [
+        "ship",
+        "price"
+      ]
+    },
+    "11-free": {
+      "on": true,
+      "allow": [
+        "face",
+        "safe"
+      ]
+    },
+    "12-map": {
+      "on": true,
+      "behind": [
+        "map",
+        "r2"
+      ]
+    },
+    "13-less": {
+      "on": true,
+      "allow": [
+        "face",
+        "safe"
+      ]
+    },
+    "14-same": {
+      "on": true,
+      "behind": [
+        "bill",
+        "jawa",
+        "stamp"
+      ]
+    },
+    "15-comment": {
+      "on": true,
+      "behind": [
+        "comment",
+        "leia"
+      ]
+    },
+    "16-follow": {
+      "on": true,
+      "behind": [
+        "follow",
+        "grogu"
+      ]
+    }
+  }
+}

@@ -1,0 +1,52 @@
+<!doctype html>
+<!-- 08-import: "Content is a game of supply and demand, import the winning ideas from other industries and niches."
+     card      ink card: SUPPLY & DEMAND land on their words; on "import" the Jawas' sandcrawler grinds in across the dunes,
+               the winning ideas drop in as crates (hook, format, angle), the worlds they came from, IMPORTED ✓ -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>08-import</title>
+  <link rel="stylesheet" href="retro.css" />
+  <link rel="stylesheet" href="np.css" />
+  <link rel="stylesheet" href="ai.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="ships.js"></script>
+  <script src="sw.js"></script>
+  <script src="rebels.js"></script>
+  <script src="crew.js"></script>
+  <script src="chewie.js"></script>
+  <script src="falcon.js"></script>
+  <script src="sd.js"></script>
+  <script src="np.js"></script>
+  <script src="ai.js"></script>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = 22.67;                         // the scene cut (by "Content is a game")
+    const END = 28.20, W = (p, after) => R.w(p, after ?? R.START - 0.1);
+    const CO = W('Content'), SU = W('supply'), DE = W('demand'), IM = W('import'), WI = W('winning'), ID = W('ideas'), FR = W('from other'), IN = W('industries'), NI = W('niches');
+    const P = NP.card('content strategist · supply & demand', { bg: 'ink' });
+    R.open(P, R.START + 0.05, { from: { x: 50, y: 48 }, sfx: 'sweep' });
+    AI.tag('big', 'content is a game of', CO, { parent: P, x: 10, y: 31, sfx: false, style: { fontSize: R.u(6), color: 'var(--paper)' } });
+    AI.tag('big', 'SUPPLY', SU, { parent: P, x: 10, y: 38.5, sfx: 'gated', vol: -10, style: { fontSize: R.u(13), color: 'var(--paper)' } });
+    AI.tag('big', '& DEMAND', DE, { parent: P, x: 10, y: 49.5, sfx: 'gated', vol: -10, style: { fontSize: R.u(13), color: 'var(--accent)' } });
+    AI.tag('cap', 'import ▸', IM, { parent: P, x: 10, y: 66, sfx: 'pop', style: { fontSize: R.u(5), color: 'var(--accent)' } });
+    R.ship('crawler', { layer: 'card', x: 9, y: 70, w: 82, h: 30, cell: .7, color: '#FEFEFE', from: IM, to: END, t0: 0, opts: { y: .92, speed: 30 } });
+    R.sfx('rev', IM, { vol: -12 }); R.sfx('pushblock', IM + 0.5, { vol: -14 });
+    [['hook', WI], ['format', ID], ['angle', FR]].forEach(([k, t], i) => {
+      const c = R.box('h', { parent: P, x: 10 + i * 27, y: 103 });
+      NP.spr(AI.crate(), { parent: c, x: 0, y: 0, cell: .62, lowres: true });
+      R.box('tag pk', { parent: c, x: 9.6, y: 1.6, html: k + ' ✓', style: { fontSize: R.u(3) } });
+      R.show(c, t); R.sfx('stomp', t, { vol: -8 });
+    });
+    AI.tag('cap', 'from ▸ fitness · cooking · gaming', IN, { parent: P, x: 10, y: 115, sfx: 'tick', style: { fontSize: R.u(4.2), color: 'var(--paper)' } });
+    AI.tag('stamp', 'IMPORTED ✓', NI, { parent: P, x: 46, y: 123, sfx: 'itemget', vol: -12, style: { fontSize: R.u(7), transform: 'rotate(-3deg)' } });
+    R.done(END);
+  </script>
+</body>
+</html>

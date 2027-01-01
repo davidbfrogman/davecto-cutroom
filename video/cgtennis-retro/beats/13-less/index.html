@@ -1,0 +1,49 @@
+<!doctype html>
+<!-- 13-less: "62% less tokens on average?" (card)
+     card      ink card: −62% counts up huge in pink, "less tokens" / "on average"; two bars: knocking on doors (full,
+               grey) and with the map (shrinking to 38%, pink); −88% tool calls and 53% faster chips, and the
+               benchmark footnote (Proof) -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>13-less</title>
+  <link rel="stylesheet" href="retro.css" />
+  <link rel="stylesheet" href="np.css" />
+  <link rel="stylesheet" href="cg.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="sw.js"></script>
+  <script src="rebels.js"></script>
+  <script src="crew.js"></script>
+  <script src="chewie.js"></script>
+  <script src="falcon.js"></script>
+  <script src="np.js"></script>
+  <script src="cg.js"></script>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = 40.30;                          // the scene cut, by "62"
+    const END = 43.08, W = (p, after) => R.w(p, after ?? R.START - 0.1);
+    const N = W('62'), LE = W('less'), ON = W('on average'), AV = W('average');
+    const P = NP.card('codegraph benchmark · 7 repos', { bg: 'ink' });
+    R.open(P, R.START + 0.05, { from: { x: 58, y: 89 }, sfx: 'sweep' });
+    const big = CG.tag('big', '−0%', N, { parent: P, x: 9, y: 32, sfx: 'orchhit', vol: -14, style: { fontSize: R.u(27), color: 'var(--accent)' } });
+    R.count(big, N, LE - N, 0, 62, v => '−' + Math.round(v) + '%');
+    CG.tag('big', 'less tokens', LE, { parent: P, x: 10, y: 57, sfx: 'pop', style: { fontSize: R.u(9.5), color: 'var(--paper)' } });
+    CG.tag('big', 'on average', ON, { parent: P, x: 10, y: 68, sfx: 'tick', vol: -6, style: { fontSize: R.u(6.4), color: 'var(--grey)' } });
+    CG.tag('lbl', 'knocking on doors', N + 0.1, { parent: P, x: 10, y: 82, sfx: false, style: { color: 'var(--grey)', fontSize: R.u(3.4) } });
+    CG.tag('gbar', '', N + 0.1, { parent: P, x: 10, y: 86.5, w: 80, h: 5, sfx: false, style: { background: 'var(--grey)' } });
+    CG.tag('lbl ok', 'with the map', N + 0.1, { parent: P, x: 10, y: 95, sfx: false, style: { fontSize: R.u(3.4) } });
+    const pb = CG.tag('tbar', '', N + 0.1, { parent: P, x: 10, y: 99.5, w: 80, h: 5, sfx: false });
+    R.every(N + 0.1, LE + 0.1, t => { pb.style.width = R.u(R.lerp(80, 30.4, (t - N - 0.1) / (LE - N)).toFixed(2)); });
+    CG.tag('tag pk', '−88% tool calls', AV, { parent: P, x: 10, y: 110, vol: -9 });
+    CG.tag('tag', '53% faster', AV + 0.2, { parent: P, x: 48, y: 110, vol: -10 });
+    CG.tag('mono2', '(Proof) codegraph README: 7 repos, median of 4 runs per arm', AV + 0.3, { parent: P, x: 10, y: 128, sfx: false, style: { color: 'var(--paper)', fontSize: R.u(2.1) } });
+    R.done(END);
+  </script>
+</body>
+</html>

@@ -23,3 +23,10 @@
 .cur { display: inline-block; width: calc(var(--u) * .5); height: calc(var(--u) * 4.4); background: var(--ink); margin-left: calc(var(--u) * .3); }
 .moves { position: absolute; font: calc(var(--u) * 3.6)/1.25 var(--f-pixel); white-space: nowrap; }
 .moves .n { color: var(--accent); background: var(--ink); padding: 0 calc(var(--u) * .5); margin-right: calc(var(--u) * 1); }
+/* the hook title (WF.headline): display type on an ink plate, hard shadow, the 3 and the cursor in pink */
+.hdl { background: var(--ink); color: var(--paper); padding: calc(var(--u) * 1.9) calc(var(--u) * 2.6);
+       box-shadow: calc(var(--u) * .6) calc(var(--u) * .6) 0 var(--ink-55); }
+.hdl .l1 { display: block; font: 700 calc(var(--u) * 11)/.84 var(--f-display); letter-spacing: -0.055em; white-space: nowrap; }
+.hdl .l1 b { color: var(--accent); font-weight: 700; }
+.hdl .l2 { display: block; margin-top: calc(var(--u) * 1.7); font: 600 calc(var(--u) * 5.6)/.9 var(--f-display); letter-spacing: -0.035em; white-space: nowrap; }
+.hdl .hcur { display: inline-block; width: calc(var(--u) * 2.4); height: calc(var(--u) * 4.4); margin-left: calc(var(--u) * 1); background: var(--accent); vertical-align: -0.08em; }

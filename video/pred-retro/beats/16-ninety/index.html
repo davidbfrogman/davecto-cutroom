@@ -1,0 +1,49 @@
+<!doctype html>
+<!-- 16-ninety: "has fallen over 90%." (card)
+     card    ink card: has fallen / OVER / 90% (huge, pink, on "90%"), the Millennium Falcon cruising below and jumping to
+             lightspeed as the number lands; the receipt row: $0.544 → $0.055 (−89.9%) and 35× cheaper than in March,
+             (Proof) ModelPriceWatch, Dec 2026 -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>16-ninety</title>
+  <link rel="stylesheet" href="retro.css" />
+  <link rel="stylesheet" href="np.css" />
+  <link rel="stylesheet" href="pd.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="sw.js"></script>
+  <script src="rebels.js"></script>
+  <script src="crew.js"></script>
+  <script src="chewie.js"></script>
+  <script src="falcon.js"></script>
+  <script src="np.js"></script>
+  <script src="pd.js"></script>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = 52.88;
+    const END = 55.30, W = (p, after) => R.w(p, after ?? R.START - 0.3);
+    const FA = W('fallen'), OV = W('over'), N90 = W('90%');
+    const P = NP.card('gpt-4-class · price floor · last 6 months', { bg: 'ink' });
+    R.open(P, R.START + 0.05, { from: { x: 54, y: 100 }, sfx: 'sweep' });
+    PD.tag('big', 'has fallen', R.START + 0.15, { parent: P, x: 10, y: 32, sfx: false, style: { fontSize: R.u(6.6), color: 'var(--paper)' } });
+    PD.tag('big', 'OVER', OV, { parent: P, x: 10, y: 41, sfx: 'tick', vol: -8, style: { fontSize: R.u(9), color: 'var(--paper)' } });
+    PD.tag('big', '90%', N90, { parent: P, x: 8, y: 51, sfx: 'orchhit', vol: -14, style: { fontSize: R.u(36), color: 'var(--accent)' } });
+    const sky = R.box('', { parent: P, x: 9, y: 84, w: 82, h: 24, style: { overflow: 'hidden' } });
+    PD.stars(sky, { w: 82, h: 24, n: 30, seed: 9, a: R.START, b: END, speed: 2.4, streak: N90 - 0.1 });
+    const fa = PD.spr(TK.falcon(), { parent: sky, x: 26, y: 2.5, cell: .32, at: R.START + 0.2 });
+    fa.dataset.bleed = '';
+    R.path(fa, [[R.START + 0.2, 22, 2.5], [N90 - 0.1, 30, 2.5], [N90 + 0.3, 92, 2.5]]);
+    R.sfx('warp', N90 - 0.05, { vol: -12, layer: 'card' });
+    PD.tag('row', '$0.544 → <span class="ac">$0.055</span> · −89.9%', FA, { parent: P, x: 10, y: 111.5, sfx: 'blip', vol: -11, style: { color: 'var(--paper)', fontSize: R.u(4.4) } });
+    PD.tag('row', '35× cheaper than in March', OV + 0.1, { parent: P, x: 10, y: 118, sfx: 'tick', vol: -12, style: { color: 'var(--paper)', fontSize: R.u(4.4) } });
+    PD.proof(P, 'ModelPriceWatch price index · Dec 2026', OV + 0.2, { x: 10, y: 126, dark: true });
+    R.done(END);
+  </script>
+</body>
+</html>

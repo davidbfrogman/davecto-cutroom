@@ -1,0 +1,47 @@
+<!doctype html>
+<!-- 20-cuts: "the opening hooks to individual cuts."
+     card  FULL SCREEN (one layer, ink). A film strip; the first frame turns pink on "hooks"; on "individual cuts" Yoda
+           lights his saber and the strip falls into pieces -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>20-cuts</title>
+  <link rel="stylesheet" href="retro.css" />
+  <link rel="stylesheet" href="np.css" />
+  <link rel="stylesheet" href="mt.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="sw.js"></script>
+  <script src="rebels.js"></script>
+  <script src="crew.js"></script>
+  <script src="np.js"></script>
+  <script src="mt.js"></script>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = 57.28;
+    const END = 59.72, W = (p, after) => R.w(p, after ?? R.START - 0.1);
+    const HO = W('hooks'), IN = W('individual'), CU = W('cuts');
+    const P = NP.card('frame by frame · 00:00–00:30', { bg: 'ink' });
+    R.open(P, R.START + 0.05, { from: { x: 48, y: 48 }, sfx: 'sweep' });
+    const fr = [0, 1, 2, 3, 4].map(i => { const e = R.box('', { parent: P, x: 9.5 + i * 16.2, y: 41, w: 16.2, h: 27, style: { background: 'var(--grey)', borderTop: 'calc(var(--u) * 2.4) dashed var(--paper)', borderBottom: 'calc(var(--u) * 2.4) dashed var(--paper)', outline: 'var(--hair) solid var(--ink)' } });
+      const r = [TK.grogu({ pose: 'force' }), TK.person('w'), TK.xwing(), TK.person('Q'), TK.tie()][i], c = [.34, .6, .28, .6, .31][i]; NP.spr(r, { parent: e, x: (16.2 - r[0].length * c) / 2, y: (22 - r.length * c) / 2, cell: c }); return e; });
+    R.tl.set(fr[0], { backgroundColor: '#F386A1' }, R.T(HO));
+    MT.tag('big', 'HOOK', HO, { parent: P, x: 10, y: 80, layer: 'card', sfx: 'bell', vol: -11, style: { fontSize: R.u(14), color: 'var(--accent)' } });
+    MT.tag('lbl', '▲ first 0.8 s', HO, { parent: P, x: 11, y: 72.5, layer: 'card', sfx: false, style: { fontSize: R.u(4.6), color: 'var(--accent)' } });
+    MT.tag('big', 'CUTS', CU, { parent: P, x: 10, y: 95, layer: 'card', sfx: false, style: { fontSize: R.u(14) } });
+    const y = MT.cast(['stand', 'saber'], p => TK.yoda({ pose: p }), { parent: P, x: 49, y: 80, cell: .86, layer: 'card', at: R.START + 0.28 });
+    TK.pose(y, [[R.START, 'stand'], [IN, 'saber']], END); R.sfx('neon', IN, { vol: -13, layer: 'card' });
+    [1, 2, 3, 4].forEach(i => {
+      const t = CU - 0.12 + i * 0.09, s = R.box('h', { parent: P, x: 9 + i * 16.2, y: 36, w: 1, h: 37, style: { background: 'var(--green)', outline: 'calc(var(--u) * .2) solid var(--paper)' } });
+      R.show(s, t); R.hide(s, t + 0.14); R.sfx('sword', t, { vol: -4, layer: 'card' });
+    });
+    fr.forEach((e, i) => R.tl.set(e, { y: R.u([-1.6, 2, -2.4, 1.4, -1.2][i]), rotation: [-3, 2, -2, 3, -3][i], scale: .93 }, R.T(CU + 0.28)));
+    R.done(END);
+  </script>
+</body>
+</html>

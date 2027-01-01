@@ -1,0 +1,51 @@
+<!doctype html>
+<!-- 14-uber: "the Uber moment and the price of AI is going to skyrocket." (card)
+     card    ink card, the fear they're selling: the / UBER MOMENT (pink); a "price of AI" chart runs flat, then stairs
+             straight up off the top on "skyrocket" with SURGE PRICING ▲; Vader beside it, choking on "price" (the big
+             labs squeezing their customers) -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>14-uber</title>
+  <link rel="stylesheet" href="retro.css" />
+  <link rel="stylesheet" href="np.css" />
+  <link rel="stylesheet" href="pd.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="sw.js"></script>
+  <script src="rebels.js"></script>
+  <script src="crew.js"></script>
+  <script src="chewie.js"></script>
+  <script src="falcon.js"></script>
+  <script src="np.js"></script>
+  <script src="pd.js"></script>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = 44.18;
+    const END = 48.13, W = (p, after) => R.w(p, after ?? R.START - 0.3);
+    const UB = W('Uber'), MO = W('moment'), AN = W('and'), PR = W('price'), SK = W('skyrocket');
+    const P = NP.card('the.fear · what the course is selling', { bg: 'ink' });
+    R.open(P, R.START + 0.05, { from: { x: 58, y: 100 }, sfx: 'sweep' });
+    PD.tag('big', 'the', R.START + 0.15, { parent: P, x: 10, y: 32, sfx: false, style: { fontSize: R.u(6.4), color: 'var(--paper)' } });
+    PD.tag('big', 'UBER', UB, { parent: P, x: 9, y: 39, sfx: 'pop', style: { fontSize: R.u(13), color: 'var(--accent)' } });
+    PD.tag('big', 'MOMENT', MO, { parent: P, x: 9, y: 50, sfx: 'stab', vol: -12, style: { fontSize: R.u(13), color: 'var(--accent)' } });
+    const ch = PD.land(R.box('', { parent: P, x: 0, y: 0, w: 100, h: 177.78 }), AN);
+    R.box('axis', { parent: ch, x: 12, y: 70, w: .4, h: 50 });
+    R.box('axis', { parent: ch, x: 12, y: 119.6, w: 54, h: .4 });
+    R.box('tick', { parent: ch, x: 13.5, y: 121.5, html: 'price of AI → 2027' });
+    PD.route(P, [[13, 114], [42, 114]], AN, PR + 0.3, { th: .9 });
+    PD.route(P, [[42, 114], [42, 106], [48, 106], [48, 94], [54, 94], [54, 78], [60, 78], [60, 64]], SK - 0.35, SK + 0.25, { th: .9 });
+    R.sfx('riser', SK - 0.9, { vol: -16, layer: 'card' });
+    PD.tag('tag pk', 'SURGE PRICING ▲', SK + 0.1, { parent: P, x: 17, y: 72, sfx: 'alert', vol: -12 });
+    const vd = PD.cast(['stand', 'choke'], p => TK.vader({ pose: p }), { parent: P, x: 70, y: 94, cell: .3, at: AN });
+    TK.pose(vd, [[AN, 'stand'], [PR, 'choke']], END);
+    R.sfx('bossdoor', PR, { vol: -15, layer: 'card' });
+    R.done(END);
+  </script>
+</body>
+</html>

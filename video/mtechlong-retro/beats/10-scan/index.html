@@ -1,0 +1,45 @@
+<!doctype html>
+<!-- 10-scan: "It goes out to LinkedIn, finds people engaging with your competitors,"
+     crowd  Mando's macrobinoculars on a crowd of people (the feed)
+     likes  ♥ RIVAL flags pop over the ones engaging with competitors
+     lock   the reticle hops from lead to lead, locking on
+     count  LEADS counter -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>10-scan</title>
+  <link rel="stylesheet" href="retro.css" />
+  <link rel="stylesheet" href="np.css" />
+  <link rel="stylesheet" href="mt.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="sw.js"></script>
+  <script src="rebels.js"></script>
+  <script src="crew.js"></script>
+  <script src="np.js"></script>
+  <script src="mt.js"></script>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = 27.22;
+    const END = 30.60, W = (p, after) => R.w(p, after ?? R.START - 0.1);
+    const LI = W('LinkedIn'), FI = W('finds'), EN = W('engaging'), WI = W('with'), YO = W('your'), CO = W('competitors');
+    const { A, B, R: RT, ox, oy } = NP.win({ title: 'macrobinoculars', right: 'linkedin · 40×', variant: 'paper', x: 9, y: 21, w: 82, h: 52, layer: 'crowd' });
+    const land = R.open(A, R.START + 0.05, { from: { x: 57, y: 102 } });
+    B.style.background = 'var(--win-2)';
+    const shirt = 'JUQwUJQwJUwQJQUJwU', hits = [1, 9, 5, 12], at = [EN, WI + 0.05, YO + 0.08, CO + 0.25], pos = i => [2.6 + (i % 6) * 12.9, 4.2 + Math.floor(i / 6) * 14];
+    const ppl = [...shirt].map((s, i) => { const [x, y] = pos(i); const h = hits.indexOf(i); return h < 0 ? NP.spr(TK.person(s), { parent: B, x, y, cell: .45 }) : (() => { const e = TK.box([TK.person(s), TK.person('n')], { parent: B, x, y, cell: .45 }); TK.pose(e, [[R.START, '0'], [at[h], '1']], END); return e; })(); });
+    hits.forEach((i, k) => { const [x, y] = pos(i); MT.tag('tag pk', '♥ rival', FI + k * 0.09, { x: ox + x - 1, y: oy + y - 3.4, layer: 'likes', sfx: 'heart', vol: -13, style: { fontSize: R.u(3.5) } }); });
+    const ring = R.box('ring2 h', { x: ox, y: oy, w: 14, h: 15.5, layer: 'lock', html: '<i style="position:absolute;left:50%;top:-12%;width:4%;height:24%;background:var(--ink)"></i><i style="position:absolute;left:50%;bottom:-12%;width:4%;height:24%;background:var(--ink)"></i>' });
+    R.show(ring, land); const p = i => { const [x, y] = pos(i); return [ox + x - 2, oy + y - 1.4]; };
+    R.path(ring, [[land, ...p(13)], [LI, ...p(16)], [FI, ...p(3)], ...hits.map((i, k) => [at[k], ...p(i)]), [END, ...p(hits[3])]], { move: 0.22 });
+    const cnt = MT.tag('tag inv', 'LEADS 0', FI, { x: 9.5, y: 74.6, layer: 'count', sfx: false, style: { fontSize: R.u(5.4) } });
+    at.forEach((t, k) => { R.text(cnt, t, 'LEADS ' + (k + 1)); R.sfx('lock', t, { vol: -5, layer: 'lock' }); R.sfx('blip', t, { vol: -9, freq: 600 * 2 ** (k / 4), layer: 'count' }); });
+    R.done(END);
+  </script>
+</body>
+</html>

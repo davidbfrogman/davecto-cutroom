@@ -1,0 +1,60 @@
+<!doctype html>
+<!-- 18-gpus: "every dollar they can out of their GPUs instead of trying to find it in their consumers." (card)
+     card    ink card: squeezing every $ out of / GPUS (pink); Chewie lands at a GPU with his spanner and works it, the
+             cost-per-token ▼▼▼ ticking as he does; the receipts tick in under it, successors that launched cheaper in Nov 2026
+             (GPT-6.2 Astra −20%, Claude Fable 5.2 −20%, Qwen4-Max −25%); then "not" / CONSUMERS struck through in pink
+             on "consumers", and Chewie throws the spanner up -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>18-gpus</title>
+  <link rel="stylesheet" href="retro.css" />
+  <link rel="stylesheet" href="np.css" />
+  <link rel="stylesheet" href="pd.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="sw.js"></script>
+  <script src="rebels.js"></script>
+  <script src="crew.js"></script>
+  <script src="chewie.js"></script>
+  <script src="falcon.js"></script>
+  <script src="np.js"></script>
+  <script src="pd.js"></script>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = 58.92;
+    const END = 64.00, W = (p, after) => R.w(p, after ?? R.START - 0.3);
+    const DO = W('dollar'), TH = W('their'), GP = W('GPUs'), IS = W('instead'), FI = W('find'), CN = W('consumers');
+    const P = NP.card('efficiency.race · Q4 2026', { bg: 'ink' });
+    R.open(P, R.START + 0.05, { from: { x: 54, y: 95 }, sfx: 'sweep' });
+    PD.tag('big', 'squeezing every $ out of', R.START + 0.15, { parent: P, x: 10, y: 32, sfx: false, style: { fontSize: R.u(5.6), color: 'var(--paper)' } });
+    PD.tag('big', 'GPUS', GP, { parent: P, x: 9, y: 39, sfx: 'stab', vol: -12, style: { fontSize: R.u(16), color: 'var(--accent)' } });
+    PD.tag('big', 'not', IS, { parent: P, x: 58, y: 42, sfx: 'tick', vol: -9, style: { fontSize: R.u(5.6), color: 'var(--paper)' } });
+    const cs = PD.tag('big', 'CONSUMERS', CN, { parent: P, x: 50, y: 49, sfx: 'cancel', vol: -10, style: { fontSize: R.u(6.6), color: 'var(--paper)' } });
+    const sk = R.box('strk h', { parent: P, x: 49, y: 51.6, w: 38, h: 1 }); R.show(sk, CN + 0.12);
+    // the GPU and Chewie working it
+    const g = PD.tag('gpu', '', DO, { parent: P, x: 35, y: 78, w: 40, h: 20, sfx: 'thunk', vol: -10 });
+    R.box('fan', { parent: g, x: 2, y: 3, w: 12, h: 12 });
+    R.box('fan', { parent: g, x: 25, y: 3, w: 12, h: 12 });
+    R.box('die', { parent: g, x: 15.5, y: 4.5, w: 8.5, h: 9, html: 'GPU' });
+    R.box('pin', { parent: g, x: 4, y: 0, w: 30 });
+    const ch = TK.chewieBox({ parent: P, x: 12, y: 71, cell: .3 });
+    PD.land(ch, DO);
+    TK.act(ch, [[DO, 'out'], [DO + 0.2, 'work'], [CN, 'up']], END, { layer: 'card' });
+    const mt = R.box('hdr', { parent: P, x: 35, y: 72.5, html: '', style: { color: 'var(--accent)', fontSize: R.u(3.4) } });
+    R.every(DO, CN, t => { mt.textContent = 'cost per token ' + '▼'.repeat(1 + Math.floor((t - DO) * 2.5) % 3); });
+    R.hide(mt, CN);
+    PD.tag('hdr', 'successors launched cheaper · Nov 2026', TH, { parent: P, x: 10, y: 106, sfx: false, style: { color: 'var(--paper)', fontSize: R.u(3.2) } });
+    const cuts = [['GPT-6.2 Astra', '−20%'], ['Claude Fable 5.2', '−20%'], ['Qwen4-Max', '−25%']].map(([m, v], i) =>
+      R.box('row h', { parent: P, x: 10, y: 111 + i * 5.2, html: `${m} <span class="ac">${v}</span>`, style: { color: 'var(--paper)', fontSize: R.u(4) } }));
+    R.stagger(cuts, TH + 0.15, GP + 0.3, { sfx: 'coin', vol: -16 });
+    PD.proof(P, 'ModelPriceWatch · State of LLM Pricing, Dec 2026', FI, { x: 10, y: 128, dark: true });
+    R.done(END);
+  </script>
+</body>
+</html>

@@ -1,0 +1,58 @@
+<!doctype html>
+<!-- 13-overkill: "Three, this is hilarious overkill in 20 years of building consumer applications."
+     ds     the Death Star charges on "hilarious" and fires its superlaser at a to-do app on "overkill"
+     num    3 / 4 on "Three"
+     apps   20 years of consumer apps light up one by one ("shipped ✓"), formal proofs needed: 0 on "applications" -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>13-overkill</title>
+  <link rel="stylesheet" href="retro.css" />
+  <link rel="stylesheet" href="np.css" />
+  <link rel="stylesheet" href="rt.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="sw.js"></script>
+  <script src="rebels.js"></script>
+  <script src="crew.js"></script>
+  <script src="chewie.js"></script>
+  <script src="falcon.js"></script>
+  <script src="sd.js"></script>
+  <script src="np.js"></script>
+  <script src="rt.js"></script>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = 46.73;
+    const END = 51.86, W = (p, after) => R.w(p, after ?? R.START - 0.1);
+    const TH = W('Three'), HI = W('hilarious'), OV = W('overkill'), YE = W('years') - 0.3, AP = W('applications');
+    const { A, B, R: RTR, ox, oy } = NP.win({ title: 'death.star', right: 'target: todo.app', variant: 'paper', x: 9, y: 20.5, w: 82, h: 30, layer: 'ds' });
+    A.classList.add('dark');
+    const land = R.open(A, R.START + 0.05, { from: { x: 63, y: 60 } });
+    SD.stars(B, 22, { x: 26, y: 0, w: 54, h: 22, seed: 5 });
+    NP.spr(TK.deathstar(), { parent: B, x: 3, y: .2, cell: .4 });
+    const app = R.box('mini', { parent: B, x: 60, y: 5, w: 16, h: 13, html: '<div class="t">todo.app</div><div class="l" style="top:calc(var(--u)*4.2)">☐ milk</div><div class="l" style="top:calc(var(--u)*7.8)">☐ eggs</div>' });
+    R.sfx('charge', HI, { vol: -10, layer: 'ds' });
+    const glow = R.box('h', { parent: B, x: 9.2, y: 6.4, w: 3, h: 3, style: { background: 'var(--accent)' } });
+    R.blink(glow, HI, OV, 0.13);
+    const beam = R.box('beam h', { parent: B, x: 11, y: 7.6, w: 50, h: 1, style: { transformOrigin: '0 50%', transform: 'rotate(3.4deg)' } });
+    R.show(beam, OV); R.hide(beam, OV + 0.4); R.sfx('syntom', OV, { vol: -9, layer: 'ds' });
+    R.hide(app, OV + 0.27);
+    const boom = NP.spr(SD.BOOM, { parent: B, x: 63, y: 6, cell: 1, lowres: true }); boom.classList.add('h');
+    R.blink(boom, OV + 0.27, OV + 1.2, 0.2); R.sfx('explode', OV + 0.27, { vol: -10, layer: 'ds' });
+    R.text(RTR, OV + 0.3, 'target: gone');
+    RT.tag('tag pk', '3 / 4 · OVERKILL?', TH, { x: ox + 29, y: oy + 1.2, layer: 'num', sfx: 'stab', vol: -12, style: { fontSize: R.u(3.8) } });
+    const icons = [['$', 'bank'], ['♥', 'dating'], ['◎', 'photos'], ['★', 'loyalty'], ['▶', 'video'], ['✓', 'to-do']];
+    const { A: A2, B: B2 } = NP.win({ title: '20 yrs · shipped', right: '', variant: 'paper', x: 9, y: 53, w: 36, h: 36.5, layer: 'apps' });
+    R.open(A2, YE - 0.15, { from: { x: 30, y: 40 } });
+    const I = icons.map(([g, n], i) => R.box('ico h', { parent: B2, x: 1.2 + (i % 3) * 11.2, y: 1.2 + Math.floor(i / 3) * 11.5, w: 10, h: 10, html: `<em>${g}</em><span>${n}</span>` }));
+    R.stagger(I, YE + 0.1, AP - 0.05, { sfx: 'tick', vol: -8 });
+    RT.tag('row', 'formal proofs: <span class="ok">0</span>', AP, { parent: B2, x: 1.4, y: 24.4, sfx: 'pop', style: { fontSize: R.u(4) } });
+    R.done(END);
+  </script>
+</body>
+</html>

@@ -1,0 +1,84 @@
+/* pd.css: this video's shared beat styles (pred). Loads after np.css. Master copy at the project root; ./sync.sh copies it. */
+.greyc { background: var(--grey); color: var(--paper); }
+.st { position: absolute; height: calc(var(--u) * .45); background: var(--paper); }
+.dark .win__body { background: var(--ink); color: var(--paper); }
+.say { position: absolute; background: var(--paper); color: var(--ink); border: var(--hair) solid var(--ink); white-space: nowrap;
+       box-shadow: calc(var(--u) * .5) calc(var(--u) * .5) 0 var(--ink-55); font: 600 calc(var(--u) * 3.6)/1.08 var(--f-display);
+       letter-spacing: -0.03em; padding: calc(var(--u) * 1) calc(var(--u) * 1.4); }
+.say.pk { background: var(--accent); }
+.by { position: absolute; font: 400 calc(var(--u) * 2.3)/1 var(--f-mono); letter-spacing: .04em; color: var(--grey); white-space: nowrap; }
+.price { position: absolute; font: calc(var(--u) * 4.2)/1 var(--f-pixel); padding: calc(var(--u) * .4) calc(var(--u) * 1); background: var(--accent); color: var(--ink); border: var(--hair) solid var(--ink); white-space: nowrap; transform: rotate(-6deg); }
+.sign { position: absolute; background: var(--ink); color: var(--paper); border: var(--hair) solid var(--paper); font: calc(var(--u) * 3.4)/1.1 var(--f-pixel); padding: calc(var(--u) * .6) calc(var(--u) * 1.1); white-space: nowrap; }
+.sign b { color: var(--accent); font-weight: 400; }
+.hl { position: absolute; font: 700 calc(var(--u) * 5.2)/1.02 var(--f-display); letter-spacing: -0.045em; color: var(--ink); white-space: nowrap; }
+.hl b { color: var(--accent); font-weight: inherit; }
+.ok { color: var(--accent); }
+.dim { opacity: .55; }
+
+/* the receipt under every stat */
+.proof { position: absolute; display: flex; align-items: center; gap: calc(var(--u) * 1); white-space: nowrap; }
+.proof b { font: calc(var(--u) * 2.9)/1 var(--f-pixel); font-weight: 400; background: var(--ink); color: var(--accent); padding: calc(var(--u) * .35) calc(var(--u) * .7); }
+.proof span { font: 400 calc(var(--u) * 2.2)/1.15 var(--f-mono); letter-spacing: .03em; color: var(--ink); }
+.proof.col { flex-direction: column; align-items: flex-start; gap: calc(var(--u) * .6); }
+.proof.dk b { background: var(--accent); color: var(--ink); }
+.proof.dk span { color: var(--paper); opacity: .8; }
+
+/* bars and charts */
+.hbar { position: absolute; background: #3A3A3A; border: calc(var(--u) * .25) solid var(--paper); }
+.hbar .fill { background: var(--accent); }
+.hbar.lt { background: var(--win); border-color: var(--ink); }
+.hbar.lt .fill { background: var(--accent); }
+.hbar.gr .fill { background: var(--grey); }
+.hnum { position: absolute; font: calc(var(--u) * 4)/1 var(--f-pixel); white-space: nowrap; }
+.hnum i { font-style: normal; opacity: .7; }
+.axis { position: absolute; background: var(--ink); }
+.dark .axis, .ink .axis { background: var(--paper); opacity: .6; }
+.tick { position: absolute; font: 400 calc(var(--u) * 2.1)/1 var(--f-mono); white-space: nowrap; color: var(--grey); }
+.seg2 { position: absolute; background: var(--accent); }
+.seg2.inkl { background: var(--ink); }
+.dot2 { position: absolute; width: calc(var(--u) * 1.8); height: calc(var(--u) * 1.8); background: var(--accent); border: calc(var(--u) * .3) solid var(--paper); }
+.dot2.k { border-color: var(--ink); }
+.gauge { position: absolute; background: #3A3A3A; border: calc(var(--u) * .4) solid var(--ink); overflow: hidden; }
+.gauge .fill { position: absolute; left: 0; top: 0; bottom: 0; background: var(--accent); }
+.gauge .notch { position: absolute; top: 0; bottom: 0; width: calc(var(--u) * .35); background: var(--ink); }
+
+/* things in windows */
+.sheet2 { position: absolute; background: var(--paper); border: var(--hair) solid var(--ink); box-shadow: calc(var(--u) * .5) calc(var(--u) * .5) 0 var(--ink-55); overflow: hidden; }
+.ln { position: absolute; height: calc(var(--u) * 1.1); background: var(--win-2); }
+.ln.k { background: var(--ink); }
+.ln.pk { background: var(--accent); }
+.phone { position: absolute; background: var(--ink); border: var(--hair) solid var(--ink); box-shadow: calc(var(--u) * .5) calc(var(--u) * .5) 0 var(--ink-55); }
+.phone .scr { position: absolute; background: var(--paper); }
+.appt { position: absolute; background: var(--win); border: var(--hair) solid var(--ink); }
+.appt.pk { background: var(--accent); }
+.appt.k { background: var(--ink); }
+.appt span { position: absolute; left: 0; right: 0; bottom: 8%; text-align: center; font: calc(var(--u) * 2.4)/1 var(--f-pixel); color: var(--ink); white-space: nowrap; }
+.appt.k span { color: var(--paper); }
+.hwin { position: absolute; border: calc(var(--u) * .3) solid var(--accent); background: rgba(243, 134, 161, .12); color: var(--accent); }
+.hwin .t { position: absolute; left: 0; right: 0; top: 0; height: calc(var(--u) * 3); background: var(--accent); color: var(--ink); font: calc(var(--u) * 2.6)/calc(var(--u) * 3) var(--f-pixel); padding-left: calc(var(--u) * .8); white-space: nowrap; }
+.hwin .l { position: absolute; left: calc(var(--u) * 1); font: calc(var(--u) * 2.8)/1 var(--f-pixel); white-space: nowrap; }
+.hwin .bx { position: absolute; background: var(--accent); opacity: .55; }
+.node { position: absolute; background: var(--paper); color: var(--ink); border: var(--hair) solid var(--ink); font: calc(var(--u) * 3.3)/1 var(--f-pixel); padding: calc(var(--u) * .7) calc(var(--u) * 1); white-space: nowrap; box-shadow: calc(var(--u) * .45) calc(var(--u) * .45) 0 var(--ink-55); }
+.node.pk { background: var(--accent); }
+.node.hub { background: var(--ink); color: var(--accent); border-color: var(--accent); font-size: calc(var(--u) * 4.2); }
+.file { position: absolute; display: flex; align-items: center; gap: calc(var(--u) * 1.2); font: calc(var(--u) * 3.4)/1 var(--f-pixel); color: var(--ink); white-space: nowrap; }
+.file i { display: block; width: calc(var(--u) * 3); height: calc(var(--u) * 3.6); background: var(--paper); border: var(--hair) solid var(--ink); box-shadow: calc(var(--u) * .3) calc(var(--u) * .3) 0 var(--accent); }
+.folder { position: absolute; background: var(--accent); border: var(--hair) solid var(--ink); }
+.folder::before { content: ''; position: absolute; left: -2px; top: calc(var(--u) * -2.2); width: 42%; height: calc(var(--u) * 2.2); background: var(--accent); border: var(--hair) solid var(--ink); border-bottom: 0; }
+.bubble { position: absolute; background: var(--paper); color: var(--ink); border: var(--hair) solid var(--ink); font: 600 calc(var(--u) * 3.8)/1.1 var(--f-display); letter-spacing: -0.03em; padding: calc(var(--u) * 1.2) calc(var(--u) * 1.6); white-space: nowrap; }
+.bubble.me { background: var(--accent); }
+.bubble small { display: block; font: 400 calc(var(--u) * 2.2)/1.2 var(--f-mono); letter-spacing: .02em; opacity: .7; margin-top: calc(var(--u) * .6); }
+.shot { position: absolute; height: calc(var(--u) * .7); background: var(--accent); }
+.gpu { position: absolute; background: #3A3A3A; border: calc(var(--u) * .35) solid var(--paper); }
+.gpu .die { position: absolute; background: var(--ink); border: calc(var(--u) * .3) solid var(--accent); color: var(--accent); font: calc(var(--u) * 3.2)/1 var(--f-pixel); display: flex; align-items: center; justify-content: center; }
+.gpu .fan { position: absolute; border-radius: 0; background: repeating-linear-gradient(45deg, var(--grey) 0 calc(var(--u) * .5), #3A3A3A calc(var(--u) * .5) calc(var(--u) * 1.1)); border: calc(var(--u) * .25) solid var(--paper); }
+.gpu .pin { position: absolute; bottom: calc(var(--u) * -1.6); height: calc(var(--u) * 1.3); background: repeating-linear-gradient(90deg, #D8A532 0 calc(var(--u) * .6), transparent calc(var(--u) * .6) calc(var(--u) * 1.2)); }
+.drop { position: absolute; background: var(--accent); }
+.hdr { position: absolute; font: calc(var(--u) * 3.1)/1 var(--f-pixel); white-space: nowrap; color: var(--grey); }
+.strk { position: absolute; height: calc(var(--u) * .7); background: var(--accent); }
+
+/* the video's title (beats 01–02) */
+.ttl { position: absolute; background: var(--ink); color: var(--paper); border: calc(var(--u) * .35) solid var(--paper); padding: calc(var(--u) * 1.5) calc(var(--u) * 2.4) calc(var(--u) * 1.7); box-shadow: calc(var(--u) * .6) calc(var(--u) * .6) 0 var(--ink-55); }
+.ttl .a { display: block; font: 700 calc(var(--u) * 9.2)/.86 var(--f-display); letter-spacing: -0.05em; white-space: nowrap; }
+.ttl .b { display: block; margin-top: calc(var(--u) * 1.3); font: 600 calc(var(--u) * 6.4)/.9 var(--f-display); letter-spacing: -0.04em; white-space: nowrap; }
+.ttl b { color: var(--accent); font-weight: inherit; }

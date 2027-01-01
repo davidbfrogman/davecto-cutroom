@@ -1,0 +1,45 @@
+<!doctype html>
+<!-- 17-accountable: "and just hold me accountable."
+     card      ink card: Yoda, hand out: "Do. / Or do not." land on the words, "There is no try.", this week's promises bar
+               filling, and ACCOUNTABLE ✓ -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>17-accountable</title>
+  <link rel="stylesheet" href="retro.css" />
+  <link rel="stylesheet" href="np.css" />
+  <link rel="stylesheet" href="ai.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="sw.js"></script>
+  <script src="rebels.js"></script>
+  <script src="crew.js"></script>
+  <script src="chewie.js"></script>
+  <script src="falcon.js"></script>
+  <script src="sd.js"></script>
+  <script src="np.js"></script>
+  <script src="ai.js"></script>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = R.w('and just hold', 0);
+    const END = 52.33, W = (p, after) => R.w(p, after ?? R.START - 0.1);
+    const JU = W('just'), HO = W('hold'), ME = W('me'), AC = W('accountable');
+    const P = NP.card('co-founder · friday review', { bg: 'ink' });
+    R.open(P, R.START + 0.05, { from: { x: 55, y: 103 }, sfx: 'sweep' });
+    AI.spr(TK.yoda({ pose: 'force' }), { parent: P, x: 50, y: 66, cell: .62, at: R.START + 0.1, sfx: 'magic', vol: -14 });
+    AI.tag('big', 'Do.', JU, { parent: P, x: 10, y: 31, sfx: 'gated', vol: -10, style: { fontSize: R.u(14), color: 'var(--paper)' } });
+    AI.tag('big', 'Or do not.', HO, { parent: P, x: 10, y: 44, sfx: 'gated', vol: -10, style: { fontSize: R.u(14), color: 'var(--accent)' } });
+    AI.tag('cap', 'There is no try.', ME, { parent: P, x: 10, y: 59, sfx: 'tick', style: { fontSize: R.u(5), color: 'var(--paper)' } });
+    R.box('mono2', { parent: P, x: 10, y: 107.5, html: 'promises this week', style: { color: 'var(--paper)' } });
+    const sb = R.box('segbar', { parent: P, x: 10, y: 111, w: 80, h: 5, html: '<i></i>'.repeat(5) });
+    [...sb.children].forEach((c, i) => { if (i < 4) { R.tl.set(c, { backgroundColor: '#F386A1' }, R.T(ME + i * 0.1)); R.sfx('tick', ME + i * 0.1, { vol: -8 }); } });
+    AI.tag('stamp', 'ACCOUNTABLE ✓', AC, { parent: P, x: 10, y: 121, sfx: 'solved', vol: -12, style: { fontSize: R.u(7), transform: 'rotate(-3deg)' } });
+    R.done(END);
+  </script>
+</body>
+</html>

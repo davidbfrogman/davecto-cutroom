@@ -1,0 +1,45 @@
+<!doctype html>
+<!-- 14-zero: "I've never once needed mathematical verification."
+     card  FULL SCREEN (one layer, pink). A giant 0 on "never"; the years roll 2006 → 2026 and the 0 doesn't move;
+           NEVER ONCE stamps on "verification" -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>14-zero</title>
+  <link rel="stylesheet" href="retro.css" />
+  <link rel="stylesheet" href="np.css" />
+  <link rel="stylesheet" href="rt.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="sw.js"></script>
+  <script src="rebels.js"></script>
+  <script src="crew.js"></script>
+  <script src="chewie.js"></script>
+  <script src="falcon.js"></script>
+  <script src="sd.js"></script>
+  <script src="np.js"></script>
+  <script src="rt.js"></script>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = R.w("I've never", 0);
+    const END = 54.30, W = (p, after) => R.w(p, after ?? R.START - 0.1);
+    const NE = W('never'), ON = W('once'), MA = W('mathematical'), VE = W('verification');
+    const P = NP.card('20 years · consumer apps', { bg: 'pinkc' });
+    R.open(P, R.START + 0.05, { from: { x: 63, y: 60 }, sfx: 'sweep' });
+    RT.tag('big', 'times I needed', R.START + 0.1, { parent: P, x: 10, y: 33, sfx: false, style: { fontSize: R.u(7), color: 'var(--ink)' } });
+    RT.tag('big', 'mathematical verification', MA, { parent: P, x: 10, y: 41, sfx: 'pop', style: { fontSize: R.u(7), color: 'var(--ink)' } });
+    RT.tag('big', '0', NE, { parent: P, x: 33, y: 52, sfx: 'orchhit', vol: -12, style: { fontSize: R.u(56), color: 'var(--ink)' } });
+    const yr = RT.tag('cap', '2006', ON, { parent: P, x: 11, y: 102, sfx: false, style: { fontSize: R.u(7), color: 'var(--ink)' } });
+    R.count(yr, ON, VE - ON + 0.2, 2006, 2026, v => 'year ' + Math.round(v) + ' ▸ still 0');
+    for (let i = 0; i < 10; i++) R.sfx('tick', ON + i * (VE - ON + 0.2) / 10, { vol: -10 });
+    RT.tag('stamp', 'NEVER ONCE', VE, { parent: P, x: 11, y: 115, sfx: 'thunk', vol: -6, style: { fontSize: R.u(10), background: 'var(--ink)', color: 'var(--accent)', transform: 'rotate(-3deg)' } });
+    R.sfx('gameover', VE + 0.1, { vol: -15 });
+    R.done(END);
+  </script>
+</body>
+</html>

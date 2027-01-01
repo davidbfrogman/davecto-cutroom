@@ -1,0 +1,50 @@
+<!doctype html>
+<!-- 02-rattle: "They released their own language called Rattle, which is designed to solve one of"
+     news   the headline window lands on "They released"; "programming language" goes pink on "language"
+     repo   the GitHub repo opens on "called": RATTLE on "Rattle", the stars count up to 24,000 (by that Sunday), and a
+            research-preview chip on "designed" -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>02-rattle</title>
+  <link rel="stylesheet" href="retro.css" />
+  <link rel="stylesheet" href="np.css" />
+  <link rel="stylesheet" href="rt.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="sw.js"></script>
+  <script src="rebels.js"></script>
+  <script src="crew.js"></script>
+  <script src="chewie.js"></script>
+  <script src="falcon.js"></script>
+  <script src="sd.js"></script>
+  <script src="np.js"></script>
+  <script src="rt.js"></script>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = 3.67;
+    const END = 7.62, W = (p, after) => R.w(p, after ?? R.START - 0.1);
+    const TH = W('They'), LA = W('language'), CA = W('called'), RA = W('Rattle'), DE = W('designed');
+    const N = R.win({ title: 'tech.news', right: 'Dec 19, 2026', variant: 'paper', x: 9, y: 21, w: 82, h: 'auto', layer: 'news',
+      body: '<div class="hl" style="position:relative;font-size:calc(var(--u)*4.6)">Anthropic built a <span id="pl">programming language</span> to verify AI-generated code</div>' +
+            '<div class="by" style="position:relative;margin-top:calc(var(--u)*1.3)">… but there’s a catch</div>' });
+    R.open(N, TH, { from: { x: 51, y: 86 } });
+    R.tl.set('#pl', { backgroundColor: 'var(--accent)' }, R.T(LA)); R.sfx('pop', LA, { vol: -10, layer: 'news' });
+    const { A, B, R: RTR } = NP.win({ title: 'github.com/anthropics/rattle', right: 'public', variant: 'paper', x: 9, y: 50.5, w: 82, h: 21.5, layer: 'repo' });
+    R.open(A, CA, { from: { x: 50, y: 40 } });
+    RT.tag('big', 'Rattle', RA, { parent: B, x: 2, y: 1.6, sfx: 'neon', vol: -12, style: { fontSize: R.u(8.4), color: 'var(--ink)' } });
+    R.box('mono2', { parent: B, x: 2.2, y: 10.4, html: 'Rust-like · provably correct', style: { opacity: 1, fontSize: R.u(2.3) } });
+    const st = RT.tag('big', '★ 0', RA + 0.1, { parent: B, x: 48, y: 1.8, sfx: false, style: { fontSize: R.u(7.4), color: 'var(--ink)' } });
+    R.count(st, RA + 0.15, 1.5, 0, 24000, v => '★ ' + Math.round(v).toLocaleString('en-US'));
+    for (let i = 0; i < 9; i++) R.sfx('blip', RA + 0.15 + i * 0.16, { vol: -16, freq: 500 * 2 ** (i / 8), layer: 'repo' });
+    R.box('mono2', { parent: B, x: 48.4, y: 10.4, html: 'stars by Sunday', style: { opacity: 1, fontSize: R.u(2.6) } });
+    R.text(RTR, DE, 'research preview'); R.sfx('pop', DE, { vol: -10, layer: 'repo' });
+    R.done(END);
+  </script>
+</body>
+</html>

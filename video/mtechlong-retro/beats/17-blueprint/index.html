@@ -1,0 +1,48 @@
+<!doctype html>
+<!-- 17-blueprint: "and reverse engineer their entire marketing strategy."
+     plans   the Death Star plans draw themselves, wireframe, while the strategy lists out
+     target  the pink run along the trench to the exhaust port: WEAK SPOT on "strategy"
+     stolen  PLANS: STOLEN -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>17-blueprint</title>
+  <link rel="stylesheet" href="retro.css" />
+  <link rel="stylesheet" href="np.css" />
+  <link rel="stylesheet" href="mt.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="sw.js"></script>
+  <script src="rebels.js"></script>
+  <script src="crew.js"></script>
+  <script src="np.js"></script>
+  <script src="mt.js"></script>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = 49.34;
+    const END = 51.93, W = (p, after) => R.w(p, after ?? R.START - 0.1);
+    const RE = W('reverse'), EN = W('engineer'), TI = W('entire'), MA = W('marketing'), ST = W('strategy');
+    const { A, B, R: RT, ox, oy } = NP.win({ title: 'deathstar.plans', right: 'decrypting…', variant: 'paper', x: 9, y: 21, w: 82, h: 48, layer: 'plans' });
+    A.classList.add('dark');
+    const land = R.open(A, R.START + 0.05, { from: { x: 63, y: 90 } });
+    const L = [32, 20, 8].map(r => '<ellipse cx="50" cy="50" rx="' + (r + 14) + '" ry="46"/>').join('').replace('rx="46"', 'rx="34"') + [16, 30, 70, 84].map(y => { const w = Math.sqrt(46 * 46 - (y - 50) ** 2); return '<path d="M' + (50 - w) + ' ' + y + 'H' + (50 + w) + '"/>'; }).join('');
+    const g = R.box('', { parent: B, x: 1, y: 1, w: 39, h: 39, html: '<svg viewBox="0 0 100 100" style="width:100%;height:100%"><g fill="none" stroke="#FEFEFE" stroke-width="1.1"><circle cx="50" cy="50" r="46" stroke-width="2"/><path d="M4 47H96M4 53H96" stroke-width="1.6"/><circle cx="33" cy="30" r="13" stroke-width="1.8"/><circle cx="33" cy="30" r="4"/>' + L + '</g></svg>' });
+    const ps = [...g.querySelectorAll('circle,ellipse,path')]; ps.forEach(p => { p.setAttribute('pathLength', 100); p.setAttribute('stroke-dasharray', 100); });
+    R.every(R.START, END, t => ps.forEach((p, i) => p.setAttribute('stroke-dashoffset', (100 - R.clamp((t - land - i * .07) / .6) * 100).toFixed(0))));
+    R.sfx('polysweep', R.START + 0.2, { vol: -17, layer: 'plans' });
+    ['▸ hooks', '▸ offer', '▸ funnel', '▸ ad spend', '▸ email'].forEach((s, i) => { const t = R.lerp(RE, MA, i / 4); MT.tag('row', s, t, { parent: B, x: 45, y: 2 + i * 5.2, layer: 'plans', sfx: 'tick', vol: -5, style: { fontSize: R.u(5), color: 'var(--paper)' } }); });
+    const tr = R.box('h', { x: ox + 1.5, y: oy + 19.6, h: 1.6, w: 0, layer: 'target', style: { background: 'var(--accent)' } }); R.show(tr, TI);
+    R.every(TI, ST, t => { tr.style.width = R.u((R.clamp((t - TI) / (ST - TI)) * 29).toFixed(1)); });
+    const port = R.box('ring2 h', { x: ox + 27.5, y: oy + 17, w: 7, h: 7, layer: 'target' }); R.blink(port, TI, END, 0.27);
+    MT.tag('tag pk', '◂ WEAK SPOT', ST, { x: ox + 36.5, y: oy + 28, layer: 'target', sfx: 'explode', vol: -12, style: { fontSize: R.u(5) } });
+    MT.tag('stamp', 'PLANS: STOLEN', ST + 0.18, { x: ox + 1.5, y: oy + 33, layer: 'stolen', sfx: 'thunk', vol: -4 });
+    R.text(RT, ST, 'decrypted ✓');
+    R.done(END);
+  </script>
+</body>
+</html>

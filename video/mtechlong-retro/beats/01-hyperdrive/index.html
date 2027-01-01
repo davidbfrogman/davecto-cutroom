@@ -1,0 +1,57 @@
+<!doctype html>
+<!-- 01-hyperdrive: "If you're great at building products, but your marketing is falling flat,"
+     ship      the Falcon (your product) is built plate by plate by "products"; on "marketing" the lever goes down, the
+               stars start to stretch... and on "falling flat" the hyperdrive dies. It finally jumps in beat 27
+     gauge     PRODUCT fills to 10/10; MARKETING creeps up, then drops to 0/10 on "flat"
+     headline  the hook title, below the chest (in front) -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>01-hyperdrive</title>
+  <link rel="stylesheet" href="retro.css" />
+  <link rel="stylesheet" href="np.css" />
+  <link rel="stylesheet" href="mt.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="sw.js"></script>
+  <script src="rebels.js"></script>
+  <script src="crew.js"></script>
+  <script src="falcon.js"></script>
+  <script src="sd.js"></script>
+  <script src="np.js"></script>
+  <script src="mt.js"></script>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = 0;
+    const END = 4.24, W = (p, after) => R.w(p, after ?? R.START - 0.1);
+    const PR = W('products'), MK = W('marketing'), FA = W('falling'), FL = W('flat');
+    const { A, B, R: RT, ox, oy } = NP.win({ title: 'falcon.launch', right: 'building…', variant: 'paper', x: 9, y: 21, w: 82, h: 39.5, layer: 'ship' });
+    A.classList.add('dark'); R.show(A, R.START); R.sfx('boot', 0.02, { vol: -14, layer: 'ship' });
+    const warp = t => t < MK ? 0 : t < FA ? (t - MK) / (FA - MK) * .55 : t < FL ? .55 * (1 - (t - FA) / (FL - FA)) * (Math.floor(t * 15) % 3 ? 1 : .25) : 0;
+    MT.stars(B, { w: 80, h: 31, n: 46, a: 0, b: END, warp });
+    const f = NP.spr(TK.falcon(), { parent: B, x: 5, y: 1.4, cell: .5 });
+    TK.assemble(f, 0, 0.1, PR, END, { ghost: .25 });
+    for (let i = 0; i < 7; i++) R.sfx('tick', 0.2 + i * (PR - 0.3) / 7, { vol: -8, layer: 'ship' });
+    R.text(RT, PR, 'ship it ✓'); R.sfx('success', PR, { vol: -12, layer: 'ship' });
+    R.text(RT, MK, 'punch it!'); R.sfx('charge', MK, { vol: -10, layer: 'ship' });
+    R.text(RT, FL, 'it’s not my fault!');
+    R.tl.set(f, { rotation: 7, y: R.u(.4), transformOrigin: '50% 50%' }, R.T(FL)); R.sfx('arpdown', FA, { vol: -11, layer: 'ship' });
+    const boom = NP.spr(SD.BOOM, { parent: B, x: 2, y: 11, cell: .8, lowres: true }); boom.classList.add('h'); R.blink(boom, FL, END, 0.27); R.sfx('crash', FL, { vol: -12, layer: 'ship' });
+    const bar = (y, name) => {
+      R.box('lbl', { x: ox + 43, y: oy + y, html: name, layer: 'gauge', style: { color: 'var(--paper)', fontSize: R.u(4.4) } });
+      const v = R.box('lbl', { x: ox + 68, y: oy + y, html: '0/10', layer: 'gauge', style: { color: 'var(--accent)', fontSize: R.u(4.4) } });
+      const s = R.box('segbar', { x: ox + 43, y: oy + y + 5, w: 34, h: 4.2, layer: 'gauge', html: '<i></i>'.repeat(10) });
+      return (a, b, fn) => R.every(a, b, t => { const n = Math.round(fn(t)); v.textContent = n + '/10'; [...s.children].forEach((c, i) => { c.style.background = i < n ? 'var(--accent)' : 'var(--grey)'; }); });
+    };
+    bar(4, 'PRODUCT')(0, END, t => R.clamp(t / PR) * 10);
+    bar(17, 'MARKETING')(0, END, t => t < MK ? 0 : t < FA ? (t - MK) / (FA - MK) * 4 : t < FL ? 2 : 0);
+    R.box('hdl', { x: 9, y: 124, w: 82, layer: 'headline', html: '<span class="l1"><b>6</b> Cracked Tools</span><span class="l2">= your $1M marketing agency</span>' });
+    R.done(END);
+  </script>
+</body>
+</html>

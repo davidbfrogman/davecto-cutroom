@@ -1,0 +1,57 @@
+<!doctype html>
+<!-- 20-comment: "Comment agent below and I'll send you the folder structure along with some prompts"
+     comment   a comment box: "agent" types itself in on "agent", POST is pressed on "below"
+     r2        R2-D2 on an incoming transmission: the folder as a pink hologram, ai-team.zip downloading on "send you the folder
+               structure", and what's in it on "prompts" (50 files · 36 questions · prompts) -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>20-comment</title>
+  <link rel="stylesheet" href="retro.css" />
+  <link rel="stylesheet" href="np.css" />
+  <link rel="stylesheet" href="ai.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="sw.js"></script>
+  <script src="rebels.js"></script>
+  <script src="crew.js"></script>
+  <script src="chewie.js"></script>
+  <script src="falcon.js"></script>
+  <script src="sd.js"></script>
+  <script src="np.js"></script>
+  <script src="ai.js"></script>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = R.w('Comment agent', 0);
+    const END = R.w('to get you started', 0), W = (p, after) => R.w(p, after ?? R.START - 0.1);
+    const AG = W('agent'), BE = W('below'), SE = W('send'), FO = W('folder'), PR = W('prompts');
+    const { A, B } = NP.win({ title: 'comments', right: '✎ reply', variant: 'paper', x: 9, y: 21, w: 82, h: 22, layer: 'comment' });
+    R.open(A, R.START + 0.13, { from: { x: 57, y: 88 } });
+    const fld = R.box('field', { parent: B, x: 2, y: 2.6, w: 54, h: 9 });
+    const ty = R.box('type ctext', { parent: fld, x: 1.6, y: 1.2, html: 'agent' });
+    R.type(ty, AG, 14);
+    const cur = R.box('cursor', { parent: fld, x: 14.6, y: 1.6, w: 1.4, h: 5.6 }); R.blink(cur, R.START, END, 0.5);
+    const bt = R.box('btn', { parent: B, x: 60, y: 3.4, html: 'POST ▶' });
+    R.press(bt, BE, { vol: -4 });
+    R.sfx('notify', BE + 0.15, { vol: -10, layer: 'comment' });
+    const T = NP.win({ title: 'incoming.transmission', right: 'from Dave', variant: 'paper', x: 9, y: 46, w: 82, h: 26, layer: 'r2' });
+    T.A.classList.add('dark');
+    R.open(T.A, SE, { from: { x: 70, y: 30 } });
+    NP.spr(TK.r2({ light: 'holo' }), { parent: T.B, x: 2, y: 1.4, cell: .36 });
+    const hol = R.box('', { parent: T.B, x: 14.5, y: 2.5 });
+    NP.spr(TK.holo(AI.folder()), { parent: hol, x: 0, y: 0, cell: .6, lowres: true });
+    R.box('scan', { parent: hol, x: 0, y: 0, w: 13.2, h: 9.6 });
+    R.every(SE, END, t => { hol.style.opacity = (.75 + .25 * Math.sin((t - SE) * 6)).toFixed(2); });
+    AI.tag('lbl', 'ai-team.zip', FO, { parent: T.B, x: 31, y: 1.8, sfx: 'pop', style: { color: 'var(--paper)', fontSize: R.u(4.2) } });
+    const sb = R.box('segbar', { parent: T.B, x: 31, y: 7.6, w: 46, h: 3.2, html: '<i></i>'.repeat(12) });
+    [...sb.children].forEach((c, i) => { const t = R.lerp(FO, PR + 0.15, i / 11); R.tl.set(c, { backgroundColor: '#F386A1' }, R.T(t)); R.sfx('blip', t, { vol: -13, freq: 600 + i * 50, layer: 'r2' }); });
+    ['50 files', '36 questions', 'prompts ✓'].forEach((s, i) => AI.tag('tag pk', s, PR + i * 0.08, { parent: T.B, x: [15, 28.6, 46.6][i], y: 13.2, sfx: i ? false : 'success', vol: -10, style: { fontSize: R.u(2.6) } }));
+    R.done(END);
+  </script>
+</body>
+</html>

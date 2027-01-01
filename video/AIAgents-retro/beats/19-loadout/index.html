@@ -1,0 +1,60 @@
+<!doctype html>
+<!-- 19-loadout: "You're just pulling together context, skills, plug-ins and a folder structure that it can easily operate in."
+     card      ink card, the agent's loadout: four slots fill on their words, CONTEXT (your business facts), SKILLS (a
+               lightsaber: anything you do twice), PLUG-INS (email · Slack · calendar), FOLDER (one job, one folder);
+               AGENT READY fills along the bottom and lands READY ✓ on "operate in" -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>19-loadout</title>
+  <link rel="stylesheet" href="retro.css" />
+  <link rel="stylesheet" href="np.css" />
+  <link rel="stylesheet" href="ai.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="sw.js"></script>
+  <script src="rebels.js"></script>
+  <script src="crew.js"></script>
+  <script src="chewie.js"></script>
+  <script src="falcon.js"></script>
+  <script src="sd.js"></script>
+  <script src="np.js"></script>
+  <script src="ai.js"></script>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = R.w("You're just pulling", 0);
+    const END = 59.58, W = (p, after) => R.w(p, after ?? R.START - 0.1);
+    const PU = W('pulling'), CX = W('context'), SK = W('skills'), PL = W('plug'), FO = W('folder'), ST = W('structure'), EA = W('easily'), OP = W('operate');
+    const P = NP.card('build an agent · loadout', { bg: 'ink' });
+    R.open(P, R.START + 0.05, { from: { x: 57, y: 88 }, sfx: 'sweep' });
+    AI.tag('big', 'pulling together', PU, { parent: P, x: 10, y: 31, sfx: false, style: { fontSize: R.u(8), color: 'var(--paper)' } });
+    const slots = [['CONTEXT', 'your business facts', CX], ['SKILLS', 'anything you do twice', SK], ['PLUG-INS', 'email · Slack · calendar', PL], ['FOLDER', 'one job, one folder', FO]];
+    const S = slots.map(([nm, sub, t], i) => {
+      const x = 10 + (i % 2) * 41, y = 42 + Math.floor(i / 2) * 37;
+      R.box('slot3', { parent: P, x, y, w: 39, h: 34 });
+      const f = R.box('slot3 on h', { parent: P, x, y, w: 39, h: 34 });
+      R.box('lbl', { parent: f, x: 2, y: 2, html: nm, style: { fontSize: R.u(4.4), color: 'var(--accent)' } });
+      R.box('mono2', { parent: f, x: 2, y: 29, html: sub, style: { color: 'var(--paper)', opacity: .85 } });
+      R.show(f, t); R.sfx('gem', t, { vol: -8 });
+      return f;
+    });
+    ['company', 'customer', 'voice'].forEach((s, i) => R.box('doc', { parent: S[0], x: 3 + i * 11.6, y: 10, w: 10.4, h: 14, html: `<span>${s}</span>` }));
+    const sab = NP.spr(AI.saber(), { parent: S[1], x: 17, y: 6.5, cell: .56, lowres: true }); sab.style.transform = 'rotate(35deg)';
+    R.sfx('sword', SK + 0.05, { vol: -8 });
+    NP.spr(AI.plug(), { parent: S[2], x: 4, y: 10, cell: .9, lowres: true });
+    ['email', 'Slack', 'calendar'].forEach((s, i) => R.box('tag', { parent: S[2], x: 16, y: 9 + i * 5.6, html: s, style: { fontSize: R.u(3) } }));
+    NP.spr(AI.folder(), { parent: S[3], x: 3, y: 10, cell: .8, lowres: true });
+    ['strategist/', 'hunter/', 'co-founder/'].forEach((s, i) => R.box('mono2', { parent: S[3], x: 22, y: 10.5 + i * 4.6, html: '▸ ' + s, style: { color: 'var(--paper)', opacity: 1 } }));
+    R.box('mono2', { parent: P, x: 10, y: 118.5, html: 'AGENT READY', style: { color: 'var(--paper)' } });
+    const sb = R.box('segbar', { parent: P, x: 10, y: 122, w: 80, h: 4.4, html: '<i></i>'.repeat(10) });
+    [...sb.children].forEach((c, i) => { const t = R.lerp(ST, OP + 0.25, i / 9); R.tl.set(c, { backgroundColor: '#F386A1' }, R.T(t)); R.sfx('tick', t, { vol: -10 }); });
+    AI.tag('stamp', 'READY ✓', OP + 0.42, { parent: P, x: 64, y: 128, sfx: 'powerup', vol: -12, style: { fontSize: R.u(5) } });
+    R.done(END);
+  </script>
+</body>
+</html>

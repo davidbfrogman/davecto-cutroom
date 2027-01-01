@@ -1,0 +1,60 @@
+<!doctype html>
+<!-- 15-connect: "Connect it to my email, Slack, calendar, tasks."
+     console   the Falcon's console: four ports, EMAIL, SLACK, CALENDAR, TASKS; a plug flies up into each one on its word and its
+               lamp goes pink; linked n/4 in the title bar
+     chewie    Chewie reaching over and wrenching them in, spanner up when all four are linked -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>15-connect</title>
+  <link rel="stylesheet" href="retro.css" />
+  <link rel="stylesheet" href="np.css" />
+  <link rel="stylesheet" href="ai.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="sw.js"></script>
+  <script src="rebels.js"></script>
+  <script src="crew.js"></script>
+  <script src="chewie.js"></script>
+  <script src="falcon.js"></script>
+  <script src="sd.js"></script>
+  <script src="np.js"></script>
+  <script src="ai.js"></script>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = R.w('Connect it', 0);
+    const END = R.w('have it find any', 0), W = (p, after) => R.w(p, after ?? R.START - 0.1);
+    const EM = W('email'), SL = W('Slack'), CA = W('calendar'), TA = W('tasks');
+    const { A, B, R: RT, ox, oy } = NP.win({ title: 'falcon.console', right: 'linked 0/4', variant: 'paper', x: 9, y: 21, w: 82, h: 58, layer: 'console' });
+    A.classList.add('dark');
+    const land = R.open(A, R.START + 0.13, { from: { x: 55, y: 103 } });
+    B.style.overflow = 'hidden';
+    const ports = [['EMAIL', EM], ['SLACK', SL], ['CALENDAR', CA], ['TASKS', TA]];
+    ports.forEach(([nm, t], i) => {
+      const x = 27 + (i % 2) * 26.5, y = 2.5 + Math.floor(i / 2) * 23;
+      const p = R.box('port', { parent: B, x, y, w: 24, h: 18 });
+      R.box('lbl', { parent: p, x: 1.4, y: 1.4, html: nm, style: { fontSize: R.u(3.2), color: 'var(--paper)' } });
+      const lamp = R.box('plamp', { parent: p, x: 19, y: 1.5, w: 2.6, h: 2.6 });
+      R.box('sock', { parent: p, x: 8.5, y: 8, w: 7, h: 7 });
+      const pl = R.box('', { parent: B, x: x + 9.2, y: 60 });
+      NP.spr(AI.plug(), { parent: pl, x: 0, y: 0, cell: .56, lowres: true });
+      R.box('cable', { parent: pl, x: 2.2, y: 8.9, w: 1.2, h: 40 }).dataset.bleed = '';
+      pl.dataset.bleed = '';
+      R.path(pl, [[t - 0.35, x + 9.2, 60], [t, x + 9.2, y + 8.6]]);
+      R.tl.set(lamp, { backgroundColor: '#F386A1' }, R.T(t));
+      R.sfx('confirm', t, { vol: -8, layer: 'console' });
+      R.text(RT, t, `linked ${i + 1}/4`);
+    });
+    R.sfx('success', TA + 0.25, { vol: -10, layer: 'console' });
+    const ch = TK.chewieBox({ x: ox + 1, y: oy + 2, cell: .42, layer: 'chewie' });
+    AI.land(ch, land);
+    TK.act(ch, [[land, 'down'], [EM - 0.4, 'work'], [TA + 0.25, 'up']], END, { layer: 'chewie' });
+    R.done(END);
+  </script>
+</body>
+</html>

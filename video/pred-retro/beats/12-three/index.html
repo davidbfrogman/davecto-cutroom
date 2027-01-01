@@ -1,0 +1,50 @@
+<!doctype html>
+<!-- 12-three: "And three, AI gets cheaper, not more expensive."
+     three   prediction 03 above the head: 03 / AI gets cheaper / not more expensive (struck through) on their words,
+             and a price line stepping down a staircase from "cheaper"
+     jawa    a Jawa trader beside it with a CHEAPER ▼ sign, arms up ("Utinni!") on "cheaper" -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>12-three</title>
+  <link rel="stylesheet" href="retro.css" />
+  <link rel="stylesheet" href="np.css" />
+  <link rel="stylesheet" href="pd.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="sw.js"></script>
+  <script src="rebels.js"></script>
+  <script src="crew.js"></script>
+  <script src="chewie.js"></script>
+  <script src="falcon.js"></script>
+  <script src="np.js"></script>
+  <script src="pd.js"></script>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = 37.80;
+    const END = 40.74, W = (p, after) => R.w(p, after ?? R.START - 0.3);
+    const TH = W('three'), CH = W('cheaper'), NO = W('not'), EX = W('expensive');
+    const { A, B, ox, oy } = NP.win({ title: '03 · ai.price', right: 'PREDICTION 3/3', variant: 'paper', x: 9, y: 21, w: 82, h: 46, layer: 'three' });
+    const land = R.open(A, R.START + 0.1, { from: { x: 58, y: 100 }, sfx: 'open' });
+    PD.tag('hl', '<b>03</b>', Math.max(TH, land), { parent: B, x: 3, y: 1.5, sfx: 'stab', vol: -13, style: { fontSize: R.u(12) } });
+    PD.tag('hl', 'AI gets <b>cheaper</b>', CH, { parent: B, x: 22, y: 2.4, sfx: 'tick', vol: -8, style: { fontSize: R.u(6) } });
+    PD.tag('hl', '<span class="struck">not more expensive</span>', NO, { parent: B, x: 22, y: 9.4, sfx: 'cancel', vol: -11, style: { fontSize: R.u(3.8), color: 'var(--grey)' } });
+    // the price line, stepping down
+    R.box('axis', { parent: B, x: 3, y: 17, w: .4, h: 19 });
+    R.box('axis', { parent: B, x: 3, y: 35.6, w: 50, h: .4 });
+    R.box('tick', { parent: B, x: 4.5, y: 17, html: 'price of intelligence' });
+    const st = [[5, 20], [14, 20], [14, 25], [24, 25], [24, 29], [34, 29], [34, 32], [44, 32], [44, 34], [52, 34]];
+    PD.route(B, st, CH, EX + 0.6, { th: .9 });
+    R.sfx('arpdown', CH + 0.1, { vol: -16, layer: 'three' });
+    const jw = PD.cast(['stand', 'up'], p => TK.jawa({ pose: p }), { layer: 'jawa', x: ox + 61, y: oy + 19.2, cell: .42, at: land + 0.05 });
+    TK.pose(jw, [[land + 0.05, 'stand'], [CH, 'up']], END);
+    PD.tag('sign', 'CHEAPER <b>▼</b>', CH + 0.1, { layer: 'jawa', x: ox + 60, y: oy + 14.2, sfx: 'coin', vol: -12 });
+    R.done(END);
+  </script>
+</body>
+</html>

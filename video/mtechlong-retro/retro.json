@@ -1,0 +1,212 @@
+{
+  "video": "../mtechlong.mov",
+  "size": "1440x2560",
+  "sfxGain": 0,
+  "zoom": "auto",
+  "beats": {
+    "01-hyperdrive": {
+      "on": true,
+      "behind": [
+        "ship",
+        "gauge"
+      ]
+    },
+    "02-crew": {
+      "on": true,
+      "allow": [
+        "face",
+        "safe"
+      ]
+    },
+    "03-agency": {
+      "on": true,
+      "behind": [
+        "holo",
+        "r2",
+        "price",
+        "real"
+      ]
+    },
+    "04-dave": {
+      "on": true,
+      "behind": [
+        "crawl",
+        "me"
+      ]
+    },
+    "05-tesseract": {
+      "on": true,
+      "allow": [
+        "face",
+        "safe"
+      ]
+    },
+    "06-cloud": {
+      "on": true,
+      "behind": [
+        "city",
+        "power",
+        "apps",
+        "name"
+      ]
+    },
+    "07-make": {
+      "on": true,
+      "allow": [
+        "face",
+        "safe"
+      ]
+    },
+    "08-paid": {
+      "on": true,
+      "behind": [
+        "bill",
+        "han",
+        "paid",
+        "quote"
+      ]
+    },
+    "09-goji": {
+      "on": true,
+      "allow": [
+        "face",
+        "safe"
+      ]
+    },
+    "10-scan": {
+      "on": true,
+      "behind": [
+        "crowd",
+        "likes",
+        "lock",
+        "count"
+      ]
+    },
+    "11-demo": {
+      "on": true,
+      "behind": [
+        "comms",
+        "cal",
+        "mando",
+        "way"
+      ]
+    },
+    "12-playad": {
+      "on": true,
+      "allow": [
+        "face",
+        "safe"
+      ]
+    },
+    "13-plans": {
+      "on": true,
+      "behind": [
+        "hall",
+        "leia",
+        "r2",
+        "rivals"
+      ]
+    },
+    "14-squad": {
+      "on": true,
+      "behind": [
+        "squad",
+        "stats",
+        "auto"
+      ]
+    },
+    "15-spyglass": {
+      "on": true,
+      "allow": [
+        "face",
+        "safe"
+      ]
+    },
+    "16-recon": {
+      "on": true,
+      "behind": [
+        "star",
+        "moon",
+        "lens",
+        "finds"
+      ]
+    },
+    "17-blueprint": {
+      "on": true,
+      "behind": [
+        "plans",
+        "target",
+        "stolen"
+      ]
+    },
+    "18-strategist": {
+      "on": true,
+      "allow": [
+        "face",
+        "safe"
+      ]
+    },
+    "19-archive": {
+      "on": true
+    },
+    "20-cuts": {
+      "on": true,
+      "allow": [
+        "face",
+        "safe"
+      ]
+    },
+    "21-lift": {
+      "on": true
+    },
+    "22-stefan": {
+      "on": true,
+      "allow": [
+        "face",
+        "safe"
+      ]
+    },
+    "23-critique": {
+      "on": true,
+      "behind": [
+        "page",
+        "vader",
+        "quote",
+        "score"
+      ]
+    },
+    "24-master": {
+      "on": true,
+      "behind": [
+        "lesson",
+        "ghost",
+        "score"
+      ]
+    },
+    "25-lineup": {
+      "on": true,
+      "allow": [
+        "face",
+        "safe"
+      ]
+    },
+    "26-hope": {
+      "on": true,
+      "behind": [
+        "holo",
+        "r2",
+        "field",
+        "sent",
+        "free"
+      ]
+    },
+    "27-lightspeed": {
+      "on": true,
+      "behind": [
+        "ship",
+        "follow",
+        "gauge"
+      ]
+    }
+  }
+}

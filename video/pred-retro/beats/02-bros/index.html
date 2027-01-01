@@ -1,0 +1,52 @@
+<!doctype html>
+<!-- 02-bros: "including one that all of these AI bros are full of shit about." (card)
+     card    ink card: ONE of these / AI BROS (huge, pink) / are dead wrong about. Three stormtroopers (the AI bros) land
+             on "these" and fire at THE FACTS: every shot misses, then a MISSED ×3 stamp on "shit"
+     title   the video's title, held from 01 in the same place, in front of the card (PD.TITLE in pd.js) -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>02-bros</title>
+  <link rel="stylesheet" href="retro.css" />
+  <link rel="stylesheet" href="np.css" />
+  <link rel="stylesheet" href="pd.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="sw.js"></script>
+  <script src="rebels.js"></script>
+  <script src="crew.js"></script>
+  <script src="chewie.js"></script>
+  <script src="falcon.js"></script>
+  <script src="np.js"></script>
+  <script src="pd.js"></script>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = 5.00;
+    const END = 7.77, W = (p, after) => R.w(p, after ?? R.START - 0.3);
+    const ON = W('one'), TH = W('these'), BR = W('bros'), FU = W('full'), SH = W('shit');
+    const P = NP.card('ai-bros.log · spoiler: it’s no. 3', { bg: 'ink' });
+    R.open(P, R.START + 0.05, { from: { x: 53, y: 80 }, sfx: 'sweep' });
+    PD.tag('big', 'one of these', ON, { parent: P, x: 10, y: 32, sfx: 'tick', vol: -8, style: { fontSize: R.u(6.6), color: 'var(--paper)' } });
+    PD.tag('big', 'AI BROS', BR, { parent: P, x: 9, y: 40, sfx: 'stab', vol: -12, style: { fontSize: R.u(21), color: 'var(--accent)' } });
+    PD.tag('big', 'are dead wrong about', FU, { parent: P, x: 10, y: 60, sfx: 'tick', vol: -8, style: { fontSize: R.u(6.2), color: 'var(--paper)' } });
+    const tgt = PD.tag('sign', 'THE<br><b>FACTS</b>', TH + 0.2, { parent: P, x: 72, y: 86, sfx: false, style: { fontSize: R.u(4.6), textAlign: 'center' } });
+    const tks = [0, 1, 2].map(i => PD.cast(['stand', 'point'], p => TK.trooper({ pose: p }), { parent: P, x: 10 + i * 17, y: 80, cell: .3, at: TH + i * 0.08, sfx: i ? false : 'pop', vol: -10 }));
+    tks.forEach((tk, i) => TK.pose(tk, [[TH + i * 0.08, 'stand'], [TH + 0.35 + i * 0.25, 'point']], END));
+    // each one fires and misses: high, low, high
+    [[0, 74], [1, 112], [2, 70]].forEach(([i, ty]) => {
+      const t = TH + 0.4 + i * 0.25, gx = 10 + i * 17 + 12.5, gy = 92;
+      const s = R.box('shot h', { parent: P, x: gx, y: gy, w: 4 }); s.dataset.bleed = '';
+      R.show(s, t); R.path(s, [[t, gx, gy], [t + 0.4, 92, ty]]); R.hide(s, t + 0.4);
+      R.sfx('zap', t, { vol: -15, layer: 'card' });
+    });
+    PD.tag('stamp', 'MISSED ×3', SH, { parent: P, x: 50, y: 112, sfx: 'cancel', vol: -9 });
+    PD.title(R.START);
+    R.done(END);
+  </script>
+</body>
+</html>

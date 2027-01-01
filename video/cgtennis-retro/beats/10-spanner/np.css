@@ -1,0 +1,41 @@
+/* np.css: this video's shared beat styles (notepad1; started from signudoc's sd.css). Master copy at the project root; copy into each beat folder. */
+.plate { overflow: hidden; }
+.ink { background: var(--ink); color: var(--paper); }
+.pinkc { background: var(--accent); color: var(--ink); }
+.dg { position: absolute; background-image: radial-gradient(var(--paper) 30%, transparent 34%); background-size: calc(var(--u) * 2.2) calc(var(--u) * 2.2); opacity: .09; }
+.big { position: absolute; font-family: var(--f-display); font-weight: 700; letter-spacing: -0.06em; line-height: .82; white-space: nowrap; }
+.cap { position: absolute; font: calc(var(--u) * 5.4)/1 var(--f-pixel); white-space: nowrap; }
+.mono2 { position: absolute; font: 400 calc(var(--u) * 2.5)/1 var(--f-mono); letter-spacing: .05em; opacity: .7; white-space: nowrap; }
+.lbl { position: absolute; font: calc(var(--u) * 3.6)/1 var(--f-pixel); white-space: nowrap; }
+.term { position: absolute; font: 400 calc(var(--u) * 2.7)/1.5 var(--f-mono); white-space: pre; }
+.term .ac, .ac { color: var(--accent); }
+.stamp { position: absolute; font: calc(var(--u) * 5)/1 var(--f-pixel); padding: calc(var(--u) * .5) calc(var(--u) * 1.2); border: var(--hair) solid var(--ink); background: var(--accent); color: var(--ink); box-shadow: calc(var(--u) * .5) calc(var(--u) * .5) 0 var(--ink-55); white-space: nowrap; }
+.tag { position: absolute; font: calc(var(--u) * 3.6)/1 var(--f-pixel); padding: calc(var(--u) * .45) calc(var(--u) * 1); background: var(--win-2); color: var(--ink); white-space: nowrap; }
+.tag.inv { background: var(--ink); color: var(--accent); }
+.tag.pk { background: var(--accent); color: var(--ink); }
+.sheet { position: absolute; background: var(--paper); color: var(--ink); border: var(--hair) solid var(--ink); box-shadow: calc(var(--u) * .5) calc(var(--u) * .5) 0 var(--ink-55); }
+.bar { position: absolute; height: calc(var(--u) * 1.1); background: var(--win-3, #C4C4C4); }
+.star { position: absolute; width: calc(var(--u) * .45); height: calc(var(--u) * .45); background: var(--paper); }
+.bolt { position: absolute; background: var(--accent); border: calc(var(--u) * .2) solid var(--paper); }
+.struck { text-decoration: line-through; text-decoration-thickness: calc(var(--u) * .5); text-decoration-color: var(--accent); }
+.segbar { position: absolute; display: flex; gap: calc(var(--u) * .4); }
+.segbar i { flex: 1; background: var(--win-2); border: var(--hair) solid var(--ink); }
+.segbar i.on { background: var(--accent); }
+.btn { position: absolute; font: calc(var(--u) * 4.2)/1 var(--f-pixel); padding: calc(var(--u) * .8) calc(var(--u) * 2); background: var(--accent); color: var(--ink); border: var(--hair) solid var(--ink); box-shadow: calc(var(--u) * .5) calc(var(--u) * .5) 0 var(--ink); white-space: nowrap; }
+.row { position: absolute; font: calc(var(--u) * 4.2)/1 var(--f-pixel); white-space: nowrap; }
+/* notebooks: No.1 planner ink, No.2 operations grey, No.3 journal pink, No.4 scratch pad paper with a spiral */
+.nb { position: absolute; border: var(--hair) solid var(--ink); box-shadow: calc(var(--u) * .6) calc(var(--u) * .6) 0 var(--ink-55); }
+.nb::after { content: ''; position: absolute; top: 0; bottom: 0; right: 14%; width: calc(var(--u) * .7); background: var(--accent); }
+.nb.n1 { background: var(--ink); } .nb.n2 { background: var(--grey); } .nb.n3 { background: var(--accent); } .nb.n3::after { background: var(--ink); }
+.nb.n4 { background: var(--paper); } .nb.n4::after { display: none; }
+.nb.n4::before { content: ''; position: absolute; top: calc(var(--u) * -1); left: 8%; right: 8%; height: calc(var(--u) * 2); background: repeating-linear-gradient(90deg, var(--ink) 0 calc(var(--u) * .5), transparent calc(var(--u) * .5) calc(var(--u) * 1.6)); }
+.nb .lab { position: absolute; left: 10%; top: 18%; font: calc(var(--u) * 3)/1 var(--f-pixel); padding: calc(var(--u) * .3) calc(var(--u) * .6); background: var(--paper); color: var(--ink); white-space: nowrap; }
+.nb.n4 .lab { background: var(--ink); color: var(--paper); }
+.page { position: absolute; background: var(--paper); border: var(--hair) solid var(--ink); background-image: repeating-linear-gradient(180deg, transparent 0 calc(var(--u) * 2.4), var(--win-2) calc(var(--u) * 2.4) calc(var(--u) * 2.6)); }
+.hand { position: absolute; font: 600 calc(var(--u) * 3.4)/1.25 var(--f-display); letter-spacing: -0.02em; color: var(--ink); white-space: nowrap; }
+.cone { position: absolute; background: var(--accent); clip-path: polygon(46% 100%, 54% 100%, 100% 0, 0 0); opacity: .22; }
+.scan { position: absolute; pointer-events: none; background-image: repeating-linear-gradient(180deg, var(--accent) 0 calc(var(--u) * .25), transparent calc(var(--u) * .25) calc(var(--u) * 1)); opacity: .2; }
+.sweep { position: absolute; left: 0; right: 0; height: 18%; background: var(--accent); opacity: .18; }
+.bulb { position: absolute; }
+.scan { overflow: hidden; }
+.holo-nb .nb { border-color: var(--paper); box-shadow: none; }

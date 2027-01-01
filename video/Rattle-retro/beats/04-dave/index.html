@@ -1,0 +1,53 @@
+<!doctype html>
+<!-- 04-dave: "By the way, I'm Dave, your CTO on trying to help you build cool stuff with AI."
+     pilot  a pilot's ID window: an X-wing climbing through streaming stars
+     id     the card fills in on the words: PILOT DAVE, RANK CTO, MISSION types "build cool stuff with AI" -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>04-dave</title>
+  <link rel="stylesheet" href="retro.css" />
+  <link rel="stylesheet" href="np.css" />
+  <link rel="stylesheet" href="rt.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="sw.js"></script>
+  <script src="rebels.js"></script>
+  <script src="crew.js"></script>
+  <script src="chewie.js"></script>
+  <script src="falcon.js"></script>
+  <script src="sd.js"></script>
+  <script src="np.js"></script>
+  <script src="rt.js"></script>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = 12.4;
+    const END = 15.90, W = (p, after) => R.w(p, after ?? R.START - 0.1);
+    const DA = W('Dave'), CT = W('CTO'), BU = W('build');
+    const { A, B, ox, oy } = NP.win({ title: 'rebel.pilot.id', right: 'clearance ✓', variant: 'paper', x: 9, y: 21, w: 82, h: 35, layer: 'pilot' });
+    A.classList.add('dark');
+    const land = R.open(A, R.START + 0.1, { from: { x: 51, y: 80 } });
+    const sky = R.box('', { parent: B, x: 0, y: 0, w: 27, h: 28, style: { overflow: 'hidden' } });
+    RT.stars(sky, { w: 27, h: 28, n: 26, seed: 9, a: R.START, b: END, warp: () => .12, speed: 9, dir: 'y' });
+    const xw = NP.spr(TK.xwing(), { parent: B, x: 3, y: 3, cell: .42 });
+    R.every(R.START, END, t => { xw.style.top = R.u((3 + (Math.floor(t * 3) % 2) * .42).toFixed(2)); });
+    R.box('', { parent: B, x: 28, y: 0, w: .4, h: 28, style: { background: 'var(--grey)' } });
+    const row = (x, k, v, t, st) => {
+      R.box('mono2', { x: ox + x, y: oy + 2.8, html: k, layer: 'id', style: { color: 'var(--paper)' } });
+      return RT.tag('big', v, t, { x: ox + x + 9.4, y: oy + 1.2, layer: 'id', sfx: 'pop', style: { fontSize: R.u(6.4), color: 'var(--paper)', ...st } });
+    };
+    row(31, 'PILOT', 'DAVE', DA);
+    row(57.4, 'RANK', 'CTO', CT, { color: 'var(--accent)' });
+    R.sfx('neon', CT, { vol: -14, layer: 'id' });
+    R.box('mono2', { x: ox + 31, y: oy + 10.6, html: 'MISSION', layer: 'id', style: { color: 'var(--paper)' } });
+    const ms = R.box('type', { x: ox + 31, y: oy + 14, layer: 'id', html: 'build cool stuff with AI', style: { position: 'absolute', font: `500 ${R.u(3.1)}/1 var(--f-mono)`, color: 'var(--accent)' } });
+    R.type(ms, BU, 20);
+    R.done(END);
+  </script>
+</body>
+</html>

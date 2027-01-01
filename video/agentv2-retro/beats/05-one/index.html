@@ -1,0 +1,46 @@
+<!doctype html>
+<!-- 05-one: "One, a content strategist."
+     card      pink card: a giant 1, "content strategist.", and the hire: a big Jawa trader throwing his arms up ("Utinni!"),
+               what he owes you (five ideas worth filming every Monday) and what he never does (post for you) -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>05-one</title>
+  <link rel="stylesheet" href="retro.css" />
+  <link rel="stylesheet" href="np.css" />
+  <link rel="stylesheet" href="ai.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="sw.js"></script>
+  <script src="rebels.js"></script>
+  <script src="crew.js"></script>
+  <script src="chewie.js"></script>
+  <script src="falcon.js"></script>
+  <script src="sd.js"></script>
+  <script src="np.js"></script>
+  <script src="ai.js"></script>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = 13.37;                         // the scene cut (by "One, a content")
+    const END = R.w("I'd have it find", 0), W = (p, after) => R.w(p, after ?? R.START - 0.1);
+    const ON = W('One'), CO = W('content'), ST = W('strategist');
+    const P = NP.card('hire 01 · the content strategist', { bg: 'pinkc' });
+    R.open(P, R.START + 0.05, { from: { x: 62, y: 48 }, sfx: 'sweep' });
+    AI.tag('big', '1', ON, { parent: P, x: 10, y: 28, sfx: 'stab', vol: -12, style: { fontSize: R.u(44), color: 'var(--ink)' } });
+    AI.tag('big', 'content', CO, { parent: P, x: 42, y: 33, sfx: 'pop', style: { fontSize: R.u(9), color: 'var(--ink)' } });
+    AI.tag('big', 'strategist.', ST, { parent: P, x: 42, y: 42, sfx: 'pop', style: { fontSize: R.u(9), color: 'var(--ink)' } });
+    const j = AI.cast(['stand', 'up'], p => TK.jawa({ pose: p }), { parent: P, x: 50, y: 58, cell: .95, at: CO, sfx: 'jump', vol: -10 });
+    TK.pose(j, [[CO, 'stand'], [ST, 'up']], END);
+    AI.tag('say', 'Utinni!', ST, { parent: P, x: 16, y: 72, sfx: 'talk', vol: -8, style: { fontSize: R.u(6) } });
+    AI.tag('cap', 'owes you ▸ 5 ideas worth filming', ST + 0.25, { parent: P, x: 10, y: 109, sfx: 'tick', style: { fontSize: R.u(4.4), color: 'var(--ink)' } });
+    AI.tag('cap', 'every Monday', ST + 0.25, { parent: P, x: 10, y: 115, sfx: false, style: { fontSize: R.u(4.4), color: 'var(--ink)' } });
+    AI.tag('tag inv', 'never posts for you', ST + 0.5, { parent: P, x: 10, y: 123, sfx: 'pop', style: { fontSize: R.u(4) } });
+    R.done(END);
+  </script>
+</body>
+</html>

@@ -1,0 +1,57 @@
+<!doctype html>
+<!-- 02-three: "here's the three AI agents I'd build today so that you can get"
+     crew      CREW WANTED: three empty slots on "three", their silhouettes on "AI agents", and on "build today" they're hired:
+               the Jawa (content strategist), Mando (lead hunter), Chewie (co-founder) light up in colour.
+               Their job titles stay blurred (the user's call: keep the suspense, the video names them)
+     title     the video's title, held from 01 in the same place (AI.TITLE in ai.js) -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>02-three</title>
+  <link rel="stylesheet" href="retro.css" />
+  <link rel="stylesheet" href="np.css" />
+  <link rel="stylesheet" href="ai.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="sw.js"></script>
+  <script src="rebels.js"></script>
+  <script src="crew.js"></script>
+  <script src="chewie.js"></script>
+  <script src="falcon.js"></script>
+  <script src="sd.js"></script>
+  <script src="np.js"></script>
+  <script src="ai.js"></script>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = 4.00;                          // the scene cut, just after "usage"
+    const END = 7.42, W = (p, after) => R.w(p, after ?? R.START - 0.1);
+    const TH = W('three'), AIw = W('AI'), AG = W('agents'), BU = W('build'), TO = W('today');
+    const { A, B, R: RT } = NP.win({ title: 'crew.wanted', right: 'positions: 3', variant: 'paper', x: 9, y: 20.5, w: 82, h: 39, layer: 'crew' });
+    R.open(A, R.START + 0.13, { from: { x: 50, y: 73 } });
+    const cast = [
+      ['strategist', TK.jawa({ pose: 'up' }), .45, 5.7, 2.6],
+      ['lead hunter', TK.mando({ pose: 'stand' }), .25, 5.4, 1.6],
+      ['co-founder', TK.chewie({ arm: 'up' }), .24, 6.4, 0],
+    ];
+    const slots = cast.map(([nm, rows, cell, dx, dy], i) => {
+      const s = R.box('slot2 h', { parent: B, x: 1.2 + i * 26.4, y: 1.2, w: 25, h: 29.4 });
+      R.box('nm blur', { parent: s, html: nm });          // blurred: the roles are the video's reveal
+      NP.spr(TK.sil(rows, 'Q'), { parent: s, x: dx, y: dy, cell, cls: 'sil' });
+      const c = NP.spr(rows, { parent: s, x: dx, y: dy, cell }); c.classList.add('h');
+      R.show(c, BU + i * 0.12);
+      return s;
+    });
+    R.stagger(slots, TH, AG, { sfx: 'tick', vol: -4, layer: 'crew' });
+    R.sfx('fanfare', BU, { vol: -12, layer: 'crew' });
+    R.text(RT, TO, 'hired ✓');
+    AI.title(R.START);
+    R.sfx('stab', AIw, { vol: -14, layer: 'title' });
+    R.done(END);
+  </script>
+</body>
+</html>

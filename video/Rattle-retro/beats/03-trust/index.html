@@ -1,0 +1,54 @@
+<!doctype html>
+<!-- 03-trust: "the bigger problems with AIs, trusting that what you build actually works."
+     card  FULL SCREEN (one layer, ink). No code: "AI built your ship." and the Falcon snaps together plate by plate;
+           TRUSTING lands on "trusting", "what you build" on its words, "actually works?" on "actually"/"works"; then PUNCH
+           IT is pressed, the Falcon rattles, and the hyperdrive light can't decide between ✓ and ✗ -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>03-trust</title>
+  <link rel="stylesheet" href="retro.css" />
+  <link rel="stylesheet" href="np.css" />
+  <link rel="stylesheet" href="rt.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="sw.js"></script>
+  <script src="rebels.js"></script>
+  <script src="crew.js"></script>
+  <script src="chewie.js"></script>
+  <script src="falcon.js"></script>
+  <script src="sd.js"></script>
+  <script src="np.js"></script>
+  <script src="rt.js"></script>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = R.w('the bigger', 0);
+    const END = 12.40, W = (p, after) => R.w(p, after ?? R.START - 0.1);
+    const BI = W('bigger'), TR = W('trusting'), WH = W('what'), AC = W('actually'), WO = W('works');
+    const P = NP.card('the bigger problem · trust', { bg: 'ink' });
+    R.open(P, R.START + 0.05, { from: { x: 51, y: 86 }, sfx: 'sweep' });
+    RT.tag('big', 'AI built your ship.', BI, { parent: P, x: 10, y: 32, sfx: 'pop', style: { fontSize: R.u(7), color: 'var(--paper)' } });
+    const f = NP.spr(TK.falcon(), { parent: P, x: 25.2, y: 42, cell: .8 });
+    TK.assemble(f, R.START, BI, TR - 0.1, END, { ghost: .1 });
+    for (let i = 0; i < 9; i++) R.sfx('tick', BI + i * (TR - 0.1 - BI) / 9, { vol: -9 });
+    R.sfx('success', TR - 0.1, { vol: -14 });
+    RT.tag('big', 'TRUSTING', TR, { parent: P, x: 10, y: 91, sfx: 'orchhit', vol: -12, style: { fontSize: R.u(15.5), color: 'var(--paper)' } });
+    RT.tag('big', 'what you build', WH, { parent: P, x: 11, y: 106, sfx: 'gated', vol: -12, style: { fontSize: R.u(7.4), color: 'var(--paper)' } });
+    RT.tag('big', 'actually', AC, { parent: P, x: 11, y: 115, sfx: 'pop', style: { fontSize: R.u(8.6), color: 'var(--accent)' } });
+    RT.tag('big', 'works?', WO, { parent: P, x: 48, y: 115, sfx: 'gated', vol: -12, style: { fontSize: R.u(8.6), color: 'var(--accent)' } });
+    const btn = RT.tag('btn', 'PUNCH IT ▸', WO + 0.15, { parent: P, x: 11, y: 127, sfx: false });
+    R.press(btn, WO + 0.22);
+    R.every(WO + 0.25, END, t => { f.style.left = R.u((25.2 + (Math.floor(t * 15) % 2 ? .45 : -.45)).toFixed(2)); });
+    R.sfx('arpdown', WO + 0.3, { vol: -12 });
+    const hd = RT.tag('cap', 'hyperdrive ✓', WO + 0.25, { parent: P, x: 47, y: 128.4, sfx: false, style: { color: 'var(--paper)', fontSize: R.u(5) } });
+    R.every(WO + 0.25, END, t => { hd.textContent = 'hyperdrive ' + (t > END - 0.25 ? '?' : ['✓', '✗'][Math.floor((t - WO) * 5) % 2]); });
+    for (let t = WO + 0.35; t < END - 0.2; t += 0.2) R.sfx('select', t, { vol: -15 });
+    R.done(END);
+  </script>
+</body>
+</html>

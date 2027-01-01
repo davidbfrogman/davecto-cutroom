@@ -1,0 +1,48 @@
+<!doctype html>
+<!-- 13-plans: "Give it your website, it'll find your competitors,"
+     hall   the corridor window
+     leia   Leia hands over the data card: yoursite.com
+     r2     R2 takes it, lights flipping
+     rivals  his scope finds three TIEs: RIVAL 1, 2, 3 -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>13-plans</title>
+  <link rel="stylesheet" href="retro.css" />
+  <link rel="stylesheet" href="np.css" />
+  <link rel="stylesheet" href="mt.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="sw.js"></script>
+  <script src="rebels.js"></script>
+  <script src="crew.js"></script>
+  <script src="np.js"></script>
+  <script src="mt.js"></script>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = 37.30;
+    const END = 39.64, W = (p, after) => R.w(p, after ?? R.START - 0.1);
+    const GI = W('Give'), WE = W('website'), FI = W('find'), YO = W('your', FI), CO = W('competitors');
+    const { A, B, R: RT, ox, oy } = NP.win({ title: 'tantive.iv', right: 'secret plans', variant: 'paper', x: 9, y: 21, w: 82, h: 40, layer: 'hall' });
+    const land = R.open(A, R.START + 0.05, { from: { x: 41, y: 74 } });
+    R.box('', { parent: B, x: 0, y: 30.5, w: 81, h: 3, style: { background: 'var(--win-2)' } });
+    const le = MT.cast(['stand', 'give'], p => TK.leia({ pose: p }), { x: ox + 1, y: oy + 2, cell: .37, layer: 'leia', at: land });
+    TK.pose(le, [[R.START, 'stand'], [GI + 0.1, 'give'], [WE + 0.3, 'stand']], END);
+    const card = R.box('tag pk h', { x: ox + 12, y: oy + 6, html: 'yoursite.com', layer: 'leia', style: { border: 'var(--hair) solid var(--ink)', fontSize: R.u(4) } });
+    R.show(card, GI + 0.12); R.path(card, [[WE, ox + 12, oy + 6], [WE + 0.3, ox + 15, oy + 17]]); R.hide(card, WE + 0.36); R.sfx('itemget', WE + 0.3, { vol: -14, layer: 'leia' });
+    const r = MT.cast([0, 1, 2, 'holo'], l => TK.r2({ light: l }), { x: ox + 18, y: oy + 13, cell: .42, layer: 'r2', at: land });
+    TK.pose(r, [[R.START, '0'], [WE + 0.3, '0|1|2'], [FI, 'holo']], END);
+    const sc = R.box('h', { x: ox + 34, y: oy + 1, w: 45, h: 30.5, layer: 'rivals', style: { background: 'var(--ink)' } }); R.show(sc, FI - 0.12); R.sfx('sweep', FI - 0.12, { vol: -13, layer: 'rivals' });
+    [[2, 1.5, YO - 0.1], [30, 1.5, CO], [16, 15, CO + 0.28]].forEach(([x, y, t], i) => {
+      MT.spr(TK.tie(), { parent: sc, x, y, cell: .28, at: t, layer: 'rivals', sfx: 'zap', vol: -11 });
+      MT.tag('tag pk', 'RIVAL ' + (i + 1), t, { parent: sc, x: x + .4, y: y + 10.6, layer: 'rivals', sfx: false, style: { fontSize: R.u(3.4) } });
+    });
+    R.done(END);
+  </script>
+</body>
+</html>

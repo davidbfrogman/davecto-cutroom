@@ -1,0 +1,47 @@
+<!doctype html>
+<!-- 21-follow: "to get you started and follow along for more tips on building with AI."
+     route     hyperspace.route: the Falcon cruises in, the stars stretch, and on "follow" she jumps to lightspeed
+     follow    + FOLLOW pressed on "follow", and "more tips on building with AI ▸" typing on beside it -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>21-follow</title>
+  <link rel="stylesheet" href="retro.css" />
+  <link rel="stylesheet" href="np.css" />
+  <link rel="stylesheet" href="ai.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="ships.js"></script>
+  <script src="sw.js"></script>
+  <script src="rebels.js"></script>
+  <script src="crew.js"></script>
+  <script src="chewie.js"></script>
+  <script src="falcon.js"></script>
+  <script src="sd.js"></script>
+  <script src="np.js"></script>
+  <script src="ai.js"></script>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = R.w('to get you started', 0);
+    const END = 66.08, W = (p, after) => R.w(p, after ?? R.START - 0.1);
+    const ST = W('started'), FO = W('follow'), TI = W('tips');
+    const { A, B, R: RT, ox, oy } = NP.win({ title: 'hyperspace.route', right: 'crew: 4 ✓', variant: 'paper', x: 9, y: 21, w: 82, h: 40, layer: 'route' });
+    A.classList.add('dark');
+    const land = R.open(A, R.START + 0.13, { from: { x: 57, y: 88 } });
+    R.ship('falcon', { layer: 'route', x: ox, y: oy, w: 80.3, h: 32.8, cell: .45, color: '#FEFEFE', from: land, to: END, t0: 9.3 - (FO - land), opts: { y: .5 } });
+    R.sfx('rev', FO - 0.45, { vol: -12, layer: 'route' }); R.sfx('turbo', FO, { vol: -10, layer: 'route' }); R.sfx('brass', FO + 0.05, { vol: -16, layer: 'route' });
+    R.text(RT, FO, 'punch it ▸▸');
+    const bt = R.box('btn h', { x: 9, y: 64, layer: 'follow', html: '+ FOLLOW', style: { fontSize: R.u(4.6) } });
+    AI.land(bt, ST, { sfx: 'pop', layer: 'follow' });
+    R.press(bt, FO, { vol: -4 });
+    const ty = R.box('type tip', { x: 38, y: 65.6, layer: 'follow', html: 'more tips on building with AI ▸' });
+    R.type(ty, FO + 0.25, 30);
+    R.done(END);
+  </script>
+</body>
+</html>

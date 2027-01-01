@@ -1,0 +1,69 @@
+<!doctype html>
+<!-- 02-dig: "They don't realize most of those tokens are going to code-base archaeology." (card)
+     title     the video's title, held from 01 in the same place (CG.TITLE in cg.js)
+     card      ink card: "most of those tokens / are going to"; a token bar that starts all grey (writing code) and
+               turns 62% pink (digging) as it's said; CODE-BASE ARCHAEOLOGY lands on its words; below, a dig site:
+               a Jawa digs a pit through grey strata and turns up buried documents (Utinni! on each) -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>02-dig</title>
+  <link rel="stylesheet" href="retro.css" />
+  <link rel="stylesheet" href="np.css" />
+  <link rel="stylesheet" href="cg.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="sw.js"></script>
+  <script src="rebels.js"></script>
+  <script src="crew.js"></script>
+  <script src="chewie.js"></script>
+  <script src="falcon.js"></script>
+  <script src="np.js"></script>
+  <script src="cg.js"></script>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = R.w("They don't realize", 0);
+    const END = 6.47, W = (p, after) => R.w(p, after ?? R.START - 0.1);
+    const MO = W('most'), TO = W('tokens'), GO = W('going'), CO = W('code'), AR = W('archaeology');
+    const P = NP.card('tokens · where they actually go', { bg: 'ink' });
+    R.open(P, R.START + 0.05, { from: { x: 60, y: 62 }, sfx: 'sweep' });
+    CG.tag('big', 'most of those tokens', MO, { parent: P, x: 10, y: 31.5, sfx: false, style: { fontSize: R.u(6.4), color: 'var(--paper)' } });
+    CG.tag('big', 'are going to…', GO, { parent: P, x: 10, y: 38.5, sfx: 'tick', vol: -6, style: { fontSize: R.u(6.4), color: 'var(--paper)' } });
+    // the token bar: all "writing code" at first, then most of it turns pink
+    const bar = CG.land(R.box('split', { parent: P, x: 10, y: 46.5, w: 80, h: 6 }), TO, { sfx: 'pop', vol: -8, layer: 'card' });
+    const lf = R.box('lf', { parent: bar, x: 0, y: 0, w: 80, h: 6 });
+    R.every(GO, AR, t => { lf.style.width = R.u(R.lerp(79.3, 30, (t - GO) / (AR - GO)).toFixed(2)); });
+    const l1 = R.box('lbl h', { parent: P, x: 10, y: 54.5, html: 'writing code 100%', style: { color: 'var(--grey)', fontSize: R.u(3.2) } });
+    R.show(l1, TO); R.count(l1, GO, AR - GO, 100, 38, v => `writing code ${Math.round(v)}%`);
+    const l2 = R.box('lbl ok h', { parent: P, x: 62, y: 54.5, html: 'digging 0%', style: { fontSize: R.u(3.2) } });
+    R.show(l2, GO); R.count(l2, GO, AR - GO, 0, 62, v => `digging ${Math.round(v)}%`);
+    CG.tag('big', 'CODE-BASE', CO, { parent: P, x: 10, y: 61.5, sfx: 'stab', vol: -12, style: { fontSize: R.u(10), color: 'var(--accent)' } });
+    CG.tag('big', 'ARCHAEOLOGY', AR, { parent: P, x: 10, y: 71.5, sfx: false, style: { fontSize: R.u(10), color: 'var(--paper)' } });
+    // the dig site: 12 × 5 cells of strata; the pit opens from the middle, deepest last
+    const GX = 10, GY = 91, CW = 80 / 12, CH = 18 / 3;
+    R.box('ground', { parent: P, x: GX, y: GY - .5, w: 80 });
+    const docs = [[2, 1], [5, 2], [9, 1], [7, 2]];
+    const a = GO + 0.05, b = END - 0.12, depth = c => r => r + Math.abs(c - 5.5) * .8, kMax = 4.0;
+    const tOf = v => a + (b - a) * Math.min(1, v / kMax);
+    docs.forEach(([c, r]) => CG.spr(CG.doc(), { parent: P, x: GX + c * CW + (CW - 4.5) / 2, y: GY + r * CH + (CH - 5.4) / 2, cell: .45, lowres: true }));
+    for (let r = 0; r < 3; r++) for (let c = 0; c < 12; c++) {
+      const d = R.box(`dirt d${r + 1}`, { parent: P, x: GX + c * CW, y: GY + r * CH, w: CW + .05, h: CH + .05 });
+      const v = depth(c)(r);
+      if (v <= kMax) R.hide(d, tOf(v));
+    }
+    for (let t = a; t < b; t += 0.3) R.sfx('bump', t, { vol: -15, layer: 'card' });
+    const finds = docs.map(([c, r]) => tOf(depth(c)(r)) + R.F).sort((x, y) => x - y);
+    finds.forEach(t => R.sfx('gem', t, { vol: -9, layer: 'card' }));
+    const jw = CG.cast(['tool', 'up'], p => TK.jawa({ pose: p }), { parent: P, x: 78.5, y: GY - 18.4 - .5, cell: .4, at: GO });
+    const plan = [[GO, 'tool']]; finds.forEach(t => { plan.push([t, 'up']); if (t + 0.27 < END - 0.05) plan.push([t + 0.27, 'tool']); });
+    TK.pose(jw, plan, END);
+    CG.title(R.START);                         // held from 01, in front of the card
+    R.done(END);
+  </script>
+</body>
+</html>

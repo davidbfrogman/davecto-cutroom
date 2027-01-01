@@ -1,0 +1,201 @@
+{
+  "video": "../pred.mov",
+  "size": "1440x2560",
+  "sfxGain": 0,
+  "zoom": "auto",
+  "beats": {
+    "01-hook": {
+      "on": true,
+      "behind": [
+        "fc",
+        "yoda",
+        "cred"
+      ],
+      "zoom": {
+        "kind": "pop",
+        "to": 1.25
+      },
+      "allow": [
+        "face"
+      ],
+      "move": {
+        "title": [
+          -1,
+          10.5
+        ]
+      }
+    },
+    "02-bros": {
+      "on": true,
+      "allow": [
+        "face",
+        "safe"
+      ]
+    },
+    "03-one": {
+      "on": true,
+      "behind": [
+        "one",
+        "leia"
+      ]
+    },
+    "04-interview": {
+      "on": true,
+      "allow": [
+        "face",
+        "safe"
+      ]
+    },
+    "05-url": {
+      "on": true,
+      "behind": [
+        "cv",
+        "stat"
+      ]
+    },
+    "06-two": {
+      "on": true,
+      "behind": [
+        "two",
+        "mando"
+      ]
+    },
+    "07-wef": {
+      "on": true,
+      "behind": [
+        "wef",
+        "stamp"
+      ],
+      "move": {
+        "wef": [
+          0,
+          -4.5
+        ]
+      },
+      "scale": {
+        "wef": 0.95
+      }
+    },
+    "08-growing": {
+      "on": true,
+      "allow": [
+        "face",
+        "safe"
+      ]
+    },
+    "09-declining": {
+      "on": true,
+      "behind": [
+        "gap",
+        "wide"
+      ]
+    },
+    "10-premium": {
+      "on": true,
+      "behind": [
+        "pay",
+        "han",
+        "mix"
+      ]
+    },
+    "11-map": {
+      "on": true,
+      "allow": [
+        "face",
+        "safe"
+      ]
+    },
+    "12-three": {
+      "on": true,
+      "behind": [
+        "three",
+        "jawa"
+      ]
+    },
+    "13-course": {
+      "on": true,
+      "behind": [
+        "ad",
+        "bro"
+      ]
+    },
+    "14-uber": {
+      "on": true,
+      "allow": [
+        "face",
+        "safe"
+      ]
+    },
+    "15-six": {
+      "on": true,
+      "behind": [
+        "chart",
+        "cnt"
+      ]
+    },
+    "16-ninety": {
+      "on": true,
+      "allow": [
+        "face",
+        "safe"
+      ]
+    },
+    "17-open": {
+      "on": true,
+      "behind": [
+        "race",
+        "gap"
+      ]
+    },
+    "18-gpus": {
+      "on": true,
+      "allow": [
+        "face",
+        "safe"
+      ]
+    },
+    "19-save": {
+      "on": true,
+      "behind": [
+        "save",
+        "grogu"
+      ]
+    },
+    "20-send": {
+      "on": true,
+      "time": {
+        "retime": [
+          67.48,
+          71.448
+        ]
+      },
+      "behind": [
+        "msg",
+        "c3po",
+        "sources"
+      ],
+      "move": {
+        "msg": [
+          0,
+          -6
+        ],
+        "c3po": [
+          0,
+          -5.5
+        ],
+        "sources": [
+          0,
+          -4
+        ]
+      },
+      "ltime": {
+        "sources": {
+          "retime": [
+            67.699,
+            69.47999996666667
+          ]
+        }
+      }
+    }
+  }
+}

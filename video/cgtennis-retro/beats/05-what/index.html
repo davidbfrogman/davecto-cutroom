@@ -1,0 +1,48 @@
+<!doctype html>
+<!-- 05-what: "So what exactly is code-base archaeology?" (card)
+     card      ink card, a dictionary entry: "so what exactly is" / code-base / ARCHAEOLOGY with a blinking pink ?,
+               the pronunciation and (n.), then the definition landing word by word, "Again." in pink -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>05-what</title>
+  <link rel="stylesheet" href="retro.css" />
+  <link rel="stylesheet" href="np.css" />
+  <link rel="stylesheet" href="cg.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="sw.js"></script>
+  <script src="rebels.js"></script>
+  <script src="crew.js"></script>
+  <script src="chewie.js"></script>
+  <script src="falcon.js"></script>
+  <script src="np.js"></script>
+  <script src="cg.js"></script>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = 13.40;                          // the scene cut, by "So what"
+    const END = R.w('Every time AI', 0), W = (p, after) => R.w(p, after ?? R.START - 0.1);
+    const SO = W('So what'), EX = W('exactly'), CO = W('code'), AR = W('archaeology');
+    const P = NP.card('dictionary · galactic standard', { bg: 'ink' });
+    R.open(P, R.START + 0.05, { from: { x: 56, y: 66 }, sfx: 'sweep' });
+    CG.tag('big', 'so what', SO, { parent: P, x: 10, y: 33, sfx: 'tick', vol: -6, style: { fontSize: R.u(6.4), color: 'var(--paper)' } });
+    CG.tag('big', 'exactly is', EX, { parent: P, x: 38, y: 33, sfx: 'tick', vol: -6, style: { fontSize: R.u(6.4), color: 'var(--paper)' } });
+    CG.tag('big', 'code-base', CO, { parent: P, x: 10, y: 43, sfx: 'pop', style: { fontSize: R.u(10), color: 'var(--paper)' } });
+    CG.tag('big', 'archaeology', AR, { parent: P, x: 10, y: 53, sfx: 'stab', vol: -12, style: { fontSize: R.u(11.5), color: 'var(--accent)' } });
+    const q = CG.tag('big', '?', AR, { parent: P, x: 74, y: 53, sfx: false, style: { fontSize: R.u(11.5), color: 'var(--accent)' } });
+    R.blink(q, AR + 0.5, END, 0.5);
+    CG.tag('mono2', '/ kōd·bās  är·kē·ˈä·lə·jē /', AR + 0.15, { parent: P, x: 10, y: 68, sfx: false, style: { color: 'var(--paper)' } });
+    CG.tag('lbl', '(n.)', AR + 0.25, { parent: P, x: 10, y: 74, sfx: 'tick', vol: -8, style: { color: 'var(--grey)' } });
+    const def = R.box('def', { parent: P, x: 10, y: 80, w: 78 });
+    const words = 'your AI digging up how your own code works.'.split(' ').concat(['Again.']);
+    const spans = words.map((s, i) => { const sp = document.createElement('span'); sp.textContent = s + ' '; sp.className = 'h' + (i === words.length - 1 ? ' on' : ''); def.append(sp); return sp; });
+    R.stagger(spans, AR + 0.35, END - 0.12, { sfx: 'type', vol: -6, every: 2, layer: 'card' });
+    R.done(END);
+  </script>
+</body>
+</html>

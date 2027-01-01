@@ -1,0 +1,52 @@
+<!doctype html>
+<!-- 08-prove: "you can mathematically prove that it works as specified."
+     card  FULL SCREEN (one layer, ink). No code: back to beat 07's asteroid field. PROVE lands on "prove"; then every
+           rock on the map turns from ? to a pink ✓ ("every rock · every path"); "tests ▸ tried 3 rocks" vs "proof ▸ all
+           40 ✓"; ∎ PROVEN · works as specified stamps on "specified" -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>08-prove</title>
+  <link rel="stylesheet" href="retro.css" />
+  <link rel="stylesheet" href="np.css" />
+  <link rel="stylesheet" href="rt.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="sw.js"></script>
+  <script src="rebels.js"></script>
+  <script src="crew.js"></script>
+  <script src="chewie.js"></script>
+  <script src="falcon.js"></script>
+  <script src="sd.js"></script>
+  <script src="np.js"></script>
+  <script src="rt.js"></script>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = R.w('you can mathematically', 0);
+    const END = 30.70, W = (p, after) => R.w(p, after ?? R.START - 0.1);
+    const MA = W('mathematically'), PR = W('prove'), TH = W('that'), AS = W('as'), SP = W('specified');
+    const P = NP.card('rattle · proof, not tests', { bg: 'ink' });
+    R.open(P, R.START + 0.05, { from: { x: 63, y: 60 }, sfx: 'sweep' });
+    RT.tag('big', 'you can mathematically', MA, { parent: P, x: 10, y: 32, sfx: 'pop', style: { fontSize: R.u(6.6), color: 'var(--paper)' } });
+    RT.tag('big', 'PROVE', PR, { parent: P, x: 9.4, y: 40, sfx: 'orchhit', vol: -12, style: { fontSize: R.u(19), color: 'var(--accent)' } });
+    R.box('mono2', { parent: P, x: 10.5, y: 58.6, html: 'every rock · every path', style: { opacity: 1, color: 'var(--paper)', fontSize: R.u(2.8) } });
+    const C = [];
+    for (let r = 0; r < 5; r++) for (let c = 0; c < 8; c++) C.push(R.box('cell', { parent: P, x: 10.5 + c * 10, y: 62.5 + r * 7, w: 9, h: 6, html: '?' }));
+    C.forEach((el, i) => {
+      const t = TH + (AS - TH) * i / (C.length - 1);
+      R.text(el, t, '✓'); R.tl.set(el, { backgroundColor: 'var(--accent)', color: 'var(--ink)' }, R.T(t));
+      if (i % 4 === 0) R.sfx('blip', t, { vol: -15, freq: 500 * 2 ** (i / 16) });
+    });
+    RT.tag('row', 'tests ▸ tried 3 rocks', TH, { parent: P, x: 10.5, y: 99.6, sfx: false, style: { color: 'var(--grey)', fontSize: R.u(5) } });
+    RT.tag('row', 'proof ▸ all 40 ✓', AS, { parent: P, x: 10.5, y: 106.4, sfx: 'coin', vol: -10, style: { color: 'var(--accent)', fontSize: R.u(5) } });
+    RT.tag('stamp', '∎ PROVEN · works as specified', SP, { parent: P, x: 10.5, y: 116, sfx: 'thunk', vol: -6, style: { fontSize: R.u(5.2), transform: 'rotate(-3deg)' } });
+    R.sfx('solved', SP + 0.05, { vol: -12 });
+    R.done(END);
+  </script>
+</body>
+</html>

@@ -1,0 +1,163 @@
+{
+  "video": "../AIAgents.mov",
+  "size": "1440x2560",
+  "sfxGain": 0,
+  "zoom": "auto",
+  "beats": {
+    "01-solo": {
+      "on": true,
+      "behind": [
+        "ship",
+        "gauge"
+      ]
+    },
+    "02-three": {
+      "on": true,
+      "behind": [
+        "crew"
+      ]
+    },
+    "03-focus": {
+      "on": true,
+      "allow": [
+        "face",
+        "safe"
+      ]
+    },
+    "04-dave": {
+      "on": true,
+      "behind": [
+        "ben",
+        "trick"
+      ],
+      "move": {
+        "trick": [
+          5.99,
+          -7
+        ]
+      },
+      "scale": {
+        "trick": 0.7
+      }
+    },
+    "05-one": {
+      "on": true,
+      "allow": [
+        "face",
+        "safe"
+      ]
+    },
+    "06-niche": {
+      "on": true,
+      "behind": [
+        "niche",
+        "jawa"
+      ]
+    },
+    "07-other": {
+      "on": true,
+      "behind": [
+        "map",
+        "count"
+      ]
+    },
+    "08-import": {
+      "on": true,
+      "allow": [
+        "face",
+        "safe"
+      ]
+    },
+    "09-two": {
+      "on": true,
+      "behind": [
+        "guild",
+        "mando"
+      ]
+    },
+    "10-scour": {
+      "on": true,
+      "behind": [
+        "map",
+        "fob"
+      ]
+    },
+    "11-rivals": {
+      "on": true,
+      "behind": [
+        "page",
+        "lock"
+      ]
+    },
+    "12-cold": {
+      "on": true,
+      "allow": [
+        "face",
+        "safe"
+      ]
+    },
+    "13-warm": {
+      "on": true,
+      "behind": [
+        "sheet",
+        "stamp"
+      ]
+    },
+    "14-three": {
+      "on": true,
+      "allow": [
+        "face",
+        "safe"
+      ]
+    },
+    "15-connect": {
+      "on": true,
+      "behind": [
+        "console",
+        "chewie"
+      ]
+    },
+    "16-blind": {
+      "on": true,
+      "behind": [
+        "scanner",
+        "roar"
+      ]
+    },
+    "17-accountable": {
+      "on": true,
+      "allow": [
+        "face",
+        "safe"
+      ]
+    },
+    "18-simple": {
+      "on": true,
+      "behind": [
+        "build",
+        "grogu"
+      ]
+    },
+    "19-loadout": {
+      "on": true,
+      "allow": [
+        "face",
+        "safe"
+      ]
+    },
+    "20-comment": {
+      "on": true,
+      "behind": [
+        "comment",
+        "r2"
+      ]
+    },
+    "21-follow": {
+      "on": true,
+      "behind": [
+        "route",
+        "follow"
+      ]
+    }
+  }
+}

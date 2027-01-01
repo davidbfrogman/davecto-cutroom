@@ -3,7 +3,8 @@
      plans  plans.upload above the head: AI + JOBS tag on "AI and jobs"; the report's pages fly into R2 from "read" to
             "thing", the counter runs 000 → 345/345 and the bar fills; READ ✓ on "whole thing"
      r2     R2-D2 at the dock, dome lights beeping while he takes in the plans
-     stamp  SO YOU DON'T HAVE TO lands on "don't have to" -->
+     stamp  SO YOU DON'T HAVE TO lands on "don't have to"
+     headline  the hook title from beat 01, held in the same place -->
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
@@ -64,6 +65,9 @@
     // so you don't have to
     const st = R.box('stamp h', { x: 18, y: 63, html: "SO YOU DON'T HAVE TO", layer: 'stamp' });
     R.show(st, DH); R.sfx('gated', DH, { vol: -8, layer: 'stamp' });
+
+    // the hook title, held from beat 01
+    WF.headline({ y: 39, a: R.START, b: END });
     R.done(END);
   </script>
 </body>

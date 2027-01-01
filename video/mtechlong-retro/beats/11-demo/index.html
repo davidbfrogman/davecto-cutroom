@@ -1,0 +1,43 @@
+<!doctype html>
+<!-- 11-demo: "starts conversations with them, and then tries to book you demos with those people."
+     comms  a chat with the bounty, line by line
+     cal    the calendar fills with bounty pucks: DEMO, DEMO, DEMO, DEMO
+     mando  Mando, puck in hand from "book"
+     way    THIS IS THE WAY -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>11-demo</title>
+  <link rel="stylesheet" href="retro.css" />
+  <link rel="stylesheet" href="np.css" />
+  <link rel="stylesheet" href="mt.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="sw.js"></script>
+  <script src="rebels.js"></script>
+  <script src="crew.js"></script>
+  <script src="np.js"></script>
+  <script src="mt.js"></script>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = 30.60;
+    const END = 34.83, W = (p, after) => R.w(p, after ?? R.START - 0.1);
+    const CV = W('conversations'), WI = W('with'), TH = W('then'), BO = W('book'), PE = W('those');
+    const { A, B, R: RT, ox, oy } = NP.win({ title: 'guild.comms', right: 'bounty no.0417', variant: 'paper', x: 9, y: 21, w: 82, h: 50, layer: 'comms' });
+    const land = R.open(A, R.START + 0.05, { from: { x: 57, y: 102 } });
+    [['Saw you liked their post.', CV, 22, 1, 'tag inv'], ['ugh, they’re so pricey', CV + 0.5, 34, 7.2, 'tag'], ['got 15 min for a demo?', TH - 0.1, 22, 13.4, 'tag pk']].forEach(([s, t, x, y, c]) => MT.tag(c, s, t, { parent: B, x, y, layer: 'comms', sfx: 'talk', vol: -13, style: { fontSize: R.u(4.5) } }));
+    const days = ['MON', 'TUE', 'WED', 'THU'].map((d, i) => { const c = R.box('h', { x: ox + 21 + i * 14.6, y: oy + 21.5, w: 13.4, h: 19.5, layer: 'cal', html: '<span style="display:block;background:var(--ink);color:var(--paper);font:calc(var(--u)*3.8)/calc(var(--u)*4.6) var(--f-pixel);text-align:center">' + d + '</span>', style: { background: 'var(--win)', border: 'var(--hair) solid var(--ink)' } }); R.show(c, TH + 0.1); return c; });
+    const pk = days.map(c => { const b = R.box('h', { parent: c, x: 1.4, y: 6.4, w: 10, h: 10, style: { background: 'var(--accent)', border: 'calc(var(--u) * .5) solid var(--ink)', font: 'calc(var(--u) * 4)/calc(var(--u) * 9) var(--f-pixel)', textAlign: 'center' }, html: 'DEMO' }); return b; });
+    R.stagger(pk, BO, PE - 0.1, { sfx: 'coin', vol: -11, layer: 'cal' });
+    const m = MT.cast(['stand', 'puck'], p => TK.mando({ pose: p }), { x: ox + 1, y: oy + 7, cell: .39, layer: 'mando', at: land });
+    TK.pose(m, [[R.START, 'stand'], [BO, 'puck']], END);
+    MT.tag('stamp', 'THIS IS THE WAY', PE - 0.2, { x: 44, y: 33.4, layer: 'way', sfx: 'brass', vol: -13, style: { fontSize: R.u(5.6) } });
+    R.done(END);
+  </script>
+</body>
+</html>

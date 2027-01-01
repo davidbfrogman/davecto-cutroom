@@ -1,0 +1,45 @@
+<!doctype html>
+<!-- 09-goji: "Two, Goji berry, lead gen in a box."
+     card  FULL SCREEN (one layer, pink). Crew member 2: GOJIBERRY is the Mandalorian (leads are bounties); the box is the
+           pram, and on "box" it opens: Grogu, eating a goji berry -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>09-goji</title>
+  <link rel="stylesheet" href="retro.css" />
+  <link rel="stylesheet" href="np.css" />
+  <link rel="stylesheet" href="mt.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="sw.js"></script>
+  <script src="rebels.js"></script>
+  <script src="crew.js"></script>
+  <script src="np.js"></script>
+  <script src="mt.js"></script>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = 25.27;
+    const END = 27.22, W = (p, after) => R.w(p, after ?? R.START - 0.1);
+    const GO = W('Goji'), LE = W('lead'), IN = W('in', LE), BX = W('box');
+    const P = NP.card('crew member no.2 · gojiberry', { bg: 'pinkc' });
+    R.open(P, R.START + 0.05, { from: { x: 57, y: 102 }, sfx: 'sweep' });
+    MT.tag('tag inv', 'No.2', R.START + 0.28, { parent: P, x: 11, y: 33, layer: 'card', sfx: 'stab', vol: -11, style: { fontSize: R.u(6) } });
+    const n = R.box('big type', { parent: P, x: 10, y: 43, html: 'GOJIBERRY', style: { fontSize: R.u(14.4), lineHeight: 1 } }); R.type(n, GO - 0.1, 24);
+    MT.tag('big', 'LEAD GEN', LE, { parent: P, x: 10.5, y: 61, layer: 'card', sfx: false, style: { fontSize: R.u(11) } });
+    MT.tag('big', 'IN A BOX', IN, { parent: P, x: 10.5, y: 71.5, layer: 'card', sfx: false, style: { fontSize: R.u(11), color: 'var(--paper)' } });
+    const m = MT.cast(['stand', 'point'], p => TK.mando({ pose: p }), { parent: P, x: 12, y: 83, cell: .49, layer: 'card' });
+    TK.pose(m, [[R.START, 'stand'], [IN, 'point']], END);
+    const g = MT.cast(['stand', 'berry'], p => TK.grogu({ pose: p }), { parent: P, x: 49.5, y: 81.5, cell: .86, layer: 'card', at: BX, sfx: 'secret', vol: -10 });
+    TK.pose(g, [[R.START, 'stand'], [BX + 0.06, 'berry']], END);
+    const lid = NP.spr(TK.pram().slice(4, 18).reverse(), { parent: P, x: 48, y: 94.5, cell: .86 }); lid.dataset.lowres = ''; R.hide(lid, BX);
+    NP.spr(TK.pram(), { parent: P, x: 48, y: 103, cell: .86 });
+    MT.crew(P, 2, LE);
+    R.done(END);
+  </script>
+</body>
+</html>

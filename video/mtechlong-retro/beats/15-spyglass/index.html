@@ -1,0 +1,43 @@
+<!doctype html>
+<!-- 15-spyglass: "4. Spyglass 4 competitive analysis."
+     card  FULL SCREEN (one layer, grey). Crew member 4: SPYGLASS is the stormtrooper who isn't one. On "analysis" the
+           helmet comes off: it's Han -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>15-spyglass</title>
+  <link rel="stylesheet" href="retro.css" />
+  <link rel="stylesheet" href="np.css" />
+  <link rel="stylesheet" href="mt.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="sw.js"></script>
+  <script src="rebels.js"></script>
+  <script src="crew.js"></script>
+  <script src="np.js"></script>
+  <script src="mt.js"></script>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = 42.00;
+    const END = 44.64, W = (p, after) => R.w(p, after ?? R.START - 0.1);
+    const FO = W('4'), SP = W('Spyglass'), CO = W('competitive'), AN = W('analysis');
+    const P = NP.card('crew member no.4 · spyglass', { bg: 'greyc' });
+    R.open(P, R.START + 0.05, { from: { x: 63, y: 90 }, sfx: 'sweep' });
+    MT.tag('tag pk', 'No.4', FO, { parent: P, x: 11, y: 33, layer: 'card', sfx: 'stab', vol: -11, style: { fontSize: R.u(6) } });
+    const n = R.box('big type', { parent: P, x: 10, y: 43, html: 'SPYGLASS', style: { fontSize: R.u(15.6), lineHeight: 1 } }); R.type(n, SP - 0.1, 26);
+    MT.tag('big', 'COMPETITIVE', CO, { parent: P, x: 10.5, y: 62, layer: 'card', sfx: false, style: { fontSize: R.u(9.4) } });
+    MT.tag('big', 'ANALYSIS', AN, { parent: P, x: 10.5, y: 71.5, layer: 'card', sfx: false, style: { fontSize: R.u(9.4) } });
+    const t = MT.cast(['stand', 'reveal'], p => TK.trooper({ pose: p }), { parent: P, x: 57, y: 73, cell: .61, layer: 'card', at: R.START + 0.28 });
+    TK.pose(t, [[R.START, 'stand'], [AN + 0.22, 'reveal']], END);
+    const s = MT.tag('say', 'TK-421,<br>reporting in.', CO, { parent: P, x: 11, y: 90, layer: 'card', sfx: 'talk', vol: -12 }); R.hide(s, AN + 0.2);
+    MT.tag('say', 'Just here for<br>their ads.', AN + 0.22, { parent: P, x: 11, y: 90, layer: 'card', sfx: 'secret', vol: -11 });
+    MT.crew(P, 4, AN + 0.5);
+    R.done(END);
+  </script>
+</body>
+</html>

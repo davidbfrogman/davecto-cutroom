@@ -1,0 +1,50 @@
+<!doctype html>
+<!-- 08-growing: "of the growing jobs are looking for systems thinkers" (card)
+     card    ink card: 76% (huge, pink, counting up) / of GROWING jobs; a 10 × 10 grid of jobs fills 76 squares pink on
+             "growing jobs", then "are looking for" / SYSTEMS / THINKERS land on their words beside it, and the
+             (Proof) line: WEF Future of Jobs Report 2027 -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>08-growing</title>
+  <link rel="stylesheet" href="retro.css" />
+  <link rel="stylesheet" href="np.css" />
+  <link rel="stylesheet" href="pd.css" />
+  <script src="gsap.min.js"></script>
+  <script src="retro.js"></script>
+  <script src="sw.js"></script>
+  <script src="rebels.js"></script>
+  <script src="crew.js"></script>
+  <script src="chewie.js"></script>
+  <script src="falcon.js"></script>
+  <script src="np.js"></script>
+  <script src="pd.js"></script>
+</head>
+<body data-world="pink">
+  <div id="root" data-composition-id="root" data-width="1080" data-height="1920">
+    <div class="clip" id="stage" data-start="0" data-duration="5"></div>
+  </div>
+  <script>
+    R.START = 24.22;
+    const END = 27.92, W = (p, after) => R.w(p, after ?? R.START - 0.3);
+    const GR = W('growing'), JB = W('jobs'), LK = W('looking'), SY = W('systems'), TK2 = W('thinkers');
+    const P = NP.card('wef · future of jobs 2027 · skills outlook', { bg: 'ink' });
+    R.open(P, R.START + 0.05, { from: { x: 38, y: 90 }, sfx: 'sweep' });
+    const big = PD.tag('big', '0%', R.START + 0.15, { parent: P, x: 9, y: 31, sfx: false, style: { fontSize: R.u(30), color: 'var(--accent)' } });
+    R.count(big, R.START + 0.15, 0.6, 0, 76, v => Math.round(v) + '%');
+    R.sfx('arpup', R.START + 0.15, { vol: -17, layer: 'card' });
+    PD.tag('big', 'of growing jobs', GR, { parent: P, x: 10, y: 58, sfx: 'tick', vol: -8, style: { fontSize: R.u(6.6), color: 'var(--paper)' } });
+    const cells = [];
+    for (let r = 0; r < 10; r++) for (let c = 0; c < 10; c++) cells.push(R.box('', { parent: P, x: 10 + c * 4.1, y: 69 + r * 4.1, w: 3.3, h: 3.3, style: { background: '#3A3A3A' } }));
+    const lit = cells.slice(0, 76);
+    lit.forEach((el, i) => R.tl.set(el, { background: 'var(--accent)' }, R.T(GR + (JB + 0.5 - GR) * i / 75)));
+    R.sfx('tomfill', GR, { vol: -16, layer: 'card' });
+    PD.tag('big', 'are looking for', LK, { parent: P, x: 55, y: 70, sfx: 'tick', vol: -9, style: { fontSize: R.u(4.6), color: 'var(--paper)' } });
+    PD.tag('big', 'SYSTEMS', SY, { parent: P, x: 54.5, y: 78, sfx: 'pop', style: { fontSize: R.u(7), color: 'var(--accent)' } });
+    PD.tag('big', 'THINKERS', TK2, { parent: P, x: 54.5, y: 86.5, sfx: 'stab', vol: -13, style: { fontSize: R.u(7), color: 'var(--paper)' } });
+    PD.proof(P, 'WEF Future of Jobs Report 2027 · Dec 2026', LK, { x: 10, y: 116, dark: true });
+    R.done(END);
+  </script>
+</body>
+</html>
